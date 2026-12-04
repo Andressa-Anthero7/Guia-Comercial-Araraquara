@@ -1,0 +1,18 @@
+<main data-gca-server-content style="max-width:960px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif">
+  {% if business.structured_data %}<script type="application/ld+json">{{ business.structured_data|safe }}</script>{% endif %}
+  <nav><a href="/">Guia Comercial Araraquara</a></nav>
+  <article>
+    <h1>{{ business.name }}</h1>
+    {% if business.category__name %}<p>{{ business.category__name }}</p>{% endif %}
+    {{ business.description|linebreaks }}
+    {% if business.tags %}<h2>Especialidades</h2><ul>{% for tag in business.tags %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+    {% if business.services_products %}<h2>Serviços e produtos</h2>{{ business.services_products|linebreaks }}{% endif %}
+    <h2>Endereço e contato</h2>
+    <p>{{ business.street }}, {{ business.number }}{% if business.complement %} — {{ business.complement }}{% endif %}{% if business.neighborhood %} — {{ business.neighborhood }}{% endif %} — {{ business.city }}/{{ business.state }}{% if business.postal_code %} — CEP {{ business.postal_code }}{% endif %}</p>
+    <a href="{{ business.map_url }}">Ver no mapa</a>
+    {% if business.phone %}<p><a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>{% endif %}
+    {% if business.whatsapp_url %}<p><a href="{{ business.whatsapp_url }}">WhatsApp: {{ business.phone_whatsapp }}</a></p>{% endif %}
+    {% if business.email %}<p><a href="mailto:{{ business.email }}">{{ business.email }}</a></p>{% endif %}
+    {% if business.opening_hours %}<h2>Horário de funcionamento</h2><p>{{ business.opening_hours }}</p>{% endif %}
+  </article>
+</main>

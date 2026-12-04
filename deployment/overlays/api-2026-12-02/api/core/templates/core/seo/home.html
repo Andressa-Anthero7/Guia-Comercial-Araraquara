@@ -1,0 +1,16 @@
+<main data-gca-server-content style="max-width:1100px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif">
+  <h1>Guia Comercial Araraquara</h1>
+  <p>Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços e serviços de estabelecimentos locais.</p>
+  <p><a href="/eventos/">Eventos em Araraquara</a></p>
+  <h2>Anunciantes</h2>
+  {% for business in businesses %}
+  <article>
+    <h3><a href="/empresa/{{ business.slug }}/">{{ business.name }}</a></h3>
+    {% if business.category__name %}<p>{{ business.category__name }}</p>{% endif %}
+    <p>{{ business.description|truncatechars:220 }}</p>
+    {% if business.tags %}<p><strong>Especialidades:</strong> {{ business.tags|join:", " }}</p>{% endif %}
+    {% if business.services_products %}<p><strong>Produtos e servicos:</strong> {{ business.services_products|truncatechars:220 }}</p>{% endif %}
+    <p>{{ business.street }}, {{ business.number }}{% if business.neighborhood %} — {{ business.neighborhood }}{% endif %} — {{ business.city }}/{{ business.state }}</p>
+  </article>
+  {% empty %}<p>Nenhum comércio publicado no momento.</p>{% endfor %}
+</main>
