@@ -1,4 +1,5 @@
-import { Sun, Heart, Instagram, MessageSquare, MapPin } from "lucide-react";
+import { Heart, MessageSquare, MapPin } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -12,14 +13,7 @@ export function Footer() {
           
           {/* Brand Col */}
           <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500 text-stone-950">
-                <Sun className="h-5.5 w-5.5 fill-current" />
-              </div>
-              <span className="font-display text-lg font-extrabold text-white">
-                Guia ComAraraquara
-              </span>
-            </div>
+            <BrandLogo className="w-52 p-2" />
             <p className="text-xs leading-relaxed text-stone-500">
               Encontre comércios, serviços, cupons e eventos locais de Araraquara SP - A Morada do Sol.
             </p>
@@ -36,23 +30,24 @@ export function Footer() {
               Navegação
             </h4>
             <ul className="space-y-2.5 text-xs">
+              <li><a href="/#faq" className="hover:text-amber-400 transition-colors">Perguntas frequentes</a></li>
               <li>
-                <a href="#comercios" className="hover:text-amber-400 transition-colors">
+                <a href="/#comercios" className="hover:text-amber-400 transition-colors">
                   Listagem de Comércios
                 </a>
               </li>
               <li>
-                <a href="#cupons" className="hover:text-amber-400 transition-colors">
+                <a href="/#cupons" className="hover:text-amber-400 transition-colors">
                   Cupons de Desconto
                 </a>
               </li>
               <li>
-                <a href="#eventos" className="hover:text-amber-400 transition-colors">
+                <a href="/eventos/" className="hover:text-amber-400 transition-colors">
                   Calendário de Eventos
                 </a>
               </li>
               <li>
-                <a href="#telefones" className="hover:text-amber-400 transition-colors">
+                <a href="/#telefones" className="hover:text-amber-400 transition-colors">
                   Contatos de Emergência
                 </a>
               </li>
@@ -83,7 +78,7 @@ export function Footer() {
               Quer ter sua marca em destaque no nosso guia e disponibilizar cupons especiais para seus clientes?
             </p>
             <a
-              href="https://wa.me/5516997421234?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20os%20planos%20de%20destaque%20no%20Guia%20Comercial%20Araraquara."
+              href="https://wa.me/5516988693803?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20os%20planos%20de%20destaque%20no%20Guia%20Comercial%20Araraquara."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-stone-950 hover:bg-amber-600 transition-colors w-full justify-center"
@@ -103,8 +98,12 @@ export function Footer() {
           <p className="flex items-center">
             Feito com <Heart className="h-3 w-3 mx-1 text-red-500 fill-red-500" /> para Araraquara SP
           </p>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("gca:manage-cookies"))} className="underline underline-offset-2 hover:text-amber-400">Preferências de cookies</button>
         </div>
 
+        <p className="mt-7 border-t border-stone-800 pt-5 text-center text-[11px] leading-relaxed text-stone-400">
+          Desenvolvido por <span className="font-semibold text-stone-200">Alytha Labs</span> — tecnologia personalizada para empresa.
+        </p>
       </div>
     </footer>
   );

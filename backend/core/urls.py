@@ -1,7 +1,11 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from django.http import JsonResponse
+from django.urls import include, path, re_path
+from rest_framework.routers import SimpleRouter
 from .management import ManagedCategoryViewSet, ManagedTagViewSet, ManagedReviewViewSet, ManagedUserViewSet
 from .account_recovery import request_password_reset, confirm_password_reset
+from .push_views import push_test
+from .business_map import map_businesses, map_config, map_locations
+from .coupon_redemption import claim_coupon, advertiser_vouchers
 
 from .views import (
     BackofficeBusinessViewSet,
@@ -18,9 +22,13 @@ from .views import (
     backoffice_logout,
     backoffice_session,
     csrf_cookie,
+    cookie_consent,
     health_check,
     finance_summary,
+    backoffice_dashboard_summary,
+    backoffice_analytics,
     advertiser_portal,
+    advertiser_analytics,
     advertiser_login,
     advertiser_profile,
     advertiser_business,
@@ -36,7 +44,11 @@ from .views import (
     push_subscription,
 )
 
-router = DefaultRouter()
+router = SimpleRouter()
+
+
+def api_not_found(request):
+    return JsonResponse({"detail": "Not found."}, status=404)
 router.register("backoffice/categories", ManagedCategoryViewSet, basename="backoffice-category")
 router.register("backoffice/tags", ManagedTagViewSet, basename="backoffice-tag")
 router.register("backoffice/reviews", ManagedReviewViewSet, basename="backoffice-review")
@@ -58,23 +70,43 @@ router.register("backoffice/invoices", InvoiceViewSet, basename="backoffice-invo
 router.register("backoffice/advertisements", AdvertisementViewSet, basename="backoffice-advertisement")
 router.register("backoffice/notifications", BackofficeNotificationViewSet, basename="backoffice-notification")
 
+from . import guide_analytics, business_video, business_audience
+
 urlpatterns = [
+    path("advertiser/video/<slug:slug>/", business_video.manage),
+    path("public/video/<slug:slug>/", business_video.public),
+    path("public/video/<slug:slug>/mp4/", business_video.public, {"stream": True}),
+    path("guide/visit/", guide_analytics.collect),
+    path("backoffice/guide-report/", guide_analytics.report),
+    path("business-audience/<str:business_ref>/", business_audience.submit, name="business-audience-submit"),
+    path("advertiser/audience/", business_audience.advertiser_report, name="advertiser-audience-report"),
+    path("map/config/", map_config),
+    path("map/businesses/", map_businesses),
+    path("map/locations/", map_locations),
+    path("coupons/<int:coupon_id>/claim/", claim_coupon, name="coupon-claim"),
+    path("advertiser/vouchers/", advertiser_vouchers, name="advertiser-vouchers"),
     path("auth/password-reset/", request_password_reset, name="password-reset"),
     path("auth/password-reset/confirm/", confirm_password_reset, name="password-reset-confirm"),
     path("health/", health_check, name="health-check"),
     path("auth/csrf/", csrf_cookie, name="csrf-cookie"),
+    path("privacy/cookie-consent/", cookie_consent, name="cookie-consent"),
     path("auth/login/", backoffice_login, name="backoffice-login"),
     path("auth/advertiser/login/", advertiser_login, name="advertiser-login"),
     path("auth/logout/", backoffice_logout, name="backoffice-logout"),
     path("auth/session/", backoffice_session, name="backoffice-session"),
     path("backoffice/finance-summary/", finance_summary, name="finance-summary"),
+    path("backoffice/dashboard-summary/", backoffice_dashboard_summary, name="backoffice-dashboard-summary"),
+    path("backoffice/analytics/", backoffice_analytics, name="backoffice-analytics"),
     path("advertiser/portal/", advertiser_portal, name="advertiser-portal"),
+    path("advertiser/analytics/", advertiser_analytics, name="advertiser-analytics"),
     path("advertiser/profile/", advertiser_profile, name="advertiser-profile"),
     path("advertiser/businesses/<slug:slug>/", advertiser_business, name="advertiser-business"),
     path("advertiser/coupons/", advertiser_coupon, name="advertiser-coupon-create"),
     path("advertiser/coupons/<int:coupon_id>/", advertiser_coupon, name="advertiser-coupon"),
     path("advertiser/advertisements/<int:advertisement_id>/", advertiser_advertisement, name="advertiser-advertisement"),
     path("backoffice/push/config/", push_config, name="push-config"),
+    path("backoffice/push/test/", push_test, name="push-test"),
     path("backoffice/push/subscription/", push_subscription, name="push-subscription"),
     path("", include(router.urls)),
+    re_path(r"^.*$", api_not_found),
 ]

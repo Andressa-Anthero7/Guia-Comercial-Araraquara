@@ -6,8 +6,8 @@ import time
 import urllib.error
 import urllib.request
 
-API = "webapp415078.ip-45-79-2-160.cloudezapp.io"
-HOSTS = ["guiacomararaquara.com.br", "barbearia-alcantara.guiacomararaquara.com.br", "m-espetinhos.guiacomararaquara.com.br", API]
+API = "guiacomararaquara.com.br"
+HOSTS = [API, "barbearia-alcantara.guiacomararaquara.com.br", "m-espetinhos.guiacomararaquara.com.br"]
 
 
 def check():
@@ -28,7 +28,7 @@ def check():
             else:
                 assert "Guia Comercial Araraquara" in body
         checks.append({"host": host, "status": 200, "certificate_days": days})
-    for host in ["guiacomararaquara.com.br", API]:
+    for host in [API]:
         try:
             urllib.request.urlopen(f"https://{host}/api/__gca_monitor_missing__/", timeout=20)
         except urllib.error.HTTPError as response:

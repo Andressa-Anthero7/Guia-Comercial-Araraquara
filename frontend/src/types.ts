@@ -32,6 +32,8 @@ export interface Business {
   images?: string[];
   isFeatured: boolean;
   status?: "draft" | "pending" | "active" | "suspended" | "inactive";
+  createdAt?: string;
+  publishedAt?: string | null;
   hours: string; // e.g. "Seg - Sáb: 08:00 às 18:00"
   tags: string[];
 }
@@ -45,8 +47,10 @@ export interface Category {
 }
 
 export interface Coupon {
+  remainingQuantity?: number | null;
   id: string;
   businessId: string;
+  businessSlug?: string;
   businessName: string;
   discountCode: string;
   description: string;
@@ -58,8 +62,12 @@ export interface Event {
   title: string;
   date: string;
   location: string;
+  address?: string;
+  actionUrl?: string;
+  actionLabel?: string;
   description: string;
   image: string;
+  images?: string[];
 }
 
 export interface Review {

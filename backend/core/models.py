@@ -180,6 +180,9 @@ class Business(models.Model):
 
     @property
     def average_rating(self):
+        reviews = getattr(self, "_approved_reviews", None)
+        if reviews is not None:
+            return round(sum(review.rating for review in reviews) / len(reviews), 1) if reviews else 0
         approved_reviews = self.reviews.filter(is_approved=True)
         if not approved_reviews.exists():
             return 0
@@ -188,6 +191,9 @@ class Business(models.Model):
 
     @property
     def reviews_count(self):
+        reviews = getattr(self, "_approved_reviews", None)
+        if reviews is not None:
+            return len(reviews)
         return self.reviews.filter(is_approved=True).count()
 
     def save(self, *args, **kwargs):
@@ -210,6 +216,55 @@ class BusinessDailyMetric(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=("business", "day", "event"), name="unique_business_daily_metric")]
+
+
+class FeaturedDirectoryRotation(models.Model):
+    """Keep one balanced featured batch stable across a directory visit and pagination."""
+    selection_key = models.CharField(max_length=64, unique=True)
+    business_ids = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("created_at",), name="featured_rotation_created_idx")]
+
+
+class BusinessFeaturedExposure(models.Model):
+    """Aggregate featured placements without retaining visitor information."""
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="featured_exposures")
+    day = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("business", "day"), name="unique_business_featured_exposure_day")]
+        indexes = [models.Index(fields=("day", "business"), name="featured_exp_day_biz_idx")]
+
+
+class BusinessDailyMetricVisitor(models.Model):
+    """Daily per-business deduplication using an HMAC, never a raw IP address."""
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="daily_metric_visitors")
+    day = models.DateField()
+    visitor_hash = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("business", "day", "visitor_hash"), name="unique_business_daily_metric_visitor")]
+        indexes = [models.Index(fields=("day",), name="metric_visitor_day_idx")]
+
+
+class BusinessAudienceSurvey(models.Model):
+    """Optional, anonymous, establishment-scoped audience survey responses."""
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="audience_surveys")
+    day = models.DateField()
+    visitor_hash = models.CharField(max_length=64)
+    device = models.CharField(max_length=16)
+    source = models.CharField(max_length=16)
+    region = models.CharField(max_length=16, blank=True)
+    profile = models.CharField(max_length=16, blank=True)
+    age = models.CharField(max_length=16, blank=True)
+    gender = models.CharField(max_length=16, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("business", "day", "visitor_hash"), name="unique_business_audience_survey")]
+        indexes = [models.Index(fields=("day",), name="audience_survey_day_idx")]
 
 
 class BusinessImage(models.Model):
@@ -558,6 +613,20 @@ class Review(models.Model):
 
 
 class Coupon(models.Model):
+    quantity = models.PositiveIntegerField("quantidade total", null=True, blank=True, validators=[MinValueValidator(1)])
+    issued_count = models.PositiveIntegerField(default=0, editable=False)
+
+    @property
+    def remaining_quantity(self):
+        return None if self.quantity is None else max(0, self.quantity - self.issued_count)
+
+    def save(self, *args, **kwargs):
+        # Issuance is updated atomically by the claim endpoint, never from a stale form.
+        if not self._state.adding and kwargs.get("update_fields") is None:
+            kwargs["update_fields"] = [field.name for field in self._meta.concrete_fields
+                                      if not field.primary_key and field.name != "issued_count"]
+        return super().save(*args, **kwargs)
+
     business = models.ForeignKey(
         Business,
         verbose_name="estabelecimento",
@@ -574,6 +643,7 @@ class Coupon(models.Model):
 
     class Meta:
         verbose_name = "cupom"
+        constraints = [models.CheckConstraint(condition=models.Q(quantity__isnull=True) | models.Q(quantity__gte=models.F("issued_count")), name="coupon_quantity_covers_issued")]
         verbose_name_plural = "cupons"
         ordering = ["-created_at"]
 
@@ -588,14 +658,47 @@ class Coupon(models.Model):
         return self.is_active and starts_ok and expires_ok
 
 
+def voucher_code():
+    import secrets
+    return secrets.token_hex(10).upper()
+
+
+class CouponVoucher(models.Model):
+    coupon = models.ForeignKey(Coupon, on_delete=models.PROTECT, related_name="vouchers")
+    code = models.CharField(max_length=20, unique=True, default=voucher_code, editable=False)
+    customer_name = models.CharField(max_length=120)
+    whatsapp = models.CharField(max_length=13)
+    offer_title = models.CharField(max_length=120)
+    offer_description = models.TextField()
+    expires_at = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    redeemed_at = models.DateTimeField(null=True, blank=True)
+    redeemed_by = models.ForeignKey("auth.User", null=True, blank=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["coupon", "whatsapp"], name="one_voucher_per_coupon_phone")]
+
+
 class Event(models.Model):
     title = models.CharField("titulo", max_length=160)
     schedule_text = models.CharField("data/horario exibido", max_length=160, blank=True)
     starts_at = models.DateTimeField("inicio", null=True, blank=True)
     ends_at = models.DateTimeField("fim", null=True, blank=True)
     location = models.CharField("local", max_length=180)
+    address = models.CharField("endereco completo", max_length=240, blank=True)
+    postal_code = models.CharField("CEP", max_length=10, blank=True)
+    street = models.CharField("rua", max_length=180, blank=True)
+    number = models.CharField("numero", max_length=20, blank=True)
+    complement = models.CharField("complemento", max_length=100, blank=True)
+    neighborhood = models.CharField("bairro", max_length=120, blank=True)
+    city = models.CharField("cidade", max_length=120, blank=True)
+    state = models.CharField("estado", max_length=2, blank=True)
+    action_url = models.URLField("link de compra ou reserva", blank=True, max_length=500)
+    action_label = models.CharField("texto do link de ação", max_length=60, blank=True, default="Comprar ou reservar")
     description = models.TextField("descricao")
-    image_url = models.URLField("imagem", blank=True)
+    image_url = models.TextField("imagem", blank=True)
+    gallery_images = models.JSONField("imagens adicionais", default=list, blank=True)
     is_published = models.BooleanField("publicado", default=True)
     created_at = models.DateTimeField("criado em", auto_now_add=True)
     updated_at = models.DateTimeField("atualizado em", auto_now=True)
@@ -628,3 +731,20 @@ class UsefulNumber(models.Model):
 
     def __str__(self):
         return self.name
+
+class GuideVisit(models.Model):
+    key = models.CharField(primary_key=True, max_length=64)
+    day = models.DateField(db_index=True)
+    seconds = models.PositiveIntegerField(default=0)
+    acted = models.BooleanField(default=False)
+    device = models.CharField(max_length=16)
+    source = models.CharField(max_length=16)
+    region = models.CharField(max_length=16, blank=True)
+    age = models.CharField(max_length=16, blank=True)
+    profile = models.CharField(max_length=16, blank=True)
+
+class BusinessVideo(models.Model):
+    business = models.OneToOneField(Business, on_delete=models.CASCADE, related_name="presentation_video")
+    youtube_id = models.CharField(max_length=11, blank=True)
+    content = models.BinaryField(default=bytes)
+    size = models.PositiveIntegerField(default=0)

@@ -1,0 +1,38 @@
+.management .analytics-dashboard .analytics-hero { margin: 0 0 10px; flex-direction: row; }
+.management .analytics-dashboard .analytics-hero h1 { margin: 0; font-size: 22px; letter-spacing: -.4px; }
+.management .analytics-dashboard .analytics-hero p,
+.management .analytics-dashboard .analytics-kpi-icon,
+.management .analytics-dashboard .analytics-kpi small { display: none; }
+.management .analytics-dashboard .analytics-refresh { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.management .analytics-dashboard .analytics-toolbar { margin: 0 0 6px; border-radius: 6px; box-shadow: none; }
+.management .analytics-dashboard .analytics-toolbar-row { flex-direction: row; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+.management .analytics-dashboard .analytics-business-filter { flex: 1 1 230px; min-width: 0; }
+.management .analytics-dashboard .analytics-business-filter,
+.management .analytics-dashboard .analytics-period-filter { gap: 3px; }
+.management .analytics-dashboard .analytics-business-filter label > span,
+.management .analytics-dashboard .analytics-period-filter > span { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+.management .analytics-dashboard .analytics-business-filter label svg,
+.management .analytics-dashboard .analytics-period-filter > span svg { display: none; }
+.management .analytics-dashboard .analytics-business-picker { min-height: 32px; gap: 6px; border-radius: 5px; }
+.management .analytics-dashboard .analytics-business-picker input { height: 30px; font-size: 13px; }
+.management .analytics-dashboard .analytics-business-picker > button { width: 28px; height: 28px; }
+.management .analytics-dashboard .analytics-period-options { display: flex; padding: 2px; gap: 2px; border-radius: 5px; }
+.management .analytics-dashboard .analytics-period-options button { min-height: 26px; padding: 0 8px; font-size: 12px; }
+.management .analytics-dashboard .analytics-custom-dates input { min-height: 32px; font-size: 13px; }
+.management .analytics-dashboard .analytics-context { margin: 4px 0; gap: 2px 8px; font-size: 11px; }
+.management .analytics-dashboard .analytics-context small { font-size: 11px; }
+.management .analytics-dashboard .analytics-kpi-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px; padding: 6px 0; border-block: 1px solid #dadce0; }
+.management .analytics-dashboard .analytics-kpi { display: inline-flex; align-items: baseline; gap: 5px; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.management .analytics-dashboard .analytics-kpi-label { margin: 0; color: #505862; font-size: 11px; letter-spacing: .15px; font-weight: 500; }
+.management .analytics-dashboard .analytics-kpi > strong { margin: 0; font-size: 15px; line-height: 1.4; letter-spacing: normal; color: #202124; font-variant-numeric: tabular-nums; }
+.management .analytics-dashboard .analytics-trend-card { margin-top: 10px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading { padding: 10px 14px; gap: 8px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading h2 { margin: 0; font-size: 17px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading p,
+.management .analytics-dashboard .analytics-chart-summary { display: none; }
+.management .analytics-dashboard .analytics-chart-tabs button { min-height: 28px; padding-inline: 8px; font-size: 12px; }
+@media (max-width: 600px) {
+  .management .analytics-dashboard .analytics-period-filter { max-width: 100%; }
+  .management .analytics-dashboard .analytics-period-options { flex-wrap: wrap; }
+  .management .analytics-dashboard .analytics-kpi-grid { gap: 3px 10px; }
+}

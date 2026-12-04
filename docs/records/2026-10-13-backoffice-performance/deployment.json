@@ -1,0 +1,16 @@
+{
+  "backup": "/home/gca-backend/backoffice-performance-awbjh1dh",
+  "files": [
+    "core/serializers.py",
+    "core/views.py",
+    "core/benefits.py"
+  ],
+  "checks": "System check identified no issues (0 silenced).",
+  "configuration_preserved": true,
+  "migrations": false,
+  "baseline": {
+    "core/serializers.py": "4335088a8145972c100351096acfc6d1ae6981edb5dfb95deaba830ac6e5dda9",
+    "core/views.py": "1306977c8b03aa48e70c95c7b746a019e0b973d2551883f67e2bd6e756d2f53d",
+    "core/benefits.py": "8511f136a7886140d445bf3fb13114bb03887ae9a604299cee10d541f1918f26"
+  }
+}

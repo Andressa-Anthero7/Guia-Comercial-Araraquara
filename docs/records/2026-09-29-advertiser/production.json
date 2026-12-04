@@ -1,0 +1,91 @@
+{
+  "account": "sol.automotivo",
+  "at": "2026-09-30T00:17:29.639Z",
+  "sections": [
+    {
+      "width": 1440,
+      "section": "Visão geral",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "section": "Estabelecimentos",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "section": "Anúncios",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "section": "Cupons",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "section": "Financeiro",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "section": "Cadastro",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Visão geral",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Estabelecimentos",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Anúncios",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Cupons",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Financeiro",
+      "reload": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "section": "Cadastro",
+      "reload": true,
+      "overflow": false
+    }
+  ],
+  "records": {
+    "businesses": 1,
+    "advertisements": 1,
+    "coupons": 0,
+    "invoices": 0,
+    "subscriptions": 0
+  },
+  "draftProtection": true,
+  "freePlanCouponBlocked": true,
+  "staffAccessDenied": true,
+  "logout": true,
+  "dataUnchanged": true,
+  "errors": []
+}

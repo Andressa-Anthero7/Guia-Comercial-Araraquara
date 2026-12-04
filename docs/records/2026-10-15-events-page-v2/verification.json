@@ -1,0 +1,9 @@
+{
+  "origin": "https://guiacomararaquara.com.br",
+  "directAccess": true,
+  "reload": true,
+  "desktopNavigation": true,
+  "mobileNavigation": true,
+  "legacyLink": true,
+  "sitemap": true
+}

@@ -1,0 +1,127 @@
+{
+  "http://127.0.0.1:3000": {
+    "status": 200,
+    "rendered": {
+      "url": "http://127.0.0.1:3000/",
+      "title": "Guia Comercial Araraquara | Comércios e serviços locais",
+      "description": "Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços, ofertas e avaliações no Guia Comercial Araraquara.",
+      "canonical": null,
+      "robots": null,
+      "structuredData": 0,
+      "headings": [
+        "O que você procura em Araraquara?"
+      ],
+      "cards": 412,
+      "businessLinks": []
+    },
+    "errors": [],
+    "files": {
+      "/robots.txt": {
+        "status": 200,
+        "type": "text/plain",
+        "xRobotsTag": null,
+        "body": "User-agent: *\r\nAllow: /\r\nDisallow: /backoffice\r\nDisallow: /anunciante\r\nDisallow: /area-do-anunciante\r\nDisallow: /admin\r\n\r\nSitemap: https://guiacomararaquara.com.br/sitemap.xml\r\n"
+      },
+      "/sitemap.xml": {
+        "status": 200,
+        "type": "text/xml",
+        "xRobotsTag": null,
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\r\n  <url><loc>https://guiacomararaquara.com.br/</loc></url>\r\n</urlset>\r\n"
+      },
+      "/auditoria-seo-rota-inexistente": {
+        "status": 200,
+        "type": "text/html",
+        "xRobotsTag": null,
+        "noindex": false
+      },
+      "/backoffice": {
+        "status": 200,
+        "type": "text/html",
+        "xRobotsTag": null,
+        "noindex": false
+      }
+    },
+    "rawHtml": {
+      "canonical": false,
+      "structuredData": false,
+      "rootEmpty": true,
+      "xRobotsTag": null
+    }
+  },
+  "https://guiacomararaquara.com.br": {
+    "status": 200,
+    "rendered": {
+      "url": "https://guiacomararaquara.com.br/",
+      "title": "Guia Comercial Araraquara | Comércios e serviços locais",
+      "description": "Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços, ofertas e avaliações no Guia Comercial Araraquara.",
+      "canonical": null,
+      "robots": null,
+      "structuredData": 0,
+      "headings": [
+        "O que você procura em Araraquara?"
+      ],
+      "cards": 412,
+      "businessLinks": []
+    },
+    "errors": [],
+    "files": {
+      "/robots.txt": {
+        "status": 200,
+        "type": "text/plain",
+        "xRobotsTag": null,
+        "body": "User-agent: *\r\nAllow: /\r\nDisallow: /backoffice\r\nDisallow: /anunciante\r\nDisallow: /area-do-anunciante\r\nDisallow: /admin\r\n\r\nSitemap: https://guiacomararaquara.com.br/sitemap.xml\r\n"
+      },
+      "/sitemap.xml": {
+        "status": 200,
+        "type": "text/xml",
+        "xRobotsTag": null,
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\r\n  <url><loc>https://guiacomararaquara.com.br/</loc></url>\r\n</urlset>\r\n"
+      },
+      "/auditoria-seo-rota-inexistente": {
+        "status": 404,
+        "type": "text/html",
+        "xRobotsTag": null,
+        "noindex": true
+      },
+      "/backoffice": {
+        "status": 200,
+        "type": "text/html; charset=UTF-8",
+        "xRobotsTag": null,
+        "noindex": false
+      }
+    },
+    "rawHtml": {
+      "canonical": false,
+      "structuredData": false,
+      "rootEmpty": true,
+      "xRobotsTag": null
+    },
+    "aliases": [
+      {
+        "url": "http://guiacomararaquara.com.br/",
+        "status": 301,
+        "location": "https://guiacomararaquara.com.br/"
+      },
+      {
+        "url": "https://www.guiacomararaquara.com.br/",
+        "status": 200,
+        "location": null
+      }
+    ],
+    "businessSample": {
+      "slug": "100-racoes-pet-shop",
+      "name": "100% Rações Pet Shop",
+      "url": "https://guiacomararaquara.com.br/?empresa=100-racoes-pet-shop",
+      "title": "Guia Comercial Araraquara | Comércios e serviços locais",
+      "description": "Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços, ofertas e avaliações no Guia Comercial Araraquara.",
+      "canonical": null,
+      "robots": null,
+      "structuredData": 0,
+      "headings": [
+        "O que você procura em Araraquara?"
+      ],
+      "cards": 412,
+      "businessLinks": []
+    }
+  }
+}

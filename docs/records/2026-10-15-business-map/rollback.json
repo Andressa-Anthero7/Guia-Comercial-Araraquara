@@ -1,0 +1,14 @@
+[
+  {
+    "restored": "/home/app33/frontend-bf4efbc737d8-ctkqtxob",
+    "kind": "frontend"
+  },
+  {
+    "restored": "/home/gca-backend/frontend-bf4efbc737d8-2ze2ka9t",
+    "kind": "frontend"
+  },
+  {
+    "restored": "/home/gca-backend/organic-search-v2-w605hlbz",
+    "kind": "backend"
+  }
+]

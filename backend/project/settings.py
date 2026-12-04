@@ -5,6 +5,27 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "gca-api",
+        "TIMEOUT": 300,
+        "OPTIONS": {
+            "MAX_ENTRIES": 100,
+            "CULL_FREQUENCY": 3,
+        },
+    },
+    "image_transforms": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": str(BASE_DIR.parent / "runtime-cache" / "image-transforms"),
+        "TIMEOUT": 3600,
+        "OPTIONS": {
+            "MAX_ENTRIES": 100,
+            "CULL_FREQUENCY": 3,
+        },
+    },
+}
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in {"1", "true", "yes"}
 
@@ -30,6 +51,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "core.organic_search.AdministrativeNoIndexMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -59,7 +81,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "project.wsgi.application"
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+from .database_config import database_url
+
+DATABASE_URL = database_url(BASE_DIR)
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
@@ -147,7 +171,6 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = int(
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
-        "rest_framework.renderers.BrowsableAPIRenderer",
     ],
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",

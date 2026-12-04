@@ -1,4 +1,5 @@
 import type { Business } from "../types";
+import { currentCookieConsent } from "./cookieConsent";
 
 type Pixel = ((...args: unknown[]) => void) & { queue: unknown[][]; callMethod?: (...args: unknown[]) => void; push?: Pixel; loaded?: boolean; version?: string };
 declare global {
@@ -19,9 +20,10 @@ function script(id: string, src: string) {
 // script is started by directory cards or backoffice previews.
 export function initializeMarketing(business: Business) {
   if (business.planType !== "paid") return;
-  const ga = /^G-[A-Z0-9]{3,20}$/.test(business.googleAnalyticsId ?? "") ? business.googleAnalyticsId! : "";
-  const ads = /^AW-[0-9]{5,20}$/.test(business.googleAdsId ?? "") ? business.googleAdsId! : "";
-  const pixel = /^[0-9]{5,30}$/.test(business.metaPixelId ?? "") ? business.metaPixelId! : "";
+  const consent = currentCookieConsent();
+  const ga = consent?.analytics && /^G-[A-Z0-9]{3,20}$/.test(business.googleAnalyticsId ?? "") ? business.googleAnalyticsId! : "";
+  const ads = consent?.marketing && /^AW-[0-9]{5,20}$/.test(business.googleAdsId ?? "") ? business.googleAdsId! : "";
+  const pixel = consent?.marketing && /^[0-9]{5,30}$/.test(business.metaPixelId ?? "") ? business.metaPixelId! : "";
   if (ga || ads) {
     window.dataLayer ||= [];
     window.gtag ||= function () { window.dataLayer!.push(arguments); };
@@ -57,8 +59,9 @@ export function initializeMarketing(business: Business) {
 
 export function trackMarketingContact(business: Business, method: string) {
   if (business.planType !== "paid") return;
-  const destinations = [business.googleAnalyticsId, business.googleAdsId].filter((id): id is string => !!id && initialized.has(id));
+  const consent = currentCookieConsent();
+  const destinations = [consent?.analytics ? business.googleAnalyticsId : "", consent?.marketing ? business.googleAdsId : ""].filter((id): id is string => !!id && initialized.has(id));
   if (destinations.length) window.gtag?.("event", "contact_click", { send_to: destinations, contact_method: method, business_name: business.name });
-  const pixel = business.metaPixelId;
+  const pixel = consent?.marketing ? business.metaPixelId : "";
   if (pixel && initialized.has(pixel)) window.fbq?.("trackSingle", pixel, "Contact", { content_name: business.name, contact_method: method });
 }

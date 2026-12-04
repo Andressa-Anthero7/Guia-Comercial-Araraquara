@@ -1,0 +1,10 @@
+{
+  "pagination": true,
+  "noDuplicatesAcrossPages": true,
+  "stablePageOrder": true,
+  "newVisitRandomized": true,
+  "autoCarousel": true,
+  "mobileWithoutOverflow": true,
+  "mobileOneCard": true,
+  "searchResetsPagination": true
+}

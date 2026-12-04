@@ -1,23 +1,31 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BrandLogo } from "../components/BrandLogo";
+import { Faq } from "../components/Faq";
 import {
   ArrowLeft,
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
+  BarChart3,
   Building2,
   Check,
   ChevronLeft,
   ChevronRight,
   Download,
+  ImagePlus,
   LayoutDashboard,
   LogOut,
   Menu,
   Plus,
   RefreshCw,
   Search,
+  Upload,
   X,
 } from "lucide-react";
 import { BackofficeSession, ensureCsrf, mapBusiness, request } from "../api";
 import { Business } from "../types";
 import { NotificationCenter } from "../components/NotificationCenter";
+import { AnalyticsDashboard } from "./AnalyticsDashboard";
 import { AdvertiserOnboarding } from "../components/AdvertiserOnboarding";
 import { BusinessManagementModal } from "../components/BusinessManagementModal";
 import { optimizeImageFile, parseTags } from "../utils/content";
@@ -33,7 +41,6 @@ import {
 import "./management.css";
 
 interface Props {
-  businesses: Business[];
   onSaveBusiness: (business: Business) => Promise<void>;
   onChangeBusinessStatus: (
     business: Business,
@@ -44,6 +51,18 @@ interface Props {
   onExit: () => void | Promise<void>;
   onLogout: () => void | Promise<void>;
   session: BackofficeSession;
+}
+interface DashboardSummary {
+  total_businesses: number;
+  published_businesses: number;
+  paid_businesses: number;
+  pending_businesses: number;
+  pending_reviews: number;
+  ads_in_review: number;
+  open_amount: number | string;
+  open_count: number;
+  overdue_amount: number | string;
+  overdue_count: number;
 }
 const newLabel = (resource: Resource) =>
   `${["categories", "tags", "reviews", "subscriptions", "invoices"].includes(resource.key) ? "Nova" : "Novo"} ${resource.singular}`;
@@ -133,20 +152,20 @@ export function Backoffice(props: Props) {
             navigate("dashboard");
           }}
         >
-          <span>
-            <Building2 size={24} />
-          </span>
-          <div>
-            Guia Comercial<small>ARARAQUARA · GESTÃO</small>
-          </div>
+          <BrandLogo className="w-full p-2" />
         </a>
         <nav aria-label="Gestão da aplicação">
+          <button className={route.key === "faq" ? "selected" : ""} onClick={() => navigate("faq")}>Ajuda e FAQ</button>
           <button
             className={route.key === "dashboard" ? "selected" : ""}
             onClick={() => navigate("dashboard")}
           >
             <LayoutDashboard size={17} />
             Visão geral
+          </button>
+          <button className={route.key === "analytics" ? "selected" : ""} onClick={() => navigate("analytics")}>
+            <BarChart3 size={17} />Analytics
+            <ChevronRight size={14} />
           </button>
           {[...new Set(resources.map((item) => item.group))].map((group) => (
             <div key={group}>
@@ -185,7 +204,7 @@ export function Backoffice(props: Props) {
             </button>
             <span className="mg-breadcrumb">
               Gestão <span>/</span>{" "}
-              {resource?.title ||
+                {resource?.title || (route.key === "faq" ? "Ajuda e FAQ" : "") || (route.key === "analytics" ? "Analytics" : "") ||
                 (route.key === "onboarding"
                   ? "Novo anunciante"
                   : "Visão geral")}
@@ -210,7 +229,9 @@ export function Backoffice(props: Props) {
             </button>
           </div>
         </header>
-        <main id="management-content">
+        <main id="management-content" className={route.key === "analytics" ? "management-content-analytics" : undefined}>
+          {route.key === "faq" && <Faq profile="team" superuser={!!props.session.is_superuser} />}
+          {route.key === "analytics" && <AnalyticsDashboard key={route.id || "default"} />}
           {route.key === "dashboard" && (
             <Dashboard
               navigate={navigate}
@@ -236,7 +257,7 @@ export function Backoffice(props: Props) {
               }}
             />
           )}
-          {!resource && !["dashboard", "onboarding"].includes(route.key) && (
+          {!resource && !["dashboard", "onboarding", "analytics"].includes(route.key) && (
             <div className="mg-empty">
               <h1>Módulo não encontrado</h1>
               <button onClick={() => navigate("dashboard")}>
@@ -257,24 +278,13 @@ function Dashboard({
   navigate: (key: string, id?: any) => void;
   name: string;
 }) {
-  const [data, setData] = useState<Record<string, RecordData[]> | null>(null);
+  const [data, setData] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
     setError("");
+    setData(null);
     try {
-      const keys = [
-        "businesses",
-        "advertisements",
-        "reviews",
-        "invoices",
-        "subscriptions",
-      ];
-      const values = await Promise.all(
-        keys.map((key) => request<RecordData[]>(apiPath(key))),
-      );
-      setData(
-        Object.fromEntries(keys.map((key, index) => [key, values[index]])),
-      );
+      setData(await request<DashboardSummary>("/api/backoffice/dashboard-summary/"));
     } catch (error) {
       setError(errorMessage(error));
     }
@@ -282,22 +292,6 @@ function Dashboard({
   useEffect(() => {
     void load();
   }, [load]);
-  const today = localToday();
-  const pending =
-    data?.businesses.filter((item) => item.status === "pending") || [];
-  const reviews = data?.reviews.filter((item) => !item.is_approved) || [];
-  const ads =
-    data?.advertisements.filter((item) => item.status === "review") || [];
-  const overdue =
-    data?.invoices.filter(
-      (item) =>
-        item.status === "overdue" ||
-        (item.status === "open" && item.due_date < today),
-    ) || [];
-  const open =
-    data?.invoices.filter((item) =>
-      ["open", "overdue"].includes(item.status),
-    ) || [];
   return (
     <>
       <div className="mg-page-heading">
@@ -324,34 +318,30 @@ function Dashboard({
             {[
               {
                 label: "Empresas publicadas",
-                value: data.businesses.filter(
-                  (item) => item.status === "active",
-                ).length,
-                detail: `${data.businesses.length} cadastros no guia`,
+                value: data.published_businesses,
+                detail: `${data.total_businesses} cadastros no guia`,
                 key: "businesses",
               },
               {
                 label: "Empresas pagas",
-                value: data.businesses.filter(
-                  (item) => item.plan_type === "paid",
-                ).length,
+                value: data.paid_businesses,
                 detail: "Planos e páginas personalizadas",
                 key: "businesses",
               },
               {
                 label: "A receber",
                 value: money(
-                  open.reduce((sum, item) => sum + Number(item.total), 0),
+                  Number(data.open_amount),
                 ),
-                detail: `${open.length} cobranças em aberto`,
+                detail: `${data.open_count} cobranças em aberto`,
                 key: "invoices",
               },
               {
                 label: "Em atraso",
                 value: money(
-                  overdue.reduce((sum, item) => sum + Number(item.total), 0),
+                  Number(data.overdue_amount),
                 ),
-                detail: `${overdue.length} cobranças vencidas`,
+                detail: `${data.overdue_count} cobranças vencidas`,
                 key: "invoices",
               },
             ].map((item) => (
@@ -384,22 +374,22 @@ function Dashboard({
               {[
                 {
                   label: "Cadastros aguardando aprovação",
-                  count: pending.length,
+                  count: data.pending_businesses,
                   key: "businesses",
                 },
                 {
                   label: "Avaliações para moderar",
-                  count: reviews.length,
+                  count: data.pending_reviews,
                   key: "reviews",
                 },
                 {
                   label: "Anúncios em revisão",
-                  count: ads.length,
+                  count: data.ads_in_review,
                   key: "advertisements",
                 },
                 {
                   label: "Cobranças vencidas",
-                  count: overdue.length,
+                  count: data.overdue_count,
                   key: "invoices",
                 },
               ].map((item) => (
@@ -472,6 +462,7 @@ function initialValues(resource: Resource, record?: RecordData): RecordData {
         value = (record.gallery_images ?? record.images ?? []).map(
           (item: any) => (typeof item === "string" ? item : item.image),
         );
+      if (field.type === "gallery" && !Array.isArray(value)) value = [];
       if (record && field.key === "tags")
         value = record.tag_names ?? record.tags ?? [];
       if (field.type === "datetime-local" && value) {
@@ -1001,6 +992,35 @@ function RecordEditor({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const isEventCreation = resource.key === "events" && !record;
+  const [eventStepIndex, setEventStepIndex] = useState(0);
+  const eventWizardSteps = [
+    {
+      title: "Sobre o evento",
+      description: "Informe a descri\u00e7\u00e3o e quando ele acontece.",
+      keys: ["title", "schedule_text", "starts_at", "ends_at", "description"],
+    },
+    {
+      title: "Localiza\u00e7\u00e3o",
+      description: "Adicione o local e o endere\u00e7o para ajudar o p\u00fablico a chegar.",
+      keys: ["location", "postal_code", "street", "number", "complement", "neighborhood", "city", "state"],
+    },
+    {
+      title: "Ingresso e reserva",
+      description: "Se houver, informe onde as pessoas podem comprar ou reservar.",
+      keys: ["action_label", "action_url"],
+    },
+    {
+      title: "Imagens e publica\u00e7\u00e3o",
+      description: "Escolha a capa, adicione fotos e defina se o evento ser\u00e1 publicado.",
+      keys: ["image_url", "gallery_images", "is_published"],
+    },
+  ].map((step) => ({
+    ...step,
+    fields: step.keys
+      .map((key) => resource.fields.find((field) => field.key === key))
+      .filter((field): field is Field => !!field),
+  }));
   const readonly = resource.privileged && (!superuser || record?.is_superuser);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   useEffect(() => {
@@ -1023,10 +1043,36 @@ function RecordEditor({
   }, [dirty]);
   const change = (key: string, value: any) =>
     setForm((previous) => ({ ...previous, [key]: value }));
+  const moveEventStep = (index: number) => {
+    setError("");
+    setEventStepIndex(index);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const continueEventStep = () => {
+    const current = eventWizardSteps[eventStepIndex];
+    const missing = current.fields
+      .filter((field) => field.required)
+      .filter((field) => form[field.key] == null || String(form[field.key]).trim() === "");
+    if (missing.length) {
+      setError(`Preencha os campos obrigat\u00f3rios: ${missing.map((field) => field.label).join(", ")}.`);
+      return;
+    }
+    moveEventStep(eventStepIndex + 1);
+  };
   const cancel = onCancel;
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (saving || uploading || readonly) return;
+    if (isEventCreation) {
+      const missing = resource.fields.filter(
+        (field) => field.required && (form[field.key] == null || String(form[field.key]).trim() === ""),
+      );
+      if (missing.length) {
+        setError(`Preencha os campos obrigat\u00f3rios: ${missing.map((field) => field.label).join(", ")}.`);
+        setEventStepIndex(0);
+        return;
+      }
+    }
     setSaving(true);
     setError("");
     try {
@@ -1130,11 +1176,68 @@ function RecordEditor({
           <span>{field.label}</span>
         </label>
       );
+    if (resource.key === "events" && field.key === "postal_code")
+      return (
+        <label className="block" htmlFor={id}>
+          <span className="mb-1 block text-sm font-semibold">{field.label}</span>
+          <input
+            {...common}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="00000-000"
+            value={String(form[field.key] ?? "")}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, "").slice(0, 8);
+              change(field.key, digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits);
+            }}
+            onBlur={async () => {
+              const cep = String(form[field.key] ?? "").replace(/\D/g, "");
+              if (cep.length !== 8) return;
+              try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { credentials: "omit" });
+                if (!response.ok) throw new Error("Não foi possível consultar esse CEP.");
+                const result = await response.json();
+                if (result.erro) throw new Error("CEP não encontrado. Confira o número e tente novamente.");
+                change("street", result.logradouro || "");
+                change("neighborhood", result.bairro || "");
+                change("city", result.localidade || "");
+                change("state", result.uf || "");
+              } catch (error) {
+                setError(errorMessage(error));
+              }
+            }}
+          />
+          <span className="mt-1 block text-xs text-stone-500">Ao sair do campo, buscamos rua, bairro, cidade e UF pelo CEP.</span>
+        </label>
+      );
+    if (resource.key === "events" && field.key === "image_url")
+      return (
+        <EventCoverInput
+          id={id}
+          value={form[field.key]}
+          disabled={disabled}
+          onChange={(value) => change(field.key, value)}
+          onError={setError}
+          onBusy={setUploading}
+        />
+      );
+    if (resource.key === "events" && field.key === "gallery_images")
+      return (
+        <EventGalleryInput
+          field={field}
+          value={form[field.key]}
+          disabled={disabled}
+          onChange={(value) => change(field.key, value)}
+          onError={setError}
+          onBusy={setUploading}
+        />
+      );
     if (field.type === "image")
       return (
         <ImageInput
           id={id}
           value={form[field.key]}
+          showUrl={resource.key !== "events" || field.key !== "image_url"}
           disabled={disabled}
           onChange={(value) => change(field.key, value)}
           onError={setError}
@@ -1272,6 +1375,39 @@ function RecordEditor({
       />
     );
   };
+  const renderField = (field: Field) => (
+    <div
+      key={field.key}
+      className={`mg-field ${["textarea", "gallery", "media"].includes(field.type || "") || (resource.key === "events" && ["image_url", "gallery_images"].includes(field.key)) ? "wide" : ""}`}
+    >
+      {field.type !== "checkbox" && (
+        <label htmlFor={`manage-${field.key}`}>
+          {field.label}
+          {field.required && <span aria-hidden="true"> *</span>}
+        </label>
+      )}
+      {fieldControl(field)}
+      {field.hint && <small>{field.hint}</small>}
+      {resource.key === "businesses" &&
+        field.key === "public_subdomain" &&
+        form.plan_type === "paid" &&
+        form.public_subdomain && (
+          <small className="mg-url">
+            https://{form.public_subdomain}.guiacomararaquara.com.br
+          </small>
+        )}
+      {resource.key === "businesses" &&
+        field.key === "plan_type" &&
+        form.plan_type === "free" &&
+        initial.plan_type === "paid" && (
+          <p className="mg-warning">
+            Ao salvar como gratuito, o subdomÃ­nio, o destaque e as
+            integraÃ§Ãµes de marketing serÃ£o desativados. A galeria
+            deve ficar com uma imagem.
+          </p>
+        )}
+    </div>
+  );
   return (
     <form onSubmit={save} className="mg-editor">
       <button type="button" className="mg-back" onClick={cancel}>
@@ -1287,7 +1423,9 @@ function RecordEditor({
               : newLabel(resource)}
           </h1>
           <p>
-            {readonly
+            {isEventCreation
+              ? "Preencha os dados em etapas. No final, revise tudo antes de cadastrar."
+              : readonly
               ? "Consulta do cadastro. Esta conta não permite alterações neste registro."
               : "Confira os dados e salve as alterações."}
           </p>
@@ -1306,7 +1444,82 @@ function RecordEditor({
           )}
       </div>
       <fieldset disabled={saving || uploading} className="mg-editor-fields">
-        {grouped.map((group) => (
+        {isEventCreation && (
+          <div className="event-wizard">
+            <div className="event-wizard-progress">
+              <div>
+                <span>Etapa {eventStepIndex + 1} de {eventWizardSteps.length + 1}</span>
+                <strong>{eventStepIndex === eventWizardSteps.length ? "Revisar e cadastrar" : eventWizardSteps[eventStepIndex].title}</strong>
+              </div>
+              <div
+                className="event-wizard-progress-track"
+                role="progressbar"
+                aria-label="Progresso do cadastro do evento"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(((eventStepIndex + 1) / (eventWizardSteps.length + 1)) * 100)}
+              >
+                <span style={{ width: `${((eventStepIndex + 1) / (eventWizardSteps.length + 1)) * 100}%` }} />
+              </div>
+            </div>
+            {eventStepIndex < eventWizardSteps.length ? (
+              <section className="mg-panel event-wizard-step">
+                <div className="mg-panel-heading">
+                  <div>
+                    <h2>{eventWizardSteps[eventStepIndex].title}</h2>
+                    <p>{eventWizardSteps[eventStepIndex].description}</p>
+                  </div>
+                </div>
+                <div className="mg-form-grid">
+                  {eventWizardSteps[eventStepIndex].fields.map(renderField)}
+                </div>
+              </section>
+            ) : (
+              <div className="event-wizard-summary">
+                <div className="mg-panel-heading">
+                  <div>
+                    <h2>Confira os dados do evento</h2>
+                    <p>Revise cada parte antes de cadastrar. Você pode voltar para editar qualquer etapa.</p>
+                  </div>
+                </div>
+                {eventWizardSteps.map((step, index) => (
+                  <section className="event-summary-section" key={step.title}>
+                    <div className="event-summary-heading">
+                      <h3>{step.title}</h3>
+                      <button type="button" onClick={() => moveEventStep(index)}>Editar</button>
+                    </div>
+                    <dl>
+                      {step.fields.map((field) => {
+                        const value = form[field.key];
+                        return (
+                          <div className="event-summary-row" key={field.key}>
+                            <dt>{field.label}</dt>
+                            <dd className={field.key === "description" ? "is-multiline" : ""}>
+                              {field.key === "image_url" ? (
+                                value ? <img className="event-summary-cover" src={value} alt="Capa do evento" /> : "Nenhuma capa selecionada"
+                              ) : field.key === "gallery_images" ? (
+                                Array.isArray(value) && value.length ? (
+                                  <div className="event-summary-gallery">
+                                    {value.map((image: string, imageIndex: number) => <img key={`${imageIndex}-${image.slice(0, 24)}`} src={image} alt={`Imagem adicional ${imageIndex + 1}`} />)}
+                                  </div>
+                                ) : "Nenhuma imagem adicional"
+                              ) : field.type === "checkbox" ? (
+                                value ? "Publicado" : "Rascunho"
+                              ) : field.type === "datetime-local" && value ? (
+                                new Date(value).toLocaleString("pt-BR")
+                              ) : typeof value === "string" && value.trim() ? value : "N\u00e3o informado"}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {!isEventCreation && grouped.map((group) => (
           <section key={group.name} className="mg-panel">
             <div className="mg-panel-heading">
               <h2>{group.name}</h2>
@@ -1315,7 +1528,7 @@ function RecordEditor({
               {group.fields.map((field) => (
                 <div
                   key={field.key}
-                  className={`mg-field ${["textarea", "gallery", "media"].includes(field.type || "") ? "wide" : ""}`}
+                  className={`mg-field ${["textarea", "gallery", "media"].includes(field.type || "") || (resource.key === "events" && ["image_url", "gallery_images"].includes(field.key)) ? "wide" : ""}`}
                 >
                   {field.type !== "checkbox" && (
                     <label htmlFor={`manage-${field.key}`}>
@@ -1383,17 +1596,38 @@ function RecordEditor({
           >
             Cancelar
           </button>
-          {!readonly && (
+          {isEventCreation && eventStepIndex > 0 && (
+            <button
+              type="button"
+              className="mg-secondary"
+              onClick={() => moveEventStep(eventStepIndex - 1)}
+              disabled={saving || uploading}
+            >
+              Voltar
+            </button>
+          )}
+          {isEventCreation && eventStepIndex < eventWizardSteps.length ? (
+            <button
+              type="button"
+              className="mg-primary"
+              onClick={continueEventStep}
+              disabled={saving || uploading}
+            >
+              Continuar
+            </button>
+          ) : !readonly && (
             <button
               type="submit"
               className="mg-primary"
               disabled={saving || uploading}
             >
               {saving
-                ? "Salvando…"
+                ? isEventCreation ? "Cadastrando…" : "Salvando…"
                 : uploading
                   ? "Processando imagem…"
-                  : "Salvar cadastro"}
+                  : isEventCreation
+                    ? "Cadastrar Evento"
+                    : "Salvar cadastro"}
             </button>
           )}
         </div>
@@ -1405,6 +1639,7 @@ function RecordEditor({
 function ImageInput({
   id,
   value,
+  showUrl = true,
   disabled,
   onChange,
   onError,
@@ -1412,6 +1647,7 @@ function ImageInput({
 }: {
   id: string;
   value: string;
+  showUrl?: boolean;
   disabled: boolean;
   onChange: (value: string) => void;
   onError: (error: string) => void;
@@ -1420,7 +1656,7 @@ function ImageInput({
   return (
     <div className="mg-image-input">
       {value && <img src={value} alt="Prévia da imagem" />}
-      <input
+      {showUrl && <input
         id={id}
         aria-label={id.startsWith("manage-") ? undefined : "Link da imagem"}
         placeholder="https://… ou envie um arquivo"
@@ -1429,7 +1665,7 @@ function ImageInput({
         inputMode="url"
         value={value?.startsWith("data:") ? "" : value || ""}
         onChange={(event) => onChange(event.target.value)}
-      />
+      />}
       <label className="mg-file">
         <span>Enviar imagem</span>
         <input
@@ -1460,6 +1696,273 @@ function ImageInput({
           Remover imagem
         </button>
       )}
+    </div>
+  );
+}
+
+function EventCoverInput({
+  id,
+  value,
+  disabled,
+  onChange,
+  onError,
+  onBusy,
+}: {
+  id: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+  onError: (error: string) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const upload = async (file?: File) => {
+    if (!file || disabled) return;
+    onBusy(true);
+    try {
+      onChange(await optimizeImageFile(file));
+    } catch (error) {
+      onError(errorMessage(error));
+    } finally {
+      onBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  return (
+    <div className={`event-cover-control ${dragging ? "is-dragging" : ""}`}>
+      <div
+        className={`event-cover-preview ${value ? "has-image" : "is-empty"}`}
+        onDragEnter={(event) => {
+          if (disabled || !event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!disabled) setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+          setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!disabled) void upload(event.dataTransfer.files?.[0]);
+        }}
+      >
+        {value ? (
+          <img src={value} alt="Prévia da capa do evento" />
+        ) : (
+          <div className="event-cover-empty">
+            <span><ImagePlus size={25} aria-hidden="true" /></span>
+            <strong>Adicione a imagem principal</strong>
+            <small>Arraste uma imagem para cá ou escolha um arquivo abaixo.</small>
+          </div>
+        )}
+        {dragging && <div className="event-cover-drop-hint">Solte para usar esta capa</div>}
+        {value && <span className="event-cover-badge">Capa do evento</span>}
+      </div>
+      <div className="event-cover-footer">
+        <div className="event-cover-description">
+          <strong>{value ? "Capa pronta" : "Nenhuma capa selecionada"}</strong>
+          <span>Uma imagem horizontal ajuda a destacar o evento na agenda.</span>
+        </div>
+        <div className="event-cover-actions">
+          <input
+            ref={input}
+            id={id}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            aria-label="Enviar capa do evento"
+            disabled={disabled}
+            onChange={(event) => void upload(event.target.files?.[0])}
+            className="event-hidden-file"
+          />
+          <button
+            type="button"
+            className="event-upload-button"
+            disabled={disabled}
+            onClick={() => input.current?.click()}
+          >
+            {value ? <ImagePlus size={16} aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />}
+            {value ? "Trocar capa" : "Selecionar capa"}
+          </button>
+          {value && (
+            <button
+              type="button"
+              className="event-remove-button"
+              disabled={disabled}
+              onClick={() => onChange("")}
+            >
+              <X size={15} aria-hidden="true" />
+              Remover
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="event-upload-hint">PNG, JPG, WEBP ou GIF · até 10 MB · a imagem é otimizada automaticamente.</p>
+    </div>
+  );
+}
+
+function EventGalleryInput({
+  field,
+  value,
+  disabled,
+  onChange,
+  onError,
+  onBusy,
+}: {
+  field: Field;
+  value: string[];
+  disabled: boolean;
+  onChange: (value: string[]) => void;
+  onError: (error: string) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const images = Array.isArray(value) ? value : [];
+  const limit = field.maxItems ?? 3;
+  const fileInputs = useRef<Array<HTMLInputElement | null>>([]);
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+  const [draggingAdd, setDraggingAdd] = useState(false);
+
+  const uploadFiles = async (index: number, files: File[]) => {
+    const selected = files.slice(0, Math.max(0, limit - index));
+    if (!selected.length || disabled) return;
+    onBusy(true);
+    try {
+      const next = [...images];
+      for (let offset = 0; offset < selected.length; offset += 1) {
+        next[index + offset] = await optimizeImageFile(selected[offset]);
+      }
+      onChange(next);
+      if (files.length > selected.length) onError(`A galeria aceita atÃ© ${limit} imagens.`);
+    } catch (error) {
+      onError(errorMessage(error));
+    } finally {
+      onBusy(false);
+      for (let offset = 0; offset < selected.length; offset += 1) {
+        if (fileInputs.current[index + offset]) fileInputs.current[index + offset]!.value = "";
+      }
+    }
+  };
+
+  const upload = (index: number, file?: File) => {
+    if (file) void uploadFiles(index, [file]);
+  };
+
+  const move = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= images.length) return;
+    const next = [...images];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  return (
+    <div className="event-gallery-control" id={`manage-${field.key}`}>
+      <div className="event-gallery-heading">
+        <span>{images.length} de {limit} imagens</span>
+        <small>Fotos adicionais para complementar a capa.</small>
+      </div>
+      <div className="event-gallery-grid">
+        {images.map((image, index) => (
+          <article
+            className={`event-gallery-card ${draggingIndex === index ? "is-dragging" : ""}`}
+            key={`${index}-${image.slice(0, 24)}`}
+            onDragEnter={(event) => {
+              if (disabled || !event.dataTransfer.types.includes("Files")) return;
+              event.preventDefault();
+              setDraggingIndex(index);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!disabled) setDraggingIndex(index);
+            }}
+            onDragLeave={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setDraggingIndex(null);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDraggingIndex(null);
+              if (!disabled) upload(index, event.dataTransfer.files?.[0]);
+            }}
+          >
+            <img src={image} alt={`Prévia da imagem adicional ${index + 1}`} />
+            <div className="event-gallery-card-footer">
+              <strong>Imagem {index + 1}</strong>
+              <div className="event-gallery-actions">
+                <input
+                  ref={(element) => { fileInputs.current[index] = element; }}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  aria-label={`Trocar imagem adicional ${index + 1}`}
+                  disabled={disabled}
+                  onChange={(event) => void upload(index, event.target.files?.[0])}
+                  className="event-hidden-file"
+                />
+                <button type="button" disabled={disabled || index === 0} aria-label={`Mover imagem ${index + 1} para cima`} onClick={() => move(index, -1)}>
+                  <ArrowUp size={14} aria-hidden="true" />
+                </button>
+                <button type="button" disabled={disabled || index === images.length - 1} aria-label={`Mover imagem ${index + 1} para baixo`} onClick={() => move(index, 1)}>
+                  <ArrowDown size={14} aria-hidden="true" />
+                </button>
+                <button type="button" disabled={disabled} aria-label={`Trocar imagem adicional ${index + 1}`} onClick={() => fileInputs.current[index]?.click()}>
+                  <ImagePlus size={14} aria-hidden="true" />
+                </button>
+                <button type="button" className="is-remove" disabled={disabled} aria-label={`Remover imagem adicional ${index + 1}`} onClick={() => onChange(images.filter((_, itemIndex) => itemIndex !== index))}>
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+        {images.length < limit && (
+          <div
+            className={`event-gallery-add-card ${draggingAdd ? "is-dragging" : ""}`}
+            onDragEnter={(event) => {
+              if (disabled || !event.dataTransfer.types.includes("Files")) return;
+              event.preventDefault();
+              setDraggingAdd(true);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!disabled) setDraggingAdd(true);
+            }}
+            onDragLeave={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setDraggingAdd(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDraggingAdd(false);
+              if (!disabled) void uploadFiles(images.length, Array.from(event.dataTransfer.files ?? []));
+            }}
+          >
+            <input
+              ref={(element) => { fileInputs.current[images.length] = element; }}
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              aria-label="Adicionar imagem à galeria"
+              disabled={disabled}
+              onChange={(event) => void uploadFiles(images.length, Array.from(event.target.files ?? []))}
+              className="event-hidden-file"
+            />
+            <button type="button" disabled={disabled} onClick={() => fileInputs.current[images.length]?.click()}>
+              <span><ImagePlus size={19} aria-hidden="true" /></span>
+              <strong>Adicionar imagem</strong>
+              <small>Opcional · até {limit - images.length} restante(s)</small>
+            </button>
+          </div>
+        )}
+      </div>
+      <p className="event-upload-hint">Use imagens nítidas; elas aparecem após a capa. Até 10 MB por arquivo.</p>
     </div>
   );
 }
@@ -1588,7 +2091,7 @@ function MediaInput({
       <button
         type="button"
         className="mg-secondary"
-        disabled={disabled || value.length >= 10}
+        disabled={disabled || value.length >= (field.maxItems ?? 10)}
         onClick={() =>
           onChange([
             ...value,

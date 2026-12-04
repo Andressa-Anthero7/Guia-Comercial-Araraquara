@@ -1,0 +1,7 @@
+{
+  "www/core/organic_search.py": "142ac01241a4fca4c20bd6ab33f2bc82bace100fefff20c5a33e0aaea18c5bf2",
+  "www/project/urls.py": "bb8b38f83f40a68b5459b4c20577d7cc612279c92a1626ecbfc3a66abd89241f",
+  "www/core/templates/core/seo/events.html": null,
+  "www/core/templates/core/seo/home.html": "68cb7ab37be33ecb0798054a2ae0fe34f889f96ac68409089001c5d2df2473a8",
+  "www/project/settings.py": "35e5281733c82507f35a93244fcd59d0bfaa23a9719222f2abc99bb7580f078a"
+}

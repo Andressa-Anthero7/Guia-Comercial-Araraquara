@@ -1,0 +1,20 @@
+[
+  {
+    "account": "gca-backend",
+    "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www/backoffice_frontend",
+    "backup": "/home/gca-backend/frontend-be40afd7deac-g3yzrfhx",
+    "sha256": "be40afd7deac19acf64c5be00552756b11c36428aaf8e4d24b74494d53db06ff",
+    "verified_files": 26,
+    "changed_files": 10,
+    "installed_at": 1792104708.8174117
+  },
+  {
+    "account": "app33",
+    "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+    "backup": "/home/app33/frontend-be40afd7deac-e631sy4l",
+    "sha256": "be40afd7deac19acf64c5be00552756b11c36428aaf8e4d24b74494d53db06ff",
+    "verified_files": 26,
+    "changed_files": 10,
+    "installed_at": 1792104716.3533728
+  }
+]

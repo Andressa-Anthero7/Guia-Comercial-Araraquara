@@ -16,7 +16,10 @@ export default defineConfig(() => {
       proxy: {
         '/api': {
           target: process.env.GCA_API_PROXY_TARGET || 'http://127.0.0.1:8000',
-          changeOrigin: true,
+          // Keep the browser's Host for Django's same-origin CSRF checks on localhost.
+          changeOrigin: !['127.0.0.1', 'localhost', '[::1]'].includes(
+            new URL(process.env.GCA_API_PROXY_TARGET || 'http://127.0.0.1:8000').hostname,
+          ),
         },
       },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

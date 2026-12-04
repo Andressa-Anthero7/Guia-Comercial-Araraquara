@@ -7,6 +7,9 @@
 {% if url %}{{ action }}:
 {{ url }}
 {% endif %}
-Mensagem automática relacionada à sua conta ou cadastro no Guia Comercial Araraquara.
-Este endereço não recebe respostas. Em caso de dúvida, procure o atendimento pelo site.
+Atenciosamente,
+Equipe Guia Comercial Araraquara
+
+Este e-mail foi enviado automaticamente por nao-responda@guiacomararaquara.com.br e não é acompanhado para atendimento. Por favor, não responda a esta mensagem.
+Precisa de ajuda? Acesse https://guiacomararaquara.com.br/ e utilize o contato de atendimento disponível.
 {% endautoescape %}

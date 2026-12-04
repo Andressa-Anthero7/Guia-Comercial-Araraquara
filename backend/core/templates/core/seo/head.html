@@ -1,0 +1,17 @@
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}" />
+<meta name="robots" content="{% if noindex %}noindex, follow{% else %}index, follow{% endif %}" />
+{% if canonical %}<link rel="canonical" href="{{ canonical }}" />{% endif %}
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:site_name" content="Guia Comercial Araraquara" />
+<meta property="og:title" content="{{ title }}" />
+<meta property="og:description" content="{{ description }}" />
+{% if canonical %}<meta property="og:url" content="{{ canonical }}" />{% endif %}
+{% if image %}<meta property="og:image" content="{{ image }}" />
+{% if image_secure %}<meta property="og:image:secure_url" content="{{ image_secure }}" />{% endif %}
+<meta property="og:image:alt" content="{{ title }}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="{{ image }}" />{% else %}<meta name="twitter:card" content="summary" />{% endif %}
+<meta name="twitter:title" content="{{ title }}" />
+<meta name="twitter:description" content="{{ description }}" />

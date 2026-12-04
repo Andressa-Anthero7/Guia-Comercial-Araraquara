@@ -1,0 +1,39 @@
+{
+  "origin": "https://guiacomararaquara.com.br",
+  "checks": [
+    "Sitemap exactly matches active businesses plus home",
+    "Administrative HTML can be crawled for noindex",
+    "Legacy slug/id and slash redirects preserve campaign parameters",
+    "Unknown businesses return HTTP 404 with noindex",
+    "Management and Django admin have noindex and no-store",
+    "HTTP and www consolidate to HTTPS without www",
+    "Home and individual company content visible without JavaScript",
+    "Crawlable card links, company navigation/reload, matching metadata and mobile layout",
+    "Backoffice login still works and retains noindex",
+    "Existing paid customer subdomain preserved"
+  ],
+  "errors": [],
+  "sitemapUrls": 425,
+  "redirects": [
+    {
+      "from": "http://guiacomararaquara.com.br",
+      "to": "https://guiacomararaquara.com.br/empresa/100-racoes-pet-shop/?utm_source=seo-test",
+      "status": 301
+    },
+    {
+      "from": "http://www.guiacomararaquara.com.br",
+      "to": "https://guiacomararaquara.com.br/empresa/100-racoes-pet-shop/?utm_source=seo-test",
+      "status": 301
+    },
+    {
+      "from": "https://www.guiacomararaquara.com.br",
+      "to": "https://guiacomararaquara.com.br/empresa/100-racoes-pet-shop/?utm_source=seo-test",
+      "status": 301
+    }
+  ],
+  "serverTitle": "100% Rações Pet Shop em Araraquara | Guia Comercial Araraquara",
+  "customerSubdomain": {
+    "url": "https://carmelo.guiacomararaquara.com.br/",
+    "name": "Carmelo consertos e reparos"
+  }
+}

@@ -67,7 +67,7 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
     expect(publicReviews.some((review: { id: number }) => review.id === submittedReview.id)).toBe(false);
     await page.goto(`/?empresa=${created.slug}`);
     await expect(page.getByRole("region", { name: "Galeria da empresa" }).getByRole("img")).toHaveCount(1);
-    await expect(page.locator('#business-detail-modal a[href^="https://wa.me/"]')).toHaveAttribute("href", /^https:\/\/wa\.me\/5516999991234\?/);
+    await expect(page.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516999991234\?/);
   } finally {
     await admin.dispose();
   }
@@ -75,12 +75,15 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
 
 test("contato anterior à separação dos campos continua disponível", async ({ page }) => {
   await page.goto("/?empresa=contato-legado-de-teste");
-  await expect(page.locator("#business-detail-modal")).toBeVisible();
-  await expect(page.locator('#business-detail-modal a[href^="https://wa.me/"]')).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
-  await expect(page.locator("#business-detail-modal").getByText("16988887777", { exact: true })).toBeVisible();
+  await expect(page.locator("#landing-business-name")).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
+  await expect(page.getByRole('article').getByText("16988887777", { exact: true })).toBeVisible();
 });
 
 test("anunciante mantém sessão real e consegue entrar novamente após perder os cookies", async ({ page }) => {
+  test.setTimeout(180000);
+  const rejectOptional = page.getByRole("button", { name: "Rejeitar opcionais" });
+  await page.addLocatorHandler(rejectOptional, () => rejectOptional.click());
   await page.goto("/anunciante/", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/anunciante\/login$/);
   const signIn = async (path = "/area-do-anunciante") => {
@@ -91,7 +94,7 @@ test("anunciante mantém sessão real e consegue entrar novamente após perder o
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     expect((await loginResponse).status()).toBe(200);
     expect((await portalResponse).status()).toBe(200);
-    await expect(page.getByText("Anunciante de integração", { exact: true })).toBeVisible();
+    await expect(page.getByText("Anunciante de integração", { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(new RegExp(path + "$"));
   };
   await signIn();

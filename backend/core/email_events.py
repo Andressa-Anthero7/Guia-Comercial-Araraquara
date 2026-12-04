@@ -5,7 +5,7 @@ from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 
 from .email_queue import enqueue
-from .email_service import portal_url
+from .email_service import format_brl, portal_url
 from .models import Advertiser, Business, Invoice
 
 
@@ -30,10 +30,11 @@ def welcome_advertiser(sender, instance, raw=False, **kwargs):
     user = instance.user
     if not user.is_active or user.is_staff:
         return
-    enqueue('welcome', user.email, 'Bem-vindo ao Guia!', [
-        f'Olá, {instance.contact_name or instance.name}! Sua conta de anunciante está disponível.',
-        'Acesse sua área para acompanhar seus estabelecimentos, anúncios e informações financeiras.',
-        'Se ainda não definiu sua senha, use “Esqueci minha senha” na tela de entrada. Nunca enviamos senhas por e-mail.',
+    enqueue('welcome', user.email, 'Boas-vindas à Área do Anunciante', [
+        f'Olá, {instance.contact_name or instance.name}! É um prazer ter você no Guia Comercial Araraquara.',
+        'Sua conta de anunciante está disponível. Na sua área, você pode manter os dados do seu estabelecimento atualizados e acompanhar anúncios, cupons e informações financeiras.',
+        'Para o primeiro acesso, selecione “Esqueci minha senha” na tela de entrada e siga as instruções recebidas neste e-mail. Se já possui uma senha, entre normalmente.',
+        'A disponibilidade da conta não significa que seu estabelecimento ou anúncio já esteja publicado. Você pode acompanhar a situação de cada cadastro na sua área.',
     ], url=portal_url('/anunciante/login'), key=f'welcome:{instance.pk}:{user.pk}',
         guard={'model': 'Advertiser', 'filters': {'pk': instance.pk, 'status': 'active',
             'user_id': user.pk, 'user__email': user.email, 'user__is_active': True}})
@@ -48,14 +49,16 @@ def account_security(sender, instance, raw=False, **kwargs):
         return
     if previous['password'] != instance.password:
         enqueue('password_changed', instance.email, 'Sua senha foi alterada', [
-            'A senha da sua conta foi alterada.',
-            'Se você não reconhece essa alteração, solicite uma nova senha na tela de entrada e entre em contato com o atendimento.',
+            'A senha de acesso à sua conta no Guia Comercial Araraquara foi alterada.',
+            'Se você realizou essa alteração, nenhuma ação adicional é necessária. Use a nova senha no próximo acesso.',
+            'Se não reconhece essa alteração, acesse a tela de entrada, selecione “Esqueci minha senha” e redefina seu acesso. Procure também o atendimento pelo site.',
         ], url=portal_url('/anunciante/login'))
     if previous['email'].casefold() != instance.email.casefold():
         for address in set([previous['email'], instance.email]):
             enqueue('email_changed', address, 'E-mail da conta atualizado', [
-                'O endereço de e-mail associado à sua conta foi alterado.',
-                'Se não reconhece essa alteração, entre em contato com o atendimento do Guia.',
+                'O endereço de e-mail associado à sua conta no Guia Comercial Araraquara foi atualizado.',
+                'Por segurança, enviamos este aviso para os endereços anterior e atual. Esta mensagem informa a alteração e não confirma a titularidade do novo endereço.',
+                'Se você solicitou a atualização, nenhuma ação adicional é necessária. Caso não reconheça a mudança, procure o atendimento pelo site para verificar seu acesso.',
             ], url=portal_url('/anunciante/login'))
 
 
@@ -67,10 +70,10 @@ def business_status(sender, instance, created, raw=False, **kwargs):
     if not created and (not previous or previous['status'] == instance.status):
         return
     messages = {
-        'pending': ('Cadastro recebido', 'Recebemos seu cadastro. Ele aguarda análise antes da publicação.'),
-        'active': ('Cadastro aprovado', 'Seu estabelecimento foi aprovado. A exibição pública também depende das regras e datas dos anúncios.'),
-        'suspended': ('Publicação suspensa', 'A publicação do seu estabelecimento foi suspensa. Consulte o atendimento para esclarecer o motivo.'),
-        'inactive': ('Cadastro desativado', 'Seu estabelecimento foi desativado no Guia.'),
+        'pending': ('Recebemos o cadastro do seu estabelecimento', 'Seu cadastro foi recebido e está aguardando análise. O envio não publica o estabelecimento automaticamente. Se precisarmos de informações adicionais, nossa equipe entrará em contato.'),
+        'active': ('Cadastro do estabelecimento aprovado', 'O cadastro do seu estabelecimento foi aprovado no Guia Comercial Araraquara. A exibição dos anúncios segue a situação e o período de publicação de cada anúncio. Consulte sua área para acompanhar os detalhes.'),
+        'suspended': ('Publicação do estabelecimento suspensa', 'A publicação do seu estabelecimento foi suspensa. Para entender o motivo e receber orientação sobre os próximos passos, procure o atendimento pelo site.'),
+        'inactive': ('Cadastro do estabelecimento desativado', 'O cadastro do seu estabelecimento está desativado e não aparece no catálogo público. Se deseja solicitar a reativação ou não reconhece essa mudança, procure o atendimento pelo site.'),
     }
     if instance.status not in messages:
         return
@@ -98,8 +101,14 @@ def invoice_status(sender, instance, created, raw=False, **kwargs):
     recipient = advertiser.billing_email or advertiser.email
     enqueue('invoice_' + instance.status, recipient, title, [
         f'Fatura #{instance.pk} — {instance.subscription.business.name}',
-        f'Valor: R$ {instance.total:.2f}. Vencimento: {instance.due_date:%d/%m/%Y}.',
-        'Consulte os detalhes na área financeira. Esta mensagem não contém boleto nem realiza débito automático.',
+        f'Valor: {format_brl(instance.total)}. Vencimento: {instance.due_date:%d/%m/%Y}.',
+        {
+            'open': 'Uma nova fatura está disponível para consulta na área Financeiro. Confira o valor, a data de vencimento e os detalhes do seu contrato.',
+            'paid': 'O pagamento desta fatura foi registrado no sistema. Você pode consultar a atualização na área Financeiro.',
+            'overdue': 'Esta fatura consta como vencida no sistema. Consulte os detalhes na área Financeiro. Se já realizou o pagamento, procure o atendimento para conferir o registro.',
+            'cancelled': 'Esta fatura foi cancelada no sistema. Se já realizou algum pagamento relacionado a ela, procure o atendimento para conferir a situação.',
+        }[instance.status],
+        'Para esclarecer valores ou formas de pagamento, utilize o atendimento indicado no site.',
     ], url=portal_url('/area-do-anunciante/financeiro'),
         guard={'model': 'Invoice', 'filters': {'pk': instance.pk, 'status': instance.status,
             'due_date': instance.due_date.isoformat(), 'amount': str(instance.amount),

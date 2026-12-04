@@ -1,0 +1,170 @@
+[id^="business-card-"].gca-card-clean-v1 {
+  overflow: hidden;
+  border: 1px solid #e7e5e4 !important;
+  border-radius: 1.25rem !important;
+  background: #fff !important;
+  box-shadow: 0 3px 14px rgb(28 25 23 / 6%) !important;
+  transition: box-shadow 180ms ease, border-color 180ms ease, translate 180ms ease !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card {
+  border-color: #e7e5e4 !important;
+  background: #fff !important;
+  box-shadow: 0 3px 14px rgb(28 25 23 / 7%) !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1:hover {
+  border-color: #d6d3d1 !important;
+  translate: 0 -2px !important;
+  scale: 1 !important;
+  box-shadow: 0 8px 22px rgb(28 25 23 / 10%) !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1 > div:nth-child(2) {
+  padding: 0.9rem !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1 > div:nth-child(2) > p {
+  display: -webkit-box !important;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+[id^="business-card-"].gca-card-clean-v1 > div:first-child > div[class*="left-3"] {
+  border: 1px solid rgb(255 255 255 / 80%) !important;
+  background: rgb(255 255 255 / 92%) !important;
+  color: #57534e !important;
+  box-shadow: 0 1px 5px rgb(28 25 23 / 10%);
+  backdrop-filter: blur(8px);
+}
+
+[id^="business-card-"].gca-card-clean-v1 > div:first-child > div[class*="right-3"] {
+  border: 1px solid rgb(255 255 255 / 75%) !important;
+  background: rgb(255 255 255 / 92%) !important;
+  color: #92400e !important;
+  box-shadow: 0 1px 5px rgb(28 25 23 / 10%);
+  backdrop-filter: blur(8px);
+}
+
+.gca-card-share-section-v1 {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-end !important;
+  margin-top: 0.35rem !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.gca-card-heading-v1 {
+  display: flex !important;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.gca-card-heading-v1 > a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gca-card-inline-new-v1 {
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  padding: 0.2rem 0.45rem;
+  color: #065f46;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.gca-card-new-separate-v1,
+.gca-card-contact-hidden-v1 {
+  display: none !important;
+}
+
+.gca-card-primary-actions-v1 {
+  justify-content: flex-end !important;
+}
+
+.gca-card-share-actions-v1 {
+  display: flex !important;
+  justify-content: flex-end;
+  gap: 0.2rem !important;
+}
+
+.gca-card-share-actions-v1 > a,
+.gca-card-share-actions-v1 > button {
+  display: inline-flex !important;
+  width: 2.5rem !important;
+  min-width: 2.5rem !important;
+  height: 2.5rem !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: #78716c !important;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.gca-card-share-actions-v1 > .gca-card-action-icon-v1 {
+  width: 2.5rem !important;
+  min-width: 2.5rem !important;
+  height: 2.5rem !important;
+}
+
+.gca-card-share-actions-v1 > a:hover,
+.gca-card-share-actions-v1 > button:hover {
+  transform: translateY(-1px);
+  background: #f5f5f4 !important;
+  color: #292524 !important;
+}
+
+.gca-card-share-actions-v1 > a[aria-label*="WhatsApp"]:hover {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+}
+
+.gca-card-share-actions-v1 > a[aria-label*="Facebook"]:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+.gca-card-share-actions-v1 > a img,
+.gca-card-share-actions-v1 > button img,
+.gca-card-share-actions-v1 > a svg,
+.gca-card-share-actions-v1 > button svg {
+  width: 1.1rem !important;
+  height: 1.1rem !important;
+}
+
+.gca-card-share-actions-v1 > a > span,
+.gca-card-share-actions-v1 > button > span {
+  display: none !important;
+}
+
+.gca-card-share-feedback-v1 {
+  flex: 1 0 100%;
+  margin: 0.15rem 0 0 !important;
+  color: #78716c !important;
+  text-align: right;
+  font-size: 0.65rem !important;
+  line-height: 1.25 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [id^="business-card-"].gca-card-clean-v1,
+  .gca-card-share-actions-v1 > a,
+  .gca-card-share-actions-v1 > button {
+    transition: none !important;
+  }
+}

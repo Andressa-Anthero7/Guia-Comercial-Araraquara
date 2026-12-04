@@ -1,0 +1,16 @@
+{
+  "origin": "http://127.0.0.1:8001",
+  "checks": [
+    "Sitemap exactly matches active businesses plus home",
+    "Administrative HTML can be crawled for noindex",
+    "Legacy slug/id and slash redirects preserve campaign parameters",
+    "Unknown businesses return HTTP 404 with noindex",
+    "Management and Django admin have noindex and no-store",
+    "Home and individual company content visible without JavaScript",
+    "Crawlable card links, company navigation/reload, matching metadata and mobile layout",
+    "Backoffice login still works and retains noindex"
+  ],
+  "errors": [],
+  "sitemapUrls": 4,
+  "serverTitle": "Top Carros Multimarcas em Araraquara | Guia Comercial Araraquara"
+}

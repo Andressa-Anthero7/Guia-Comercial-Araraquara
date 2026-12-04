@@ -1,0 +1,14 @@
+{
+  "version": "2.3.4",
+  "api_tests": 85,
+  "interface_unique_tests": 40,
+  "integration_unique_tests": 4,
+  "typescript": "passed",
+  "build": "passed",
+  "production_writes": false,
+  "notes": [
+    "Interface: 39 passed initially; pending route teardown fixed; remaining scenario and domain scenario passed on retry.",
+    "Integration: two initial load timeouts; both passed in isolated retry with explicit waits.",
+    "Three coupon-related UI scenarios passed again after final eligibility adjustment."
+  ]
+}

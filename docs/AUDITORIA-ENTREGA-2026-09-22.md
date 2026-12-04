@@ -1,5 +1,25 @@
 # Auditoria de funcionalidades e entrega — 22/09/2026
 
+> **E-mail em 29/09:** teste para o destinatário autorizado processado pelo agendador e aceito pelo SMTP em uma tentativa, sem erro. [Registro do teste](TESTE-EMAIL-2026-09-29.md); recebimento e aparência no Gmail aguardam confirmação do responsável.
+
+> **Prévia e quantidade em 29/09:** prévia com o mesmo componente do cupom real e controle de quantidade por oferta publicados na [versão 2.3.12](CUPONS-PREVIA-QUANTIDADE-2026-09-29.md). Reserva na emissão, contadores e bloqueio de estoque excedido, com teste de pedidos simultâneos.
+
+> **Cupons individuais em 29/09:** emissão com nome e WhatsApp, logomarcas, código único, QR Code e confirmação de uso no caixa publicados na [versão 2.3.11](CUPONS-RESGATE-2026-09-29.md). Consulta protegida por anunciante e bloqueio de utilização repetida.
+
+> **Revisão das páginas pagas em 29/09:** nova composição visual e WhatsApp flutuante com pulsação na [versão 2.3.9](LANDING-REFINADA-2026-09-29.md), substituindo a direção visual 2.3.8.
+
+> **Páginas pagas em 29/09:** apresentação, imagens, serviços e contatos redesenhados na [versão 2.3.8](LANDING-PREMIUM-2026-09-29.md), com testes de cupons, avaliações e responsividade.
+
+> **Convites no portal em 29/09:** vagas da última linha dos destaques e demais anunciantes preenchidas por convites de cadastro na [versão 2.3.6](PORTAL-CONVITES-2026-09-29.md).
+
+> **Portal público em 29/09:** navegação compacta, busca e anunciantes em destaque visual publicados na [versão 2.3.5](PORTAL-ANUNCIANTES-2026-09-29.md).
+
+> **Área do anunciante em 29/09:** revisão da conta `sol.automotivo`, seis seções verificadas e correções de cupons publicadas na [versão 2.3.4](ENTREGA-ANUNCIANTE-SOL-2026-09-29.md). O relatório distingue conferência em produção de gravações em base isolada.
+
+> **Entrega posterior em 29/09:** Avaliações, push real no Chrome e Visão Geral concluídos na [versão 2.3.3](ENTREGA-AVALIACOES-PUSH-2026-09-29.md). Esta atualização substitui as limitações anteriores desses itens.
+
+> **Escopo de 29/09:** o responsável priorizou cadastros e edições do backoffice; PostgreSQL, tags/marketing e push ficam para depois, com DEBUG por último. Consulte a [validação funcional de cadastros](ENTREGA-CADASTROS-2026-09-29.md) para os resultados e limites desta entrega.
+
 > **Retomada concluída em 23/09:** versão 2.3.2 publicada, testes e verificações atuais em [fechamento técnico](CONCLUSAO-2026-09-23.md). Os registros abaixo são históricos.
 
 > **Atualização de 23/09:** domínio principal e os dois subdomínios de clientes passaram na validação HTTPS no frontend `app33`. Consulte a [operação aprovada com aliases individuais](OPERACAO-SUBDOMINIOS-2026-09-23.md); o bloqueio SSL descrito na auditoria abaixo é histórico.
@@ -98,6 +118,14 @@ Esta revisão preservou as alterações anteriores da branch `dev`. Não houve d
 | Operação | Finalizar PostgreSQL, backup externo e responsáveis | Configuração/decisão registrada, recuperação comprovada e acessos sob responsabilidade definida. |
 
 Pagamento integrado continua fora da entrega automática até retomada explícita do escopo. Produção com listas vazias de eventos, cupons e telefones requer conteúdo real antes de apresentar essas seções ao cliente.
+
+## Atualização PostgreSQL — 29/09/2026
+
+PostgreSQL ativado em produção, com 118 registros conferidos integralmente, acessos de anunciantes validados e backup diário atualizado. Detalhes e limites da recuperação em [POSTGRESQL-PRODUCAO-2026-09-29.md](POSTGRESQL-PRODUCAO-2026-09-29.md). A pendência histórica de migração foi concluída; cópia externa e restauração em banco isolado continuam pendentes. `DEBUG` permanece reservado para a última etapa.
+
+## Atualização DEBUG — 30/09/2026
+
+`DEBUG=False` publicado e confirmado após reinicialização. Site, API, logins da equipe e páginas de erro validados. Ver [DEBUG-PRODUCAO-2026-09-30.md](DEBUG-PRODUCAO-2026-09-30.md). Esta atualização encerra a pendência histórica de DEBUG descrita acima.
 
 ## Evidências
 

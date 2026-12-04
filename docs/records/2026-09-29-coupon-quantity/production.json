@@ -1,0 +1,26 @@
+[
+  {
+    "account": "alcantara.barbearia",
+    "widths": [
+      1440,
+      390,
+      320
+    ],
+    "preview": true,
+    "quantity": true,
+    "draftDiscarded": true,
+    "errors": []
+  },
+  {
+    "account": "m.espetinhos",
+    "widths": [
+      1440,
+      390,
+      320
+    ],
+    "preview": true,
+    "quantity": true,
+    "draftDiscarded": true,
+    "errors": []
+  }
+]

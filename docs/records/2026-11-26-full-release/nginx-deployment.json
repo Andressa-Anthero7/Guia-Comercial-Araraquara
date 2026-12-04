@@ -1,0 +1,12 @@
+{
+  "account": "app33",
+  "root": "/srv/app33.2d4f02a0.configr.cloud",
+  "backup": "/home/app33/organic-search-v2-65z197aj",
+  "files": {
+    "etc/nginx/conf.d/gca-force-https.conf": "37f52e0978c1cad903b42787fac8dd63085adea8b65f65a59ae931ab52e8fa78",
+    "etc/nginx/conf.d/gca-portal-routes.conf": "41d09925af86793b62b6c62389848940a1f4ae392501a8a12f6889cf0a11865c",
+    "etc/nginx/conf.d/gca-organic-search.conf": "2a8e0312b35ef6d43be6fbdc82e9666b10dcf8f3a8a85b50f9e77fb5ad8d3621"
+  },
+  "protected_config_preserved": true,
+  "database_unchanged_by_release": true
+}

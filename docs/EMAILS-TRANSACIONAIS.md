@@ -1,5 +1,11 @@
 # E-mails transacionais do Guia
 
+> **Estado atual — automação ativada em 23/09:** eventos e entrega habilitados, cron a cada minuto e lembretes diários após 09:00 em São Paulo. Boas-vindas da conta de teste enviadas pelo cron sem intervenção. Pedido de recuperação feito pelo navegador em produção; aguardando link recebido para concluir troca/reuso/login e limpar a conta de teste. Consulte [registro da ativação](EMAIL-AUTOMACAO-2026-09-23.md). Menções a envios desativados abaixo são históricas.
+
+> **23/09 — logo oficial nos e-mails:** cabeçalho atualizado com a logo original em PNG, incorporada à mensagem por CID (`multipart/related`), sem depender de download externo da imagem. Publicados o template, o transporte e o asset; sete arquivos conferidos, três alterados. Os 18 testes de e-mail/recuperação passaram, incluindo conteúdo MIME e referência da imagem. Backup: `/home/gca-backend/frontend-08b62294efea-muhws1zs`. Registro de envio dos exemplos com logo: `output/email-copy/smtp-logo.json`.
+
+> **23/09 — revisão editorial publicada:** textos de boas-vindas, recuperação, segurança, estabelecimento, faturas e lembretes revisados; valores em formato brasileiro e apresentação HTML em azul-marinho/dourado, com versão em texto simples. Publicados seis arquivos na API, conferidos por conteúdo, com recarga do uWSGI. Os 17 testes de e-mail/recuperação e o monitor público passaram. Backup: `/home/gca-backend/frontend-650934495460-lau8b2zx`; registro: `output/email-copy/deployment.json`. Prévia local: `output/email-copy/preview.html` (exemplo de recuperação, sem conta real). Nenhum e-mail externo enviado nesta revisão. Captura de eventos e envio automático não foram ativados por esta publicação.
+
 > **23/09 — SMTP validado:** configuração Cloudez instalada com autenticação e STARTTLS na porta 587 de `ip-45-79-2-160.cloudezapp.io`, com certificado verificado. As 16 mensagens de teste foram aceitas pelo SMTP e o responsável confirmou recebimento na caixa de entrada. Captura e envio automático continuam desativados, sem worker agendado; fila de produção vazia. Consulte [evidência SMTP](records/2026-09-23-release/smtp.json). As descrições de implantação abaixo preservam a preparação inicial.
 
 Remetente escolhido: **nao-responda@guiacomararaquara.com.br**.

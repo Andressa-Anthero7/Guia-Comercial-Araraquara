@@ -1,0 +1,37 @@
+{
+  "package": "C:\\Users\\andre\\vscode\\gca\\output\\backoffice-v2\\gca-backoffice-2.3.17-r2.zip",
+  "sha256": "db516d8843e6d7bf6b084abaedd35232645ab81e9a33a563acfe0aa6f6e38ee5",
+  "preflight": {
+    "gca-backend": {
+      "account": "gca-backend",
+      "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www",
+      "protected": {
+        "/srv/gca-backend.2d4f02a0.configr.cloud/www/project/settings.py": "a51cde2528e0d908e126de694b4bef20f887b72f81c020ecfed3a46a50c1a3bd",
+        "/srv/gca-backend.2d4f02a0.configr.cloud/.env": "17fbc284a93655c0239b4fd7ca9ff2e320ce466379080a529b1308c060cb8b61",
+        "/srv/gca-backend.2d4f02a0.configr.cloud/etc/uwsgi/uwsgi.ini": "8e75bc052d30c0ef2246c95cdc8fd7fe477b831b2ed67ce693143e700e966f61"
+      },
+      "applied_core_migrations": 27,
+      "data_counts": {
+        "Business": 585,
+        "BusinessDailyMetric": 2317,
+        "BusinessAudienceSurvey": 0,
+        "CouponVoucher": 0,
+        "Event": 0,
+        "GuideVisit": 15
+      }
+    },
+    "app33": {
+      "account": "app33",
+      "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+      "protected": {},
+      "index_sha_before": "81c287695d426800cde917fc3db535bf58e04792be48fa19eae37376ff638527"
+    }
+  },
+  "database_backup": {
+    "backup": "/home/gca-backend/deploy-backups/gca-2.3.17-r2/postgres-20261127T225147Z.dump",
+    "bytes": 62933465,
+    "sha256": "d6f064ba7d3b89cf0cf21d94441624b42677dc88b7f1c2e72b4629a3440d62d1",
+    "archive_readable": true
+  },
+  "started_at": "2026-11-27T22:53:10.614793+00:00"
+}

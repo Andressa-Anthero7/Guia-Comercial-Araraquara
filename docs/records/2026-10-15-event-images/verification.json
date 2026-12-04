@@ -1,0 +1,17 @@
+{
+  "images": [
+    {
+      "src": "https://guiacomararaquara.com.br/api/events/6/images/0/?v=fda352a11cb47321",
+      "width": 1152,
+      "height": 329,
+      "fit": "contain"
+    },
+    {
+      "src": "https://guiacomararaquara.com.br/api/events/5/images/0/?v=4480276d0858d946",
+      "width": 558,
+      "height": 558,
+      "fit": "contain"
+    }
+  ],
+  "mobileWithoutOverflow": true
+}

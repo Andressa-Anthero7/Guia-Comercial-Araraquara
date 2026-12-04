@@ -1,10 +1,12 @@
 export const advertiserPaths = {
   overview: "/area-do-anunciante",
+  analytics: "/area-do-anunciante/analytics",
   businesses: "/area-do-anunciante/estabelecimentos",
   ads: "/area-do-anunciante/anuncios",
   coupons: "/area-do-anunciante/cupons",
   finance: "/area-do-anunciante/financeiro",
   profile: "/area-do-anunciante/cadastro",
+  faq: "/area-do-anunciante/faq",
 } as const;
 export type AdvertiserTab = keyof typeof advertiserPaths;
 export const advertiserRouteEvent = "advertiser-routechange";

@@ -25,7 +25,7 @@ def notify_pending_business(sender, instance, created, **kwargs):
             kind=BackofficeNotification.Kind.REGISTRATION,
             title="Novo estabelecimento pendente",
             message=f"{instance.name} aguarda analise e publicacao.",
-            url="/backoffice",
+            url=f"/backoffice/gestao/businesses/{instance.slug}",
         )
 
 
@@ -37,7 +37,7 @@ def notify_advertisement_review(sender, instance, created, **kwargs):
             kind=BackofficeNotification.Kind.ADVERTISEMENT,
             title="Anuncio enviado para revisao",
             message=f"{instance.title} ({instance.business.name}) aguarda aprovacao.",
-            url="/backoffice/comercial",
+            url=f"/backoffice/gestao/advertisements/{instance.pk}",
         )
 
 
@@ -49,7 +49,7 @@ def notify_new_review(sender, instance, created, **kwargs):
             kind=BackofficeNotification.Kind.REVIEW,
             title="Nova avaliacao recebida",
             message=f"{instance.author_name} avaliou {instance.business.name}.",
-            url="/backoffice",
+            url=f"/backoffice/gestao/reviews/{instance.pk}",
         )
 
 

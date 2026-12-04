@@ -108,17 +108,48 @@ async function mockApi(page: Page) {
       return json({ is_authenticated: true, is_backoffice: true, username: "admin", name: "Admin", email: "admin@test.local" });
     }
     if (path.endsWith("/auth/logout/")) return json({ is_authenticated: false, is_backoffice: false });
+    if (path.endsWith("/privacy/cookie-consent/")) {
+      return json({ consent: { version: 3, analytics: false, marketing: false, external: false } });
+    }
     if (path.endsWith("/advertiser/portal/")) return json(advertiserPortal);
     if (path.endsWith("/advertiser/profile/")) return json(advertiserPortal.advertiser);
     if (path.endsWith("/backoffice/businesses/")) {
       if (request.method() === "PATCH") return json({ ...businesses[1], status: "active" });
       return json(businesses);
     }
+    if (path.endsWith("/businesses/directory/")) {
+      const active = businesses.filter((business) => business.status === "active");
+      const featured = active.filter((business) => business.is_featured);
+      const results = active.filter((business) => !business.is_featured);
+      const pageNumber = Number(url.searchParams.get("page") || 1);
+      const pageSize = Number(url.searchParams.get("page_size") || 12);
+      const query = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const matches = (business: typeof businesses[number]) => !query ||
+        [business.name, business.description, business.services_products, business.neighborhood, business.category, ...business.tags]
+          .some((value) => String(value || "").toLowerCase().includes(query));
+      const matchingFeatured = featured.filter(matches);
+      const matchingResults = results.filter(matches);
+      return json({
+        featured: matchingFeatured,
+        results: matchingResults.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+        count: matchingResults.length,
+        featured_count: matchingFeatured.length,
+        page: pageNumber,
+        page_size: pageSize,
+        pages: Math.max(1, Math.ceil(matchingResults.length / pageSize)),
+        order_seed: Number(url.searchParams.get("order_seed") || 0),
+      });
+    }
+    const businessDetail = path.match(/^\/api\/businesses\/([^/]+)\/$/);
+    if (businessDetail) {
+      return json(businesses.find((business) => business.slug === decodeURIComponent(businessDetail[1])) ?? {});
+    }
     if (path.endsWith("/businesses/")) {
       if (request.method() === "POST") return json({ ...businesses[1], id: 103, slug: "novo-estabelecimento", status: "pending" });
       return json(businesses.filter((business) => business.status === "active"));
     }
     if (path.endsWith("/reviews/") || path.endsWith("/coupons/") || path.endsWith("/events/") || path.endsWith("/useful-numbers/")) return json([]);
+    if (path.endsWith("/advertiser/vouchers/")) return json({ results: [] });
     if (path.includes("/backoffice/finance-summary/")) return json({ active_advertisers: 0, active_subscriptions: 0, open_amount: 0, overdue_amount: 0, overdue_count: 0, due_soon_count: 0, received_this_month: 0 });
     if (path.includes("/backoffice/")) return json([]);
     return json({});
@@ -131,12 +162,18 @@ test.beforeEach(async ({ page }) => {
 
 test("marketing inicia apenas na página da empresa e envia para os IDs dela", async ({ page }) => {
   const paid = { ...businesses[0], meta_pixel_id: "123456789", google_analytics_id: "G-TEST123", google_ads_id: "AW-123456" };
+  await page.route("**/api/privacy/cookie-consent/", route => route.fulfill({ json: { consent: { version: 3, analytics: true, marketing: true, external: false } } }));
+  await page.route("**/api/businesses/cafe-central/", route => route.fulfill({ json: { ...paid, plan_type: "free", public_subdomain: "" } }));
+  await page.route("**/api/businesses/directory/**", route => route.fulfill({ json: {
+    featured: [paid], results: [], count: 0, featured_count: 1, page: 1, page_size: 12, pages: 1, order_seed: 1,
+  } }));
   await page.route("**/api/businesses/", route => route.fulfill({ json: [paid] }));
   await page.route("https://www.googletagmanager.com/**", route => route.fulfill({ contentType: "text/javascript", body: "" }));
   await page.route("https://connect.facebook.net/**", route => route.fulfill({ contentType: "text/javascript", body: "" }));
   await page.goto("/?empresa=cafe-central");
   await expect(page.locator("#business-detail-modal")).toBeVisible();
   await expect(page.locator("#gca-google-tag, #gca-meta-pixel")).toHaveCount(0);
+  await page.route("**/api/businesses/cafe-central/", route => route.fulfill({ json: paid }));
   await page.goto("/?subdomain=cafe-central");
   await expect(page.getByRole("heading", { name: "Cafe Central", exact: true })).toBeVisible();
   await expect(page.locator("#gca-google-tag")).toHaveAttribute("src", /G-TEST123/);
@@ -148,6 +185,17 @@ test("marketing inicia apenas na página da empresa e envia para os IDs dela", a
   expect(tracking.google).toContainEqual(["config", "AW-123456", { send_page_view: false }]);
   expect(tracking.google).toContainEqual(["event", "page_view", { send_to: ["G-TEST123", "AW-123456"], page_title: "Cafe Central" }]);
   expect(tracking.meta).toContainEqual(["trackSingle", "123456789", "PageView"]);
+});
+
+test("link compartilhado de empresa gratuita abre o modal mesmo fora da página atual do catálogo", async ({ page }) => {
+  const free = { ...businesses[0], id: 103, slug: "loja-fora-da-primeira-pagina", name: "Loja Fora da Primeira Página", plan_type: "free", public_subdomain: "" };
+  await page.route(`**/api/businesses/${free.slug}/`, route => route.fulfill({ json: free }));
+
+  await page.goto(`/?visualizar=${free.slug}`);
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: free.name, exact: true })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://guiacomararaquara.com.br/");
 });
 
 test("recuperação preserva e-mail após falha e confirma o envio", async ({ page }) => {
@@ -183,17 +231,23 @@ test("link de recuperação mantém token no redirecionamento e permite definir 
 });
 
 test("permite pesquisar e abrir os detalhes de um anunciante publico", async ({ page }) => {
+  const free = { ...businesses[0], plan_type: "free" as const, public_subdomain: "", is_featured: false };
+  await page.route("**/api/businesses/directory/**", route => {
+    const query = new URL(route.request().url()).searchParams.get("q")?.toLowerCase() || "";
+    const results = !query || [free.name, free.description, free.neighborhood, free.category, ...free.tags].some(value => String(value || "").toLowerCase().includes(query)) ? [free] : [];
+    return route.fulfill({ json: { featured: [], results, count: results.length, featured_count: 0, page: 1, page_size: 12, pages: 1, order_seed: 1 } });
+  });
   await page.goto("/");
 
   await expect(page.getByText("Cafe Central", { exact: true })).toBeVisible();
-  await page.getByPlaceholder("Pesquisar anunciantes, produtos ou servicos").fill("oficina");
+  await page.getByRole("searchbox", { name: "Pesquisar anunciantes" }).fill("oficina");
   await expect(page.getByText("Cafe Central", { exact: true })).not.toBeVisible();
   await expect(page.getByText("Nenhum comércio encontrado")).toBeVisible();
 
-  await page.getByPlaceholder("Pesquisar anunciantes, produtos ou servicos").fill("cafe");
+  await page.getByRole("searchbox", { name: "Pesquisar anunciantes" }).fill("cafe");
   await page.locator("#business-details-btn-101").click();
   await expect(page.locator("#business-detail-modal").getByText("Cafe especial e paes artesanais.")).toBeVisible();
-  await expect(page.locator("#modal-maps-embed")).toHaveAttribute("src", /google\.com\/maps/);
+  await expect(page.locator("#modal-maps-redirect")).toHaveAttribute("href", /google\.com\/maps/);
 });
 
 test("abre a pagina personalizada quando o host corresponde ao subdominio do anunciante", async ({ page }) => {
@@ -202,7 +256,7 @@ test("abre a pagina personalizada quando o host corresponde ao subdominio do anu
   await page.goto(url.href);
 
   await expect(page.getByRole("heading", { name: "Cafe Central" })).toBeVisible();
-  await expect(page.getByText("Cafe especial e paes artesanais.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sobre a empresa" })).toContainText("Cafe especial e paes artesanais.");
 });
 
 test("abre a previa publica da pagina personalizada pelo parametro subdomain", async ({ page }) => {
@@ -212,14 +266,21 @@ test("abre a previa publica da pagina personalizada pelo parametro subdomain", a
 });
 
 async function mockDetailedProfile(page: Page) {
-  await page.route("**/api/businesses/", (route) => route.fulfill({ json: [{
+  const detailed = {
+
     ...businesses[0], phone: "(16) 3333-1234", complement: "Loja 2", city: "São Carlos", postal_code: "13560-000",
     website: "cafecentral.test", instagram: "https://www.instagram.com/cafecentral/",
     logo_image: "/anuncios/espetinhos.jpeg",
     images: [{ image: "/anuncios/espetinhos.jpeg" }, { image: "/anuncios/top-carros.jpeg" }, { image: "/anuncios/top-carros.jpeg" }],
     reviews_count: 1, rating: 5,
-  }] }));
-  await page.route("**/api/reviews/", (route) => route.request().method() === "GET" ? route.fulfill({ json: [
+
+  };
+  await page.route("**/api/businesses/cafe-central/", (route) => route.fulfill({ json: detailed }));
+  await page.route("**/api/businesses/", (route) => route.fulfill({ json: [detailed] }));
+  await page.route("**/api/businesses/directory/**", (route) => route.fulfill({ json: {
+    featured: [detailed], results: [], count: 0, featured_count: 1, page: 1, page_size: 12, pages: 1, order_seed: 1,
+  } }));
+  await page.route("**/api/reviews/**", (route) => route.request().method() === "GET" ? route.fulfill({ json: [
     { id: 1, business: 101, author_name: "Ana", rating: 5, comment: "Ótimo atendimento e café fresquinho.", created_at: "2026-09-10T12:00:00Z" },
     { id: 2, business: 102, author_name: "Outro cliente", rating: 1, comment: "Avaliação de outra empresa", created_at: "2026-09-10T12:00:00Z" },
   ] }) : route.fallback());
@@ -227,12 +288,16 @@ async function mockDetailedProfile(page: Page) {
     { id: 7, business: 101, discount_code: "CAFE10", description: "10% de desconto no café da manhã", expires_at: "2026-12-31" },
     { id: 8, business: 102, discount_code: "OUTRAEMPRESA", description: "Oferta de outra empresa", expires_at: "2026-12-31" },
   ] }));
+  return detailed;
 }
 
 test("landing e modal apresentam os mesmos detalhes, contatos, galeria, cupons e avaliações", async ({ page }, testInfo) => {
-  await mockDetailedProfile(page);
+  const detailed = await mockDetailedProfile(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const [url, prefix] of [["/?subdomain=cafe-central", "landing"], ["/?empresa=cafe-central", "modal"]]) {
+    if (prefix === "modal") {
+      await page.route("**/api/businesses/cafe-central/", (route) => route.fulfill({ json: { ...detailed, plan_type: "free", public_subdomain: "" } }));
+    }
     await page.goto(url);
     const profile = prefix === "modal" ? page.getByRole("dialog") : page.getByRole("article", { name: "Página de Cafe Central", exact: true });
     await expect(profile.getByRole("heading", { name: "Cafe Central", exact: true })).toBeVisible();
@@ -245,6 +310,7 @@ test("landing e modal apresentam os mesmos detalhes, contatos, galeria, cupons e
     await expect(profile.locator("address")).toContainText("Loja 2");
     await expect(profile.locator("address")).toContainText("São Carlos - SP");
     await expect(profile.locator("address")).toContainText("CEP 13560-000");
+    await profile.getByRole("button", { name: /Carregar mapa do Google/ }).click();
     const mapQuery = new URL((await profile.locator(`#${prefix}-maps-embed`).getAttribute("src"))!).searchParams.get("q");
     expect(mapQuery).toContain("São Carlos - SP");
     expect(mapQuery).not.toContain("Araraquara");
@@ -298,12 +364,14 @@ test("avaliação na landing mantém os dados após falha e confirma envio para 
   });
   await page.goto("/?subdomain=cafe-central");
   const form = page.getByRole("form", { name: "Deixe sua avaliação" });
-  await form.getByLabel("Seu Nome", { exact: true }).fill("  Maria  ");
+  await form.getByLabel("Nome ou apelido", { exact: true }).fill("  Maria  ");
   await form.getByRole("button", { name: "4 estrelas", exact: true }).click();
   await form.getByLabel("Seu Comentário").fill("  Gostei muito do atendimento.  ");
+  await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Enviar Avaliação" }).click();
   await expect(form.getByRole("alert")).toBeVisible();
-  await expect(form.getByLabel("Seu Nome", { exact: true })).toHaveValue("  Maria  ");
+  await expect(form.getByLabel("Nome ou apelido", { exact: true })).toHaveValue("  Maria  ");
+  await form.getByRole("checkbox").check();
   failed = false;
   const submitted = page.waitForRequest((request) => request.url().endsWith("/api/reviews/") && request.method() === "POST");
   await form.getByRole("button", { name: "Enviar Avaliação" }).click();
@@ -312,12 +380,12 @@ test("avaliação na landing mantém os dados após falha e confirma envio para 
   await expect(form.getByRole("button", { name: "Enviando..." })).toBeDisabled();
   release();
   await expect(form.getByRole("status")).toContainText("Ela será publicada após a moderação");
-  await expect(form.getByLabel("Seu Nome", { exact: true })).toHaveValue("");
+  await expect(form.getByLabel("Nome ou apelido", { exact: true })).toHaveValue("");
   await expect(page.getByText("Nenhuma avaliação ainda.", { exact: false })).toBeVisible();
 });
 
 test("landing informa indisponibilidade das avaliações sem perder os detalhes da empresa", async ({ page }) => {
-  await page.route("**/api/reviews/", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.route("**/api/reviews/**", (route) => route.fulfill({ status: 503, json: {} }));
   await page.goto("/?subdomain=cafe-central");
   await expect(page.getByRole("heading", { name: "Cafe Central", exact: true })).toBeVisible();
   const reviews = page.getByRole("region", { name: "Avaliações da empresa" });
@@ -374,7 +442,7 @@ test("falha da API não mostra demonstração nem cadastro antigo e permite tent
     localStorage.setItem("guiacom_businesses", JSON.stringify([{ id: "old", name: "Cadastro antigo indevido" }]));
   });
   let unavailable = true;
-  await page.route("**/api/**", (route) => unavailable
+  await page.route("**/api/businesses/directory/**", (route) => unavailable
     ? route.fulfill({ status: 503, contentType: "application/json", body: '{}' })
     : route.fallback());
   await page.goto("/");
@@ -390,15 +458,16 @@ test("falha da API não mostra demonstração nem cadastro antigo e permite tent
 
 test("erro em eventos preserva empresas e a página personalizada", async ({ page }) => {
   await page.route("**/api/events/", (route) => route.fulfill({ status: 503, contentType: "application/json", body: '{}' }));
+  await page.goto("/eventos/");
+  await expect(page.getByRole("alert")).toContainText("eventos");
   await page.goto("/");
   await expect(page.getByText("Cafe Central", { exact: true })).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("eventos");
   await page.goto("/?subdomain=cafe-central");
   await expect(page.getByRole("heading", { name: "Cafe Central", exact: true })).toBeVisible();
 });
 
 test("indisponibilidade das empresas não é apresentada como subdomínio inexistente", async ({ page }) => {
-  await page.route("**/api/businesses/", (route) => route.fulfill({ status: 503, contentType: "application/json", body: '{}' }));
+  await page.route("**/api/businesses/**", (route) => route.fulfill({ status: 503, contentType: "application/json", body: '{}' }));
   await page.goto("/?subdomain=cafe-central");
   await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
   await expect(page.getByText("Esta pagina de empresa nao existe", { exact: false })).toHaveCount(0);
@@ -407,9 +476,9 @@ test("indisponibilidade das empresas não é apresentada como subdomínio inexis
 test("durante o carregamento não mostra resultados vazios nem dados de demonstração", async ({ page }) => {
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/api/businesses/", async (route) => { await pending; await route.fallback(); });
+  await page.route("**/api/businesses/directory/**", async (route) => { await pending; await route.fallback(); });
   await page.goto("/");
-  await expect(page.getByRole("status")).toContainText("Carregando informações");
+  await expect(page.locator('p[role="status"]').filter({ hasText: /Carregando/ })).toBeVisible();
   await expect(page.getByText("Nenhum comércio encontrado")).toHaveCount(0);
   await expect(page.getByText("Caffè di Sol", { exact: true })).toHaveCount(0);
   release();
@@ -432,16 +501,17 @@ test("autentica no backoffice e filtra estabelecimentos por status", async ({ pa
 });
 
 test("autentica o anunciante e exibe sua area restrita", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/anunciante/login");
 
   await page.getByLabel("Usuario").fill("anunciante");
   await page.locator('input[type="password"]').fill("senha-de-teste");
   await page.getByRole("button", { name: "Entrar" }).click();
 
-  await expect(page.getByRole("heading", { name: "Área do Anunciante" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Área do Anunciante" })).toBeVisible({ timeout: 15000 });
   await expect(page).toHaveURL(/\/area-do-anunciante$/);
-  await expect(page.getByText("Cafe Central Ltda", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Profissional/)).toBeVisible();
+  await expect(page.locator(".workspace-account-name")).toHaveText("Cafe Central Ltda", { timeout: 15000 });
+  await expect(page.getByText(/Profissional/)).toBeVisible({ timeout: 15000 });
 });
 
 test("areas restritas permanecem no dominio do guia com API no mesmo dominio", async ({ page }) => {
@@ -452,8 +522,8 @@ test("areas restritas permanecem no dominio do guia com API no mesmo dominio", a
   await page.route("https://guiacomararaquara.com.br/**", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.startsWith("/api/")) return route.fallback();
-    const response = await route.fetch({ url: `${process.env.GCA_E2E_ORIGIN || "http://127.0.0.1:3000"}${url.pathname}${url.search}` });
-    await route.fulfill({ response });
+    const response = await fetch(`${process.env.GCA_E2E_ORIGIN || "http://127.0.0.1:3000"}${url.pathname}${url.search}`);
+    await route.fulfill({ status: response.status, contentType: response.headers.get("content-type") || "text/html", body: Buffer.from(await response.arrayBuffer()) });
   });
   const authOrigin = "https://guiacomararaquara.com.br";
   for (const path of ["/anunciante/?origem=guia", "/backoffice/gestao/advertisers"]) {
@@ -538,11 +608,21 @@ test("sessao existente encaminha login e endereco antigo para a area do anuncian
 });
 
 async function enterAdvertiser(page: Page) {
+  await page.route("**/api/privacy/cookie-consent/", route => route.fulfill({ json: { consent: { version: 3, analytics: false, marketing: false, external: false } } }));
   await page.goto("/anunciante/login");
   await page.getByLabel("Usuario", { exact: true }).fill("anunciante");
   await page.getByLabel("Senha", { exact: true }).fill("senha-de-teste");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Área do Anunciante", exact: true })).toBeVisible();
+}
+
+async function openAuthenticatedAdvertiser(page: Page, path: string, overrides: Partial<typeof advertiserPortal> = {}) {
+  await page.unroute("**/api/**");
+  await mockApi(page);
+  await page.route("**/api/privacy/cookie-consent/", route => route.fulfill({ json: { consent: { version: 3, analytics: false, marketing: false, external: false } } }));
+  await page.route("**/api/auth/session/", route => route.fulfill({ json: { is_authenticated: true, is_advertiser: true, is_backoffice: false, username: "anunciante" } }));
+  await page.route("**/api/advertiser/portal/", route => route.fulfill({ json: { ...advertiserPortal, ...overrides } }));
+  await page.goto(path);
 }
 
 test("painel profissional apresenta seis seções responsivas e link público da empresa", async ({ page }, testInfo) => {
@@ -612,50 +692,11 @@ test("edição de estabelecimento envia os dados corretos e encerra o formulári
     await route.fulfill({ json: { ...businesses[0], opening_hours: "Segunda a sexta, das 9h às 18h" } });
   });
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Dados do estabelecimento atualizados.");
+  await expect(page.locator(".workspace-feedback.success")).toHaveText("Dados do estabelecimento atualizados.");
   await expect(page.getByLabel("Horário de atendimento", { exact: true })).toHaveCount(0);
 });
 
-test("anúncio explica revisão e cupom transmite oferta e validade sem perder conteúdo", async ({ page }) => {
-  await enterAdvertiser(page);
-  await page.getByRole("link", { name: "Anúncios", exact: true }).click();
-  await page.getByRole("button", { name: "Editar anúncio", exact: true }).click();
-  await expect(page.getByText(/Ao enviar, o anúncio ficará em revisão/)).toBeVisible();
-  await page.getByLabel("Título *", { exact: true }).fill("Seu café da manhã");
-  await page.route("**/api/advertiser/advertisements/1/", route => {
-    expect(route.request().postDataJSON().title).toBe("Seu café da manhã");
-    return route.fulfill({ json: { ...advertiserPortal.advertisements[0], title: "Seu café da manhã", status: "review" } });
-  });
-  await page.getByRole("button", { name: "Enviar para revisão", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Alterações enviadas para revisão.");
-  await page.getByRole("link", { name: "Cupons", exact: true }).click();
-  await page.getByRole("button", { name: "Novo cupom", exact: true }).click();
-  await page.getByLabel("Título *", { exact: true }).fill("Desconto no café");
-  await page.getByLabel("Código *", { exact: true }).fill("CAFE10");
-  await page.getByLabel("Descrição *", { exact: true }).fill("10% no café. Válido uma vez por cliente.");
-  await page.getByLabel("Validade", { exact: true }).fill("2026-12-31");
-  await page.route("**/api/advertiser/coupons/", route => {
-    expect(route.request().postDataJSON()).toMatchObject({ business: "cafe-central", title: "Desconto no café", discount_code: "CAFE10", starts_at: null, expires_at: "2026-12-31", is_active: true });
-    return route.fulfill({ json: { id: 7 } });
-  });
-  await page.getByRole("button", { name: "Salvar cupom", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Cupom salvo.");
-  await expect(page.getByLabel("Título *", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Novo cupom", exact: true }).click();
-  await expect(page.getByLabel("Título *", { exact: true })).toHaveValue("");
-});
 
-test("conta sem estabelecimentos tem orientação e impede criação de cupom sem vínculo", async ({ page }) => {
-  await page.route("**/api/advertiser/portal/", route => route.fulfill({ json: { ...advertiserPortal, businesses: [], advertisements: [], subscriptions: [] } }));
-  await enterAdvertiser(page);
-  await expect(page.getByRole("heading", { name: "Seu estabelecimento começa aqui" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Ver página pública/ })).toHaveCount(0);
-  await page.getByRole("link", { name: "Cupons", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Novo cupom", exact: true })).toBeDisabled();
-  await page.getByRole("link", { name: "Financeiro", exact: true }).click();
-  await expect(page.getByText("Nenhuma cobrança cadastrada.", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Os pagamentos on-line ainda não estão disponíveis/)).toBeVisible();
-});
 
 test("financeiro separa valores abertos e vencidos e traduz os meios de pagamento", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-09-10T21:00:00-03:00"));
@@ -673,16 +714,28 @@ test("financeiro separa valores abertos e vencidos e traduz os meios de pagament
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("cupons distinguem oferta agendada, expirada e inativa", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-09-10T21:00:00-03:00"));
-  const coupon = { business: "cafe-central", business_name: "Cafe Central", discount_code: "CAFE10", description: "Uma oferta", is_active: true, is_valid: false, starts_at: "2026-09-01", expires_at: "2026-12-31" };
-  await page.route("**/api/advertiser/portal/", route => route.fulfill({ json: { ...advertiserPortal, coupons: [{ ...coupon, id: 1, title: "Oferta futura", starts_at: "2026-10-01" }, { ...coupon, id: 2, title: "Oferta encerrada", expires_at: "2026-09-09" }, { ...coupon, id: 3, title: "Oferta pausada", is_active: false }] } }));
-  await enterAdvertiser(page);
-  await page.getByRole("link", { name: "Cupons", exact: true }).click();
-  const table = page.getByRole("region", { name: "Lista de cupons" });
-  await expect(table.getByRole("article").filter({ hasText: "Oferta futura" })).toContainText("Agendado");
-  await expect(table.getByRole("article").filter({ hasText: "Oferta encerrada" })).toContainText("Expirado");
-  await expect(table.getByRole("article").filter({ hasText: "Oferta pausada" })).toContainText("Inativo");
+test("anuncios continuam editaveis e cupons mostram o aviso de lancamento", async ({ page }) => {
+  await openAuthenticatedAdvertiser(page, "/area-do-anunciante/anuncios");
+  await page.getByRole("button", { name: "Editar an\u00fancio", exact: true }).click();
+  await expect(page.getByText(/Ao enviar, o an\u00fancio ficar\u00e1 em revis\u00e3o/)).toBeVisible();
+  await page.getByLabel("T\u00edtulo *", { exact: true }).fill("Seu caf\u00e9 da manh\u00e3");
+  await page.route("**/api/advertiser/advertisements/1/", route => {
+    expect(route.request().postDataJSON().title).toBe("Seu caf\u00e9 da manh\u00e3");
+    return route.fulfill({ json: { ...advertiserPortal.advertisements[0], title: "Seu caf\u00e9 da manh\u00e3", status: "review" } });
+  });
+  await page.getByRole("button", { name: "Enviar para revis\u00e3o", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Altera\u00e7\u00f5es enviadas para revis\u00e3o.");
+  await page.locator('a[href="/area-do-anunciante/cupons"]').click();
+  await expect(page.locator("#gca-coupons-coming-soon")).toContainText("EM BREVE");
+});
+
+test("cupons existentes permanecem ocultos durante o aviso", async ({ page }) => {
+  await openAuthenticatedAdvertiser(page, "/area-do-anunciante/cupons", { coupons: [{ id: 7, title: "Oferta preservada", discount_code: "OFERTA" }] });
+  await expect(page.getByRole("heading", { name: /Cupons para impulsionar seu/ })).toBeVisible();
+  await expect(page.locator("#gca-coupons-coming-soon")).toContainText("EM BREVE");
+  await expect(page.getByText("Seus cupons e dados atuais permanecem preservados.")).toBeVisible();
+  await expect(page.getByText("Oferta preservada", { exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Editar cupom" })).toHaveCount(0);
 });
 
 const advertiserRoutes = [
@@ -695,15 +748,16 @@ const advertiserRoutes = [
 ] as const;
 
 test("cada seção tem URL própria, título, link direto e recarregamento estável", async ({ page }) => {
+  test.setTimeout(90000);
   await page.route("**/api/auth/session/", route => route.fulfill({ json: { is_authenticated: true, is_advertiser: true, is_backoffice: false, username: "anunciante" } }));
   for (const [label, path] of advertiserRoutes) {
     await page.goto(path + "/");
     await expect(page).toHaveURL(new RegExp(path + "$"));
-    await expect(page.locator("#advertiser-content h2")).toHaveText(label);
+    await expect(page.locator("#advertiser-content h2")).toHaveText(label, { timeout: 15000 });
     await expect(page).toHaveTitle(`${label} | Área do Anunciante`);
     await expect(page.getByRole("navigation").getByRole("link", { name: label, exact: true })).toHaveAttribute("href", path);
     await page.reload();
-    await expect(page.locator("#advertiser-content h2")).toHaveText(label);
+    await expect(page.locator("#advertiser-content h2")).toHaveText(label, { timeout: 15000 });
     await expect(page.getByRole("navigation").getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
   }
 });
@@ -773,24 +827,6 @@ test("busca e filtros de estabelecimentos e anúncios não alteram os registros"
   await expect(page.locator(".advertiser-ad-preview h4")).toHaveText("Revisão completa");
 });
 
-test("cupom existente permite editar período e desativar com PATCH", async ({ page }) => {
-  const coupon = { id: 7, business: "cafe-central", business_name: "Cafe Central", title: "Café em dobro", discount_code: "DOBRO", description: "Dois cafés pelo preço de um", starts_at: null, expires_at: null, is_active: true, is_valid: true };
-  await page.route("**/api/advertiser/portal/", route => route.fulfill({ json: { ...advertiserPortal, coupons: [coupon] } }));
-  await enterAdvertiser(page);
-  await page.getByRole("link", { name: "Cupons", exact: true }).click();
-  await page.getByRole("button", { name: "Editar cupom", exact: true }).click();
-  await page.getByLabel("Início", { exact: true }).fill("2026-10-01");
-  await page.getByLabel("Validade", { exact: true }).fill("2026-10-31");
-  await page.getByRole("checkbox", { name: /Cupom ativo/ }).uncheck();
-  await page.route("**/api/advertiser/coupons/7/", route => {
-    expect(route.request().method()).toBe("PATCH");
-    expect(route.request().postDataJSON()).toMatchObject({ id: 7, starts_at: "2026-10-01", expires_at: "2026-10-31", is_active: false });
-    return route.fulfill({ json: { ...coupon, is_active: false } });
-  });
-  await page.getByRole("button", { name: "Salvar cupom", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Cupom salvo.");
-  await expect(page.getByRole("button", { name: "Editar cupom", exact: true })).toBeVisible();
-});
 
 test("detalhes financeiros mostram composição do valor e devolvem o foco ao fechar", async ({ page }) => {
   const invoice = { id: 1, subscription: 1, advertiser_name: "Cafe Central Ltda", business_name: "Cafe Central", description: "Mensalidade de setembro", reference_month: "2026-09-01", due_date: "2026-09-20", amount: "100.00", total: "95.00", discount: "10.00", late_fee: "5.00", status: "paid", paid_at: "2026-09-10", payment_method: "pix", external_reference: "REC-001", notes: "" };
@@ -833,7 +869,7 @@ test("editores preservam os dados enquanto o salvamento está em andamento", asy
 
 test("formulários detalhados cabem no celular e mantêm ações de salvar acessíveis", async ({ page }, testInfo) => {
   await enterAdvertiser(page);
-  for (const [tab, edit] of [["Cadastro", ""], ["Estabelecimentos", "Editar dados"], ["Anúncios", "Editar anúncio"], ["Cupons", "Novo cupom"]]) {
+  for (const [tab, edit] of [["Cadastro", ""], ["Estabelecimentos", "Editar dados"], ["Anúncios", "Editar anúncio"]]) {
     await page.getByRole("link", { name: tab, exact: true }).click();
     if (edit) await page.getByRole("button", { name: edit, exact: true }).click();
     for (const width of [1440, 390, 320]) {

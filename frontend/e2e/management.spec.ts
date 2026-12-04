@@ -1,4 +1,5 @@
 import { expect, Page, test } from "@playwright/test";
+import { resources } from '../src/management/resources';
 
 async function managementApi(page: Page, superuser = true) {
   const records: Record<string, any[]> = {
@@ -183,6 +184,12 @@ async function managementApi(page: Page, superuser = true) {
         email: "",
       });
     if (path === "/api/auth/csrf/") return reply({ csrf: "set" });
+    if (path === "/api/businesses/directory/") {
+      const active = records.businesses.filter((row) => row.status === "active");
+      const featured = active.filter((row) => row.is_featured);
+      const results = active.filter((row) => !row.is_featured);
+      return reply({ featured, results, count: results.length, featured_count: featured.length, page: 1, page_size: 12, pages: 1, order_seed: 1 });
+    }
     const admin = path.startsWith("/api/backoffice/");
     const parts = path.split("/").filter(Boolean);
     const resource = parts[admin ? 2 : 1];
@@ -235,6 +242,58 @@ async function managementApi(page: Page, superuser = true) {
   });
   return { records, writes };
 }
+
+test('evento permite upload da capa e até três imagens adicionais', async ({page}) => {
+  await managementApi(page);
+  await page.goto('/backoffice/gestao/events');
+  await page.getByRole('button', {name:'Novo evento', exact:true}).click();
+  await page.getByLabel('Título', {exact:true}).fill('Evento com imagens');
+  await page.getByLabel('Descrição', {exact:true}).fill('Detalhes do evento');
+  await page.getByRole('button', {name:'Continuar', exact:true}).click();
+  await expect(page.locator('.event-wizard-progress strong')).toHaveText('Localização');
+  await page.locator('#manage-location').fill('Café de teste');
+  await page.getByRole('button', {name:'Continuar', exact:true}).click();
+  await expect(page.locator('.event-wizard-progress strong')).toHaveText('Ingresso e reserva');
+  await page.getByRole('button', {name:'Continuar', exact:true}).click();
+  await expect(page.locator('.event-wizard-progress strong')).toHaveText('Imagens e publicação');
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 20;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#d97706';
+    context.fillRect(0, 0, 20, 20);
+    return canvas.toDataURL('image/png');
+  });
+  const upload = {name:'evento.png', mimeType:'image/png', buffer:Buffer.from(dataUrl.split(',')[1], 'base64')};
+  await page.getByLabel('Enviar capa do evento', {exact:true}).setInputFiles(upload);
+  await page.getByLabel('Adicionar imagem à galeria', {exact:true}).setInputFiles([upload, upload, upload]);
+  await expect(page.getByAltText('Prévia da capa do evento')).toBeVisible();
+  await expect(page.locator('#manage-gallery_images article')).toHaveCount(3);
+});
+
+test('visão geral abre todos os módulos pelos cartões', async ({page}) => {
+  await managementApi(page);
+  await page.goto('/backoffice');
+  for (const resource of resources) {
+    await page.locator('.mg-module-grid').getByRole('button', {name: new RegExp('^' + resource.title + '\\s')}).click();
+    await expect(page).toHaveURL(new RegExp(`/gestao/${resource.key}$`));
+    await expect(page.getByRole('heading', {name:resource.title,exact:true})).toBeVisible();
+    await page.getByRole('navigation').getByRole('button',{name:'Visão geral',exact:true}).click();
+  }
+});
+
+test('visão geral retira indicadores antigos quando a atualização falha e permite tentar novamente',async({page})=>{
+  await managementApi(page);
+  await page.goto('/backoffice');
+  await expect(page.locator('.mg-stat')).toHaveCount(4);
+  await page.route('**/api/backoffice/dashboard-summary/', route=>route.fulfill({status:503,json:{detail:'Financeiro indisponível.'}}));
+  await page.getByRole('button',{name:'Atualizar visão geral'}).click();
+  await expect(page.getByRole('alert')).toContainText('Financeiro indisponível');
+  await expect(page.locator('.mg-stat')).toHaveCount(0);
+  await page.unroute('**/api/backoffice/dashboard-summary/');
+  await page.getByRole('button',{name:'Tentar novamente'}).click();
+  await expect(page.locator('.mg-stat')).toHaveCount(4);
+});
 
 test("libera empresa sem e-mail como paga e abre sua página personalizada", async ({
   page,
@@ -331,32 +390,15 @@ test("todos os módulos carregam, categoria pode ser criada e editada", async ({
 }) => {
   const { records } = await managementApi(page);
   await page.goto("/backoffice");
-  for (const name of [
-    "Estabelecimentos",
-    "Anunciantes",
-    "Categorias",
-    "Tags",
-    "Anúncios e mídias",
-    "Cupons",
-    "Eventos",
-    "Telefones úteis",
-    "Avaliações",
-    "Planos e benefícios",
-    "Assinaturas",
-    "Cobranças",
-    "Acessos",
-  ]) {
-    await page
-      .getByRole("navigation")
-      .getByRole("button", { name, exact: true })
-      .click();
+  const navigation = page.getByRole("navigation", { name: "Gestão da aplicação" });
+  for (const [index, { title: name }] of resources.entries()) {
+    await navigation.getByRole("button").nth(index + 3).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Carregando cadastros…")).not.toBeVisible();
   }
-  await page
-    .getByRole("navigation")
+  await navigation
     .getByRole("button", { name: "Categorias", exact: true })
     .click();
   await page.getByRole("button", { name: "Nova categoria" }).click();
@@ -387,7 +429,7 @@ test("registra pagamento e aprova avaliação pelos respectivos módulos", async
     paid_at: "2026-09-09",
   });
   await page.goto("/backoffice/gestao/reviews/1");
-  await page.getByLabel("Aprovada para publicação").check();
+  await page.getByRole("checkbox", { name: "Aprovada para publicação" }).check();
   await page.getByRole("button", { name: "Salvar cadastro" }).click();
   await expect(page.getByRole("status")).toHaveText(/Cadastro salvo/);
   expect(records.reviews[0].is_approved).toBe(true);

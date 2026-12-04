@@ -1,0 +1,18 @@
+[
+  {
+    "restored": "/home/app33/organic-search-v2-65z197aj",
+    "kind": "nginx"
+  },
+  {
+    "restored": "/home/app33/frontend-9ee7bbba8f68-74uf0q86",
+    "kind": "frontend"
+  },
+  {
+    "restored": "/home/gca-backend/frontend-9ee7bbba8f68-0jbcx5aa",
+    "kind": "frontend"
+  },
+  {
+    "restored": "/home/gca-backend/organic-search-v2-1o6ihj9e",
+    "kind": "backend"
+  }
+]

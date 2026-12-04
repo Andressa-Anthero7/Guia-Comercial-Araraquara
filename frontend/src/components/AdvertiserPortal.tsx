@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { AdvertiserPortalData, AuthenticationError, loadAdvertiserPortal } from "../api";
 import { AdvertiserOverview, AdvertiserWorkspace, WorkspaceEmpty, todayInAraraquara } from "./AdvertiserWorkspace";
 import { BusinessPhotos } from "./BusinessPhotos";
+import { AdvertiserAnalytics } from "./AdvertiserAnalytics";
 import { AdvertiserMetrics } from "./AdvertiserMetrics";
 import { ProfileSection } from "./advertiser/ProfileSection";
 import { BusinessesSection } from "./advertiser/BusinessesSection";
@@ -10,6 +11,7 @@ import { AdsSection } from "./advertiser/AdsSection";
 import { CouponsSection } from "./advertiser/CouponsSection";
 import { FinanceSection } from "./advertiser/FinanceSection";
 import { useAdvertiserNavigation } from "./advertiser/useAdvertiserNavigation";
+import { Faq } from "./Faq";
 
 export function AdvertiserPortal({ onLogout, onSessionExpired }: { onLogout: () => Promise<void>; onSessionExpired: () => void }) {
   const [data, setData] = useState<AdvertiserPortalData | null>(null);
@@ -79,11 +81,13 @@ export function AdvertiserPortal({ onLogout, onSessionExpired }: { onLogout: () 
     <div key={`${tab}-${reset}`}>
       {tab === "overview" && <AdvertiserOverview data={data} onTab={navigate} openAmount={open.reduce((total, item) => total + Number(item.total), 0)} overdueCount={open.filter(item => item.status === "overdue" || item.due_date < todayInAraraquara()).length} />}
       {tab === "overview" && <AdvertiserMetrics metrics={data.metrics} />}
+      {tab === "analytics" && <AdvertiserAnalytics businesses={data.businesses} metrics={data.metrics} />}
       {tab === "profile" && <ProfileSection data={data} {...editorProps} />}
       {tab === "businesses" && <BusinessesSection businesses={data.businesses} {...editorProps} renderPhotos={(business, onChange, disabled) => <BusinessPhotos cover={business.image} images={business.images ?? []} limit={business.benefits?.max_images ?? (business.planType === "paid" ? 5 : 1)} disabled={disabled} onProcessing={setProcessingPhotos} onChange={(image, images) => onChange({ ...business, image, images })} />} />}
       {tab === "ads" && <AdsSection advertisements={data.advertisements} {...editorProps} />}
-      {tab === "coupons" && <CouponsSection coupons={data.coupons} businesses={data.businesses} {...editorProps} />}
+      {tab === "coupons" && <CouponsSection onRedeemed={() => void reload()} coupons={data.coupons} businesses={data.businesses} {...editorProps} />}
       {tab === "finance" && <FinanceSection invoices={data.invoices} />}
+      {tab === "faq" && <Faq profile="advertiser" />}
       {tab === null && <section className="workspace-card"><WorkspaceEmpty title="Página não encontrada" description="Este endereço não corresponde a uma seção da Área do Anunciante." /><button className="workspace-primary" onClick={() => navigate("overview")}>Voltar para visão geral</button></section>}
     </div>
   </AdvertiserWorkspace>;

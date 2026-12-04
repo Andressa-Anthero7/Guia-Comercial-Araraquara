@@ -31,13 +31,11 @@ def check_url(url):
 
 def main():
     public = "https://guiacomararaquara.com.br"
-    api = "https://webapp415078.ip-45-79-2-160.cloudezapp.io"
     paths = ["/", "/anunciante/login", "/area-do-anunciante", "/backoffice", "/api/health/",
              "/api/categories/", "/api/businesses/", "/api/reviews/", "/api/coupons/",
              "/api/events/", "/api/useful-numbers/", "/api/auth/session/", "/api/backoffice/businesses/",
              "/api/advertiser/portal/", "/api/__gca_audit_missing__/"]
     checks = [check_url(public + path) for path in paths]
-    checks.extend(check_url(api + path) for path in ["/api/health/", "/api/__gca_audit_missing__/"])
     subdomains = {"m-espetinhos"}
     for result in checks:
         subdomains.update(result.get("subdomains", []))

@@ -30,7 +30,7 @@ def main():
         # These records exist exclusively in the database created above.
         Business.objects.update(status="inactive")
         get_user_model().objects.create_user(
-            username="portal-e2e-admin", password="local-e2e-password", is_staff=True,
+            username="portal-e2e-admin", password="local-e2e-password", is_staff=True, is_superuser=True,
         )
         legacy_business = Business.objects.create(
             name="Contato legado de teste", street="Rua Teste", number="10",
@@ -43,6 +43,9 @@ def main():
             name="Anunciante de integração", user=advertiser_user, status="active",
         )
         advertiser.businesses.add(legacy_business)
+        if os.environ.get("GCA_SOL_AUDIT_SOURCE"):
+            from seed_sol_audit import seed_sol_audit
+            seed_sol_audit(os.environ["GCA_SOL_AUDIT_SOURCE"])
         call_command("runserver", "127.0.0.1:8001", use_reloader=False)
 
 

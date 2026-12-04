@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 interface BackofficeLoginProps {
   onLogin: (username: string, password: string) => Promise<void>;
@@ -29,9 +30,7 @@ export function BackofficeLogin({ onLogin, onExit }: BackofficeLoginProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-stone-100 p-4">
       <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-7 shadow-xl">
-        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-stone-900 text-amber-400">
-          <LockKeyhole className="h-6 w-6" />
-        </div>
+        <BrandLogo className="mb-6 w-56" />
         <h1 className="text-2xl font-extrabold text-stone-950">Acesso ao backoffice</h1>
         <p className="mt-2 text-sm text-stone-500">
           Entre com o usuario administrativo do Guia Comercial.

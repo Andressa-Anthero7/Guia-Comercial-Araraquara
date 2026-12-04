@@ -1,0 +1,8 @@
+{
+  "initial_loader": "Carregando página…",
+  "loaded_cards": 409,
+  "root_interactive": true,
+  "login_ready": true,
+  "api_failure_retry_visible": true,
+  "no_javascript_fallback_visible": true
+}

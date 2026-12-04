@@ -1,0 +1,14 @@
+{
+  "api_tests": 85,
+  "api": "passed",
+  "typescript": "passed",
+  "build": "passed",
+  "interface_tests": 19,
+  "interface": "passed",
+  "service_worker_tests": 2,
+  "service_worker": "passed",
+  "reviews_dashboard_real_api": "passed",
+  "reviews_dashboard_production": "passed",
+  "chrome_real_push": "registered, provider accepted, browser notification observed, disabled",
+  "first_production_attempt": "Fixture request lacked HTTPS Referer; test corrected without changing CSRF protection."
+}

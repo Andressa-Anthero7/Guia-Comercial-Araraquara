@@ -1,1 +1,1 @@
-export const BACKOFFICE_VERSION = "2.3.2";
+export const BACKOFFICE_VERSION = "2.3.17";

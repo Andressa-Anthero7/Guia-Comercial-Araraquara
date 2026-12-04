@@ -1,0 +1,5 @@
+{
+  "core/models.py": "9a882287e9eab6ea80827018c8eee2e7d8940e18cdea3b2fa6915748f073bc42",
+  "core/serializers.py": "4fe4e285f5783708ea1552e8c9f7ce728f3b52242a74b91dd3ffc64939734300",
+  "core/views.py": "e18e6e61286f5c0ace2e491d4cf4db9a0b96c94e6f90327c4a9da3fe66aa940f"
+}

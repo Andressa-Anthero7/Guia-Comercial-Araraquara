@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Advertisement, loadAdvertisements } from "../api";
 import { Business } from "../types";
+import { businessViewUrl } from "../utils/organicSearch";
 
 type BusinessStatus = NonNullable<Business["status"]>;
 
@@ -16,7 +17,7 @@ interface Props {
   onStatusChange: (business: Business, status: BusinessStatus) => Promise<void>;
 }
 
-const PUBLIC_PORTAL_ORIGIN = "https://www.guiacomararaquara.com.br";
+const PUBLIC_PORTAL_ORIGIN = "https://guiacomararaquara.com.br";
 const PUBLIC_DOMAIN = "guiacomararaquara.com.br";
 const statusOptions: Array<{ value: BusinessStatus; label: string }> = [
   { value: "active", label: "Ativo / publicado" },
@@ -31,10 +32,7 @@ const adStatus: Record<Advertisement["status"], string> = {
 };
 
 function publicUrl(business: Business) {
-  if (business.publicSubdomain) {
-    return `https://${business.publicSubdomain}.${PUBLIC_DOMAIN}`;
-  }
-  return `${PUBLIC_PORTAL_ORIGIN}/?empresa=${encodeURIComponent(business.slug ?? business.id)}`;
+  return new URL(businessViewUrl(business), PUBLIC_PORTAL_ORIGIN).href;
 }
 
 export function BusinessManagementModal({ business, onClose, onEdit, onDelete, onStatusChange }: Props) {

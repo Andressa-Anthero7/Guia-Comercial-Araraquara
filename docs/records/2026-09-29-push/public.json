@@ -1,0 +1,23 @@
+[
+  {
+    "url": "https://guiacomararaquara.com.br/api/health/",
+    "status": 200,
+    "content_type": "application/json"
+  },
+  {
+    "url": "https://guiacomararaquara.com.br/backoffice/",
+    "status": 200,
+    "content_type": "text/html"
+  },
+  {
+    "url": "https://guiacomararaquara.com.br/sw.js",
+    "status": 200,
+    "content_type": "application/x-javascript",
+    "matches_release": true
+  },
+  {
+    "url": "https://guiacomararaquara.com.br/assets/brand-logo.png",
+    "status": 200,
+    "content_type": "image/png"
+  }
+]

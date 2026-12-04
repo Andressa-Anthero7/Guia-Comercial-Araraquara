@@ -1,0 +1,11 @@
+{
+  "account": "gca-backend",
+  "root": "/srv/gca-backend.2d4f02a0.configr.cloud",
+  "backup": "/home/gca-backend/organic-search-v2-fv60u_vt",
+  "files": {
+    "www/core/organic_search.py": "dab96a6eabf3681c2d2ea5384a6de30875957438dabe9cceb71f6963fb5bc1e2",
+    "www/project/settings.py": "8476c0a62d8c642117751b28677217d8e050038b1b7afc4401ed5be2f56b3153"
+  },
+  "protected_config_preserved": true,
+  "database_unchanged_by_release": true
+}

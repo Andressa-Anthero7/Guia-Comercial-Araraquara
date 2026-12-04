@@ -8,6 +8,7 @@ frontend/integration-results/
 # Local release packages, screenshots and one-off diagnostics.
 output/backoffice-v2/
 output/wildcard-diagnostics/
+output/email-automation/*.private.json
 .DS_Store
 *.log
 .env*
@@ -16,6 +17,7 @@ __pycache__/
 *.py[cod]
 *.sqlite3
 .venv/
+business-map-cache/
 venv/
 backend/gca_venv/
 backend/db.sqlite3

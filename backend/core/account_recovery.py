@@ -28,8 +28,10 @@ def send_access_link(user, connection):
     token = default_token_generator.make_token(user)
     url = portal_url(f"/anunciante/login?uid={uid}&token={token}")
     deliver(user.email, "Redefina sua senha", [
-        "Olá! Recebemos uma solicitação para redefinir a senha da sua conta.",
-        f"O link é de uso único e expira em {settings.PASSWORD_RESET_TIMEOUT // 60} minutos. Se não solicitou, ignore esta mensagem; sua senha permanece a mesma.",
+        "Recebemos uma solicitação para criar uma nova senha de acesso à sua conta no Guia Comercial Araraquara.",
+        "Para continuar, clique em “Definir nova senha” e escolha sua nova senha na página que será aberta.",
+        f"Por segurança, este link pode ser usado uma única vez e expira em {settings.PASSWORD_RESET_TIMEOUT // 60} minutos. Não compartilhe este e-mail ou o link de acesso.",
+        "Se você não fez esta solicitação, ignore esta mensagem. Sua senha atual permanece válida e nenhuma alteração será feita sem a conclusão do processo.",
     ], url=url, action="Definir nova senha", connection=connection)
 
 

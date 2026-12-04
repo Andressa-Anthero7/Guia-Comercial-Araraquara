@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { UsefulNumber } from "../types";
+import { normalizeSearch } from "../utils/search";
 import { Phone, Copy, Check, Search, LifeBuoy, ShieldAlert, HeartHandshake } from "lucide-react";
 
 interface UsefulNumbersSectionProps {
@@ -25,9 +26,9 @@ export function UsefulNumbersSection({ numbers }: UsefulNumbersSectionProps) {
 
   const filteredNumbers = numbers.filter(
     (num) =>
-      num.name.toLowerCase().includes(filterQuery.toLowerCase()) ||
-      num.phone.includes(filterQuery) ||
-      num.description.toLowerCase().includes(filterQuery.toLowerCase())
+      normalizeSearch(num.name).includes(normalizeSearch(filterQuery)) ||
+      (Boolean(filterQuery.replace(/\D/g, "")) && num.phone.replace(/\D/g, "").includes(filterQuery.replace(/\D/g, ""))) ||
+      normalizeSearch(num.description).includes(normalizeSearch(filterQuery))
   );
 
   return (
@@ -56,6 +57,7 @@ export function UsefulNumbersSection({ numbers }: UsefulNumbersSectionProps) {
             <Search className="absolute top-3 left-4 h-5 w-5 text-stone-400" />
             <input
               type="text"
+              aria-label="Buscar telefone"
               placeholder="Buscar telefone... (Ex: Upa, DAAE)"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}

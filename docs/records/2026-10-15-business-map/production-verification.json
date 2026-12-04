@@ -1,0 +1,12 @@
+{
+  "origin": "https://guiacomararaquara.com.br",
+  "checks": [
+    "Google Maps renders and advertiser markers/list are available",
+    "Optional device position sorts by real straight-line distance",
+    "Directions, business links and mobile layout work",
+    "Denied permission preserves map and does not show fabricated distances",
+    "Search filters update map and original directory remains available",
+    "Public server-rendered SEO HTML, robots and sitemap preserved"
+  ],
+  "located": "416 de 428 anunciantes localizados · 12 sem posição confirmada; consulte na lista."
+}

@@ -1,0 +1,10 @@
+{
+  "desktopTwelve": true,
+  "mobileSix": true,
+  "controlsBelowCarousel": true,
+  "searchBeforePagination": true,
+  "searchFocus": true,
+  "eventsBelowPagination": true,
+  "eventsLinkWorks": true,
+  "noMobileOverflow": true
+}

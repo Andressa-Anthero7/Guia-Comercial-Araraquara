@@ -1,5 +1,7 @@
 """Transactional mail transport and shared, escaped text/HTML presentation."""
 import os
+from email.mime.image import MIMEImage
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -36,7 +38,11 @@ def portal_url(path='/area-do-anunciante'):
     return origin + path
 
 
-def deliver(recipient, title, paragraphs, *, url='', action='Acessar minha conta', connection=None, message_id=None):
+def format_brl(value):
+    return 'R$ ' + format(value, ',.2f').replace(',', '_').replace('.', ',').replace('_', '.')
+
+
+def deliver(recipient, title, paragraphs, *, url='', action='Acessar Área do Anunciante', connection=None, message_id=None):
     connection = connection or email_connection()
     if connection is None:
         raise OSError('SMTP is not configured')
@@ -49,5 +55,10 @@ def deliver(recipient, title, paragraphs, *, url='', action='Acessar minha conta
         headers={'Message-ID': message_id} if message_id else None,
     )
     message.attach_alternative(render_to_string('core/emails/transactional.html', context), 'text/html')
+    message.mixed_subtype = 'related'
+    logo = MIMEImage((Path(__file__).parent / 'templates/core/emails/brand-logo.png').read_bytes(), _subtype='png')
+    logo.add_header('Content-ID', '<gca-brand-logo>')
+    logo.add_header('Content-Disposition', 'inline', filename='guia-comercial-araraquara.png')
+    message.attach(logo)
     if message.send() != 1:
         raise OSError('Mail backend did not accept the message')

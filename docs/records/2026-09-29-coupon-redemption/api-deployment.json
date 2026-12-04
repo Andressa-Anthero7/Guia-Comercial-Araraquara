@@ -1,0 +1,11 @@
+{
+  "account": "gca-backend",
+  "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www",
+  "backup": "/home/gca-backend/frontend-f10deb71c9e1-tt8nqyw4",
+  "sha256": "f10deb71c9e1bb319224dd620833294cd06505c4b291ba6f7cabaf79a72431ee",
+  "verified_files": 6,
+  "changed_files": 6,
+  "installed_at": 1790732278.371674,
+  "database_backup": "/home/gca-backend/frontend-f10deb71c9e1-tt8nqyw4/database.sqlite3",
+  "migration": "Operations to perform:\n  Target specific migration: 0019_couponvoucher, from core\nRunning migrations:\n  Applying core.0019_couponvoucher... OK"
+}

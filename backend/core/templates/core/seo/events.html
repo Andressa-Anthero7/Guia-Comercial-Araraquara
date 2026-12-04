@@ -1,0 +1,8 @@
+<main data-gca-server-content>
+  <a href="/">Voltar ao guia</a>
+  <h1>Próximos Eventos &amp; Feiras</h1>
+  <p>Confira a programação cultural de Araraquara.</p>
+  {% for event in events %}
+  <article><h2>{{ event.title }}</h2><p>{{ event.schedule_text }}</p><p>{{ event.location }}</p><p>{{ event.description }}</p></article>
+  {% empty %}<p>Nenhum evento publicado no momento. Volte em breve para conferir a programação.</p>{% endfor %}
+</main>

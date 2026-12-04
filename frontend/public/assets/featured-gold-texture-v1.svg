@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".8">
+      <stop offset="0" stop-color="#f8e7a2"/>
+      <stop offset=".18" stop-color="#d7ad46"/>
+      <stop offset=".34" stop-color="#f9e9a6"/>
+      <stop offset=".54" stop-color="#c99a31"/>
+      <stop offset=".72" stop-color="#f3d879"/>
+      <stop offset="1" stop-color="#dfb84e"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9df" stop-opacity=".72"/>
+      <stop offset=".32" stop-color="#fff9df" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#6d4a0b" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="17" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono">
+        <feFuncA type="table" tableValues="0 .16"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="720" height="360" fill="url(#metal)"/>
+  <path d="M0 38H720M0 42H720M0 188H720M0 192H720M0 310H720" stroke="#fff8dc" stroke-opacity=".12" stroke-width="1"/>
+  <rect width="720" height="360" fill="url(#sheen)"/>
+  <rect width="720" height="360" fill="#68490e" filter="url(#grain)" opacity=".34"/>
+</svg>

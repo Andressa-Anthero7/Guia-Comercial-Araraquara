@@ -2,11 +2,14 @@
 import base64
 import binascii
 import hashlib
+from io import BytesIO
 
 from django.conf import settings
+from django.core.cache import caches
 from django.core.validators import URLValidator
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
+from PIL import Image, ImageOps
 from rest_framework import serializers
 
 
@@ -59,7 +62,34 @@ def public_image_url(value, path, request=None):
     return request.build_absolute_uri(path) if request else path
 
 
-def image_response(value):
+def _card_webp(data):
+    key = "gca:card-webp:" + hashlib.sha256(data).hexdigest()
+    image_cache = caches["image_transforms"]
+    cached = image_cache.get(key)
+    if cached:
+        return cached
+
+    try:
+        with Image.open(BytesIO(data)) as original:
+            if original.format not in {"JPEG", "PNG", "WEBP"} or getattr(original, "is_animated", False):
+                return None
+            image = ImageOps.exif_transpose(original)
+            image.thumbnail((720, 720), Image.Resampling.LANCZOS)
+            mode = "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
+            image = image.convert(mode)
+            output = BytesIO()
+            image.save(output, format="WEBP", quality=75, method=4)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+
+    optimized = output.getvalue()
+    if len(optimized) >= len(data) * 0.95:
+        return None
+    image_cache.set(key, optimized, timeout=3600)
+    return optimized
+
+
+def image_response(value, *, card=False):
     if not value:
         raise Http404("Imagem não encontrada.")
     if not value.startswith("data:"):
@@ -68,6 +98,10 @@ def image_response(value):
         content_type, data = decode_image(value)
     except ValueError as error:
         raise Http404("Imagem inválida.") from error
+    if card:
+        optimized = _card_webp(data)
+        if optimized is not None:
+            content_type, data = "image/webp", optimized
     response = HttpResponse(data, content_type=content_type)
     response["Cache-Control"] = "public, max-age=3600"
     response["X-Content-Type-Options"] = "nosniff"

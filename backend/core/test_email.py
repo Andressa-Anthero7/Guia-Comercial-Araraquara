@@ -48,6 +48,18 @@ class TransactionalEmailTests(TestCase):
         other.save()
         self.assertEqual(TransactionalEmail.objects.filter(kind='welcome').count(), 2)
 
+    def test_logo_is_embedded_and_referenced_by_html(self):
+        deliver('owner@example.test', 'Logo', ['Preview'])
+        message = mail.outbox[-1]
+        self.assertIn('src="cid:gca-brand-logo"', message.alternatives[0].content)
+        mime = message.message()
+        self.assertEqual(mime.get_content_type(), 'multipart/related')
+        logos = [part for part in mime.walk() if part.get('Content-ID') == '<gca-brand-logo>']
+        self.assertEqual(len(logos), 1)
+        self.assertEqual(logos[0].get_content_type(), 'image/png')
+        self.assertEqual(logos[0].get_content_disposition(), 'inline')
+        self.assertTrue(logos[0].get_payload(decode=True).startswith(b'\x89PNG\r\n\x1a\n'))
+
     def test_password_notice_and_email_change_to_both_addresses(self):
         self.user.set_password('After123!')
         self.user.save(update_fields=['password'])

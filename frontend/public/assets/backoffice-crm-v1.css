@@ -1,0 +1,73 @@
+/* Shared backoffice density. Analytics retains its chart and viewport sizing. */
+.management:root, body .management {
+  --mg-line: #dce2e8;
+  --mg-muted: #526576;
+  --crm-blue: #185abc;
+  background: #f5f7f9;
+}
+.management .mg-sidebar { background: #182b3b; }
+.management .mg-brand { padding: 9px 16px; }
+.management .mg-sidebar nav { padding: 3px 8px 8px; }
+.management .mg-sidebar nav button { min-height: 32px; padding: 5px 10px; margin-bottom: 1px; border-radius: 5px; }
+.management .mg-sidebar nav button.selected { color: white; background: #294965; border-left-color: #8ab4f8; }
+.management .mg-nav-group { color: #afbdcb; margin: 12px 12px 3px; letter-spacing: .8px; }
+.management .mg-sidebar-foot { padding: 9px 16px; }
+.management .mg-sidebar-foot button { margin-top: 3px; }
+.management .mg-topbar { height: 42px; padding-inline: 18px; }
+.management #management-content { padding: 6px 18px 14px; }
+.management .mg-page-heading:not(.analytics-hero) { margin: 0 0 8px; padding: 0; gap: 8px; align-items: center; }
+.management .mg-page-heading:not(.analytics-hero) h1 { margin: 2px 0; font-size: 22px; line-height: 1.25; letter-spacing: -.45px; }
+.management .mg-page-heading .mg-eyebrow { display: none; }
+.management .mg-page-heading:not(.analytics-hero) p { margin: 0; font-size: 12px; line-height: 1.4; }
+.management :is(.mg-primary,.mg-secondary,.mg-danger):not(.analytics-refresh) { min-height: 32px; padding: 5px 11px; border-radius: 5px; font-size: 12px; }
+.management .mg-primary { background: var(--crm-blue); color: white; border: 1px solid var(--crm-blue); box-shadow: none; }
+.management .mg-primary:hover { background: #124789; }
+.management .mg-panel:not(.analytics-card,.analytics-toolbar) { margin-bottom: 8px; border-radius: 6px; box-shadow: none; }
+.management .mg-panel-heading { min-height: 36px; padding: 5px 12px; }
+.management .mg-stats { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 8px; border-block: 1px solid var(--mg-line); }
+.management .mg-stat { flex: 1 1 150px; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 1px 7px; padding: 6px 9px; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.management .mg-stat:hover { background: #e8eff7; }
+.management .mg-stat span { font-size: 12px; }
+.management .mg-stat svg { display: none; }
+.management .mg-stat strong { margin: 0; font-size: 16px; letter-spacing: -.25px; font-variant-numeric: tabular-nums; }
+.management .mg-stat small { grid-column: 1 / -1; color: var(--mg-muted); font-size: 11px; }
+.management .mg-dashboard-grid { gap: 8px; }
+.management .mg-task { padding: 7px 12px; }
+.management .mg-quick-links { padding: 8px; gap: 6px; }
+.management .mg-quick-links button { padding: 9px; border-radius: 5px; }
+.management .mg-quick-links svg { width: 16px; height: 16px; margin-bottom: 4px; color: var(--crm-blue); }
+.management .mg-quick-links strong, .management .mg-module-grid strong { margin-bottom: 2px; }
+.management .mg-module-grid button { padding: 7px 12px; }
+.management .mg-module-grid button:hover { background: #eef4fb; }
+.management .mg-toolbar, .management .mg-pagination { padding: 6px 12px; gap: 8px; }
+.management .mg-filter select { padding: 5px 9px; border-radius: 5px; }
+.management .mg-table-wrap :is(th,td) { padding: 7px 12px; }
+.management .mg-table-wrap th { font-size: 11px; color: var(--mg-muted); }
+.management .mg-row-actions { gap: 10px; color: var(--crm-blue); }
+.management .mg-form-grid { padding: 12px; gap: 12px 18px; }
+.management .mg-field > label { margin-bottom: 4px; font-size: 12px; }
+.management .mg-field :is(input:not([type=checkbox],[type=file]),select,textarea) { padding: 6px 9px; border-radius: 5px; }
+.management .mg-back { margin-bottom: 6px; }
+.management .mg-savebar, .management .mg-modal .mg-confirm { border-radius: 6px; }
+.management .mg-savebar { padding: 7px 12px; }
+.management .mg-empty { padding: 22px 12px; }
+.management #faq { border-radius: 6px; padding: 12px; }
+.management #faq h2 { font-size: 20px; margin-top: 2px; }
+.management #faq summary { padding-block: 8px; }
+.management #faq label { margin-top: 10px; }
+.management #management-content > .space-y-5 > :is(form,div.rounded-lg) { padding: 12px; border-radius: 6px; }
+@media (min-width: 1024px) {
+  .management .mg-sidebar { width: 214px; }
+  .management .mg-workspace { margin-left: 214px; }
+  .management .mg-dashboard-grid { grid-template-columns: 1fr 1fr; }
+  .management .mg-module-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .management #management-content { padding: 8px 10px 20px; }
+  .management .mg-topbar { height: 46px; padding-inline: 10px; }
+  .management .mg-sidebar nav button { min-height: 40px; }
+  .management .mg-page-heading:not(.analytics-hero) { flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
+  .management .mg-stat { flex-basis: 45%; }
+  .management .mg-savebar { flex-wrap: wrap; }
+  .management .mg-form-grid { gap: 12px; }
+}

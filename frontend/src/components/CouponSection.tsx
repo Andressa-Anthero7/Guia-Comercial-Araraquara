@@ -1,27 +1,40 @@
-import { useState } from "react";
+import { ClaimCouponButton } from "./CouponVoucher";
+import { useEffect, useRef, useState } from "react";
 import { Coupon, Business } from "../types";
 import { Gift, Copy, Check, ExternalLink, Ticket } from "lucide-react";
 
 interface CouponSectionProps {
   coupons: Coupon[];
   businesses: Business[];
-  onOpenBusinessDetails: (business: Business) => void;
+  onOpenBusinessDetails: (business: Business | string) => void;
 }
 
 export function CouponSection({ coupons, businesses, onOpenBusinessDetails }: CouponSectionProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState("");
+  const copyAttempt = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => { copyAttempt.current++; clearTimeout(timer.current); }, []);
 
-  const handleCopyCode = (code: string, id: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleCopyCode = async (code: string, id: string) => {
+    const attempt = ++copyAttempt.current;
+    clearTimeout(timer.current);
+    setCopiedId(null);
+    setCopyError("");
+    try {
+      await navigator.clipboard.writeText(code);
+      if (attempt !== copyAttempt.current) return;
+      setCopiedId(id);
+      timer.current = setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      if (attempt === copyAttempt.current) setCopyError("Não foi possível copiar automaticamente. Selecione o código e copie para usar na empresa.");
+    }
   };
 
   const handleGoToBusiness = (businessId: string) => {
     const biz = businesses.find((b) => b.id === businessId);
-    if (biz) {
-      onOpenBusinessDetails(biz);
-    }
+    const coupon = coupons.find((item) => item.businessId === businessId);
+    onOpenBusinessDetails(biz ?? coupon?.businessSlug ?? businessId);
   };
 
   return (
@@ -39,11 +52,14 @@ export function CouponSection({ coupons, businesses, onOpenBusinessDetails }: Co
           </h2>
           <p className="mt-3 text-sm sm:text-base text-stone-500">
             Aproveite as ofertas especiais preparadas pelos comerciantes parceiros do nosso guia.
-            Basta copiar o código e apresentar na compra!
+            Emita seu cupom com nome e WhatsApp e apresente o QR Code no caixa.
           </p>
         </div>
 
         {/* Coupons Grid */}
+        {copyError && <p role="alert" className="mb-4 text-sm text-rose-700">{copyError}</p>}
+        <p role="status" className="sr-only">{copiedId ? "Código copiado!" : ""}</p>
+        {!coupons.length && <p className="rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-500">Nenhum cupom disponível no momento. Confira novas ofertas em breve.</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {coupons.map((coupon) => {
             const isCopied = copiedId === coupon.id;
@@ -61,13 +77,13 @@ export function CouponSection({ coupons, businesses, onOpenBusinessDetails }: Co
                 <div>
                   {/* Top line with discount badge */}
                   <div className="flex items-center justify-between">
-                    <span 
+                    <button type="button"
                       onClick={() => handleGoToBusiness(coupon.businessId)}
                       className="text-xs font-extrabold text-amber-600 hover:underline cursor-pointer flex items-center"
                     >
                       {coupon.businessName}
                       <ExternalLink className="h-3 w-3 ml-1" />
-                    </span>
+                    </button>
                     <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-600 border border-rose-100">
                       Válido
                     </span>
@@ -80,22 +96,24 @@ export function CouponSection({ coupons, businesses, onOpenBusinessDetails }: Co
 
                   {/* Expiration date */}
                   <p className="mt-1.5 text-[11px] text-stone-400">
-                    Vence em: {new Date(coupon.expiryDate).toLocaleDateString("pt-BR")}
+                    {coupon.expiryDate ? `Vence em: ${new Date(`${coupon.expiryDate.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR")}` : "Sem data final definida"}
                   </p>
                 </div>
 
+                <ClaimCouponButton remaining={coupon.remainingQuantity} couponId={coupon.id} businessName={coupon.businessName} />
                 {/* Dashed line and promo code */}
                 <div className="mt-6 pt-5 border-t border-dashed border-stone-200">
+                  <p className="mb-2 text-[11px] text-stone-500">Referência da oferta. Para usar, clique em Garantir meu cupom.</p>
                   <div className="flex items-center justify-between gap-3">
                     
                     {/* Visual coupon tag */}
-                    <div className="flex-1 bg-stone-50 border border-stone-200 px-3.5 py-2.5 rounded-xl font-mono text-xs font-bold text-stone-700 tracking-wider text-center select-all">
+                    <div className="min-w-0 break-all flex-1 bg-stone-50 border border-stone-200 px-3.5 py-2.5 rounded-xl font-mono text-xs font-bold text-stone-700 tracking-wider text-center select-all">
                       {coupon.discountCode}
                     </div>
 
                     {/* Copy Button */}
                     <button
-                      onClick={() => handleCopyCode(coupon.discountCode, coupon.id)}
+                      onClick={() => void handleCopyCode(coupon.discountCode, coupon.id)}
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all cursor-pointer ${
                         isCopied
                           ? "bg-emerald-500 text-white"

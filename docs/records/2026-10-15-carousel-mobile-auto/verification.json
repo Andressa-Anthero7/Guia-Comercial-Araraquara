@@ -1,0 +1,7 @@
+{
+  "mobileAutoRotation": true,
+  "resumesAfterTouchArrow": true,
+  "resumesAfterSwipe": true,
+  "explicitPauseRespected": true,
+  "explicitResumeWorks": true
+}

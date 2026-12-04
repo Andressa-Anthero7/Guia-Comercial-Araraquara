@@ -1,0 +1,10 @@
+{
+  "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+  "backup": "/home/app33/organic-search-b9t65pvg",
+  "files": {
+    "assets/page-loading.js": "62be9325c47c8abf5eba80fc3fba15aa57c02d47964928426e78e02aa26f5e32",
+    "assets/page-loading.css": "63aa9a06f9afcda90d5136e55bbdf02bd196d63872753a14014c00b5dec887d9",
+    "index.html": "96ce878873f32a5a684dc99d770146ea6aa78a239e34383e501a9c461075ab1f"
+  },
+  "application_bundles_preserved": true
+}

@@ -1,0 +1,28 @@
+.advertiser-workspace .workspace-sidebar nav .video-nav-title {
+  display: grid;
+  gap: 2px;
+  line-height: 1.2;
+}
+.video-nav-title strong {
+  color: #ffdb83;
+  font-size: 13px;
+}
+#advertiser-content .video-ad-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid #2265ba;
+  border-radius: 4px;
+  background: #e8f1ff;
+  color: #153e73;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.video-ad-heading::before {
+  content: "";
+  border-block: 5px solid transparent;
+  border-left: 8px solid #2265ba;
+}

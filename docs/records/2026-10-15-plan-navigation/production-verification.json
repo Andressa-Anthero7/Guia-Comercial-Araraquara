@@ -1,0 +1,24 @@
+{
+  "origin": "https://guiacomararaquara.com.br",
+  "checks": [
+    "Sitemap includes only home and businesses with the paid page benefit",
+    "Free business legacy and individual URLs redirect to home modal, preserving campaign",
+    "Home HTML uses free modal links; paid individual HTML remains available",
+    "Free card title and Ver open modal on the home page; closing works",
+    "Free modal deep link/reload/mobile and close URL cleanup work; canonical stays home",
+    "Paid Ver opens its own page without modal"
+  ],
+  "errors": [],
+  "sitemapUrls": 7,
+  "activeBusinesses": 426,
+  "free": {
+    "id": 372,
+    "slug": "100-racoes-pet-shop",
+    "name": "100% Rações Pet Shop"
+  },
+  "paid": {
+    "id": 20,
+    "slug": "carmelo-consertos-e-reparos",
+    "name": "Carmelo consertos e reparos"
+  }
+}

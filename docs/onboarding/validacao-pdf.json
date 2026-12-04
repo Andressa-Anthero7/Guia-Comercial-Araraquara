@@ -1,0 +1,24 @@
+{
+  "pages": 25,
+  "modules_verified": [
+    "Estabelecimentos",
+    "Anunciantes",
+    "Categorias",
+    "Tags",
+    "Anuncios e midias",
+    "Cupons",
+    "Eventos",
+    "Telefones uteis",
+    "Avaliacoes",
+    "Planos e beneficios",
+    "Assinaturas",
+    "Cobrancas",
+    "Acessos",
+    "Visitas e cliques",
+    "Resgate",
+    "Alytha Labs"
+  ],
+  "no_passwords": true,
+  "no_empty_pages": true,
+  "size_bytes": 663327
+}

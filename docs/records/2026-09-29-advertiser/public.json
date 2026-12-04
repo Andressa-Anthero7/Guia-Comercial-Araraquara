@@ -1,0 +1,14 @@
+[
+  {
+    "path": "index.html",
+    "status": 200,
+    "matches_build": true,
+    "sha256": "af4b79a53ac3a3e9865e7b2ccdb8b3c37bfaceae436a06bf3d88d7230b1de4f0"
+  },
+  {
+    "path": "assets/AdvertiserPortal-DXT341tm.js",
+    "status": 200,
+    "matches_build": true,
+    "sha256": "fff2cb473d1c91644c82a7ea399443b16422d491915c5603533686812a47544b"
+  }
+]

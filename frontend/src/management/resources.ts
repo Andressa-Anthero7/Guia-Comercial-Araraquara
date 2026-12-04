@@ -13,6 +13,7 @@ export type Field = {
   hint?: string;
   maxLength?: number;
   privileged?: boolean;
+  maxItems?: number;
 };
 export type Resource = {
   key: string;
@@ -304,6 +305,7 @@ export const resources: Resource[] = [
       ref("business", "Estabelecimento", "businesses", { valueKey: "slug" }),
       name("title", "Título"),
       name("discount_code", "Código do cupom"),
+      f("quantity", "Quantidade total", "number", { nullable: true, hint: "Inclui os cupons já emitidos. Deixe vazio para não limitar a quantidade." }),
       { ...text(), required: true },
       date("starts_at", "Válido a partir de"),
       date("expires_at", "Válido até"),
@@ -317,16 +319,26 @@ export const resources: Resource[] = [
     group: "Conteúdo",
     labelKey: "title",
     filter: "is_published",
-    columns: ["title", "location", "starts_at", "is_published"],
+    columns: ["title", "location", "address", "starts_at", "is_published"],
     description: "Agenda, informações e publicação dos eventos da cidade.",
     fields: [
       name("title", "Título"),
       f("schedule_text", "Data e horário para exibição"),
       f("starts_at", "Início", "datetime-local", { nullable: true }),
       f("ends_at", "Término", "datetime-local", { nullable: true }),
-      name("location", "Local"),
+      name("location", "Nome do local (ex.: Bazuah Café)"),
+      f("postal_code", "CEP", "text", { maxLength: 9, section: "Endereço" }),
+      f("street", "Rua", "text", { maxLength: 180 }),
+      f("number", "Número", "text", { maxLength: 20 }),
+      f("complement", "Complemento", "text", { maxLength: 100 }),
+      f("neighborhood", "Bairro", "text", { maxLength: 120 }),
+      f("city", "Cidade", "text", { maxLength: 120 }),
+      f("state", "UF", "text", { maxLength: 2 }),
+      f("action_label", "Texto do link", "text", { maxLength: 60, section: "Compra e reserva" }),
+      f("action_url", "Link de ingresso, reserva ou WhatsApp", "url", { maxLength: 500, hint: "Para WhatsApp, use https://wa.me/5516999999999" }),
       { ...text(), required: true },
-      f("image_url", "Link da imagem", "url"),
+      f("image_url", "Imagem de capa", "image", { section: "Imagens" }),
+      f("gallery_images", "Até 3 imagens adicionais", "gallery", { maxItems: 3 }),
       f("is_published", "Publicado", "checkbox", { initial: true }),
     ],
   },

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import "./advertiser-workspace.css";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, Store } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 import { PasswordRecovery } from "./PasswordRecovery";
 
 interface AdvertiserLoginProps {
@@ -34,10 +35,9 @@ export function AdvertiserLogin({ onLogin, onExit, notice }: AdvertiserLoginProp
   return (
     <main className="advertiser-login flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <section className="w-full max-w-md border border-slate-300 bg-white p-7 shadow-xl">
-        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-slate-950 text-amber-400"><Store className="h-6 w-6" /></div>
-        <p className="workspace-login-brand">GUIA COMERCIAL ARARAQUARA</p>
-        <h1 className="mt-5 text-2xl font-extrabold text-slate-950">Seu negócio começa aqui.</h1>
-        <p className="mt-2 text-sm text-slate-500">Entre na Área do Anunciante para cuidar da sua página, dos seus anúncios e das suas oportunidades.</p>
+        <BrandLogo className="w-56" />
+        <h1 className="mt-5 text-2xl font-extrabold text-slate-950">Área do Anunciante</h1>
+        <p className="mt-2 text-sm text-slate-500">Entre com seu usuário e senha.</p>
         {notice && <p role="alert" className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
         <form className="mt-6 space-y-4" onSubmit={(event) => void submit(event)}>
           <label className="block text-sm font-semibold text-slate-700">Usuario

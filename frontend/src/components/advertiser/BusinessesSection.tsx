@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+﻿import { createElement, ReactNode, useState } from "react";
 import { Building2, Clock3, MapPin, Pencil, Phone } from "lucide-react";
 import { updateAdvertiserBusiness } from "../../api";
 import { Business } from "../../types";
@@ -44,6 +44,7 @@ export function BusinessesSection({ businesses, saving, onSave, onDirtyChange, r
           <Field label="Site"><input type="url" placeholder="https://" value={draft.website || ""} onChange={e => set("website", e.target.value)} /></Field>
           <Field label="Instagram"><input value={draft.instagram || ""} onChange={e => set("instagram", e.target.value)} /></Field>
         </FormSection>
+        {(draft.benefits?.plan_type ?? draft.planType) === "paid" && createElement("gca-business-video", { key: draft.slug, slug: draft.slug, editor: "" })}
         {renderPhotos?.(draft, setDraft, saving)}
         <SaveBar saving={saving} dirty={dirty} label="Salvar" onCancel={back} />
       </fieldset>

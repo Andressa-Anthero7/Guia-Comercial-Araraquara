@@ -1,0 +1,8 @@
+{
+  "www/core/organic_search.py": "1559b92e20baef78667b270e872e2cb52818728a45441ca0b574b90b2978084a",
+  "www/project/urls.py": "4648e5b257d535009e9a5ce190e40fbda59958824e4ba153304cb31861573cfa",
+  "www/core/templates/core/seo/head.html": "4f12e9c1ac61f4d643eace9bc48b505cdd80281ef24e10c8c64f12941a2686f0",
+  "www/core/templates/core/seo/home.html": "41629660fbc9ea266f9746a89e5aa9bb70e0814aa8a439b336837fa9d0326361",
+  "www/core/templates/core/seo/business.html": "02c9f31d719aa0066f56b1e391a7e9e6182a489c3b70d3eab4a600a2759fc35e",
+  "www/project/settings.py": "5d87d111a8851c03de3bdcd516503e18bbbbafeac0046a01238c1dd55a3e5b53"
+}

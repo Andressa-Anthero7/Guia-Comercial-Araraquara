@@ -1,0 +1,11 @@
+{
+  "account": "gca-backend",
+  "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www",
+  "backup": "/home/gca-backend/frontend-26eae90e4d62-9lw9q5yi",
+  "sha256": "26eae90e4d62574c5bdf4e8fa1550fdf95f808e21e049bff2b8df6bfb062b1e0",
+  "verified_files": 6,
+  "changed_files": 6,
+  "installed_at": 1791922403.0019956,
+  "database_backup": "/home/gca-backend/frontend-26eae90e4d62-9lw9q5yi/postgres-20261013T201312620582Z.dump",
+  "migration": "Operations to perform:\n  Target specific migration: 0023_event_address_and_action, from core\nRunning migrations:\n  Applying core.0021_event_image_gallery... OK\n  Applying core.0022_event_address... OK\n  Applying core.0023_event_address_and_action... OK"
+}

@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "url": "https://barbearia-alcantara.guiacomararaquara.com.br/",
+      "width": 1440,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    },
+    {
+      "url": "https://barbearia-alcantara.guiacomararaquara.com.br/",
+      "width": 390,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    },
+    {
+      "url": "https://barbearia-alcantara.guiacomararaquara.com.br/",
+      "width": 320,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    },
+    {
+      "url": "https://m-espetinhos.guiacomararaquara.com.br/",
+      "width": 1440,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    },
+    {
+      "url": "https://m-espetinhos.guiacomararaquara.com.br/",
+      "width": 390,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    },
+    {
+      "url": "https://m-espetinhos.guiacomararaquara.com.br/",
+      "width": 320,
+      "coverLoaded": true,
+      "contactVisible": true,
+      "floatingWhatsapp": true,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

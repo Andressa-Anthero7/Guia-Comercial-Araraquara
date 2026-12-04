@@ -232,7 +232,7 @@ class EventAdmin(admin.ModelAdmin):
     list_display = ("title", "schedule_text", "starts_at", "location", "is_published")
     list_editable = ("is_published",)
     list_filter = ("is_published", "starts_at")
-    search_fields = ("title", "location", "description")
+    search_fields = ("title", "location", "address", "description")
 
 
 @admin.register(UsefulNumber)

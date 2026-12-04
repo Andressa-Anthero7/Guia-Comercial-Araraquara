@@ -1,21 +1,151 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* Custom fade animations or scrollbar styling */
 body {
   font-family: var(--font-sans);
-  background-color: #fcfbf9;
+  background-color: #f5f6f8;
   color: #1c1917;
+}
+
+.gca-hero {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgb(46 78 101 / 62%), transparent 42%),
+    linear-gradient(118deg, #102334 0%, #172d40 56%, #203d50 100%);
+}
+
+.gca-hero-orb {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.gca-hero-orb-one {
+  width: 30rem;
+  height: 30rem;
+  right: -8rem;
+  top: -18rem;
+}
+
+.gca-hero-orb-two {
+  width: 42rem;
+  height: 42rem;
+  right: -14rem;
+  top: -23rem;
+}
+
+.gca-search-panel {
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 95%);
+  box-shadow: 0 18px 45px rgb(3 14 24 / 20%);
+}
+
+.featured-glass-card {
+  border-color: #e8d6ad;
+  background: #fffefa;
+  box-shadow:
+    0 5px 18px rgb(120 73 10 / 9%),
+    inset 0 1px 0 rgb(255 255 255 / 95%);
+  transform: translateZ(0);
+}
+
+.featured-glass-card::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.featured-glass-card:hover {
+  border-color: #d6bd88;
+  transform: perspective(1000px) translateY(-3px);
+  box-shadow:
+    0 11px 26px rgb(120 73 10 / 13%),
+    inset 0 1px 0 rgb(255 255 255 / 98%);
+}
+
+.gca-featured-cover-label {
+  position: absolute;
+  z-index: 5;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid rgb(255 248 218 / 92%);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fff1ad 0%, #e9c04d 54%, #c18b1b 100%);
+  padding: 0.28rem 0.48rem;
+  color: #422d08;
+  font-size: 0.5625rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgb(40 25 4 / 38%), inset 0 1px 0 rgb(255 255 255 / 75%);
+  animation: gca-featured-cover-blink 2.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.gca-search-cta-pulse:not(:focus) {
+  animation: gca-search-cta-pulse 2.4s ease-in-out infinite;
+}
+
+.gca-featured-cta-pulse {
+  animation: gca-featured-cta-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gca-search-cta-pulse {
+  0%, 100% { border-color: #e2e8f0; box-shadow: 0 0 0 0 rgb(245 158 11 / 0%); }
+  50% { border-color: #e9b949; box-shadow: 0 0 0 3px rgb(245 158 11 / 18%); }
+}
+
+@keyframes gca-featured-cta-pulse {
+  0%, 100% { box-shadow: 0 1px 3px rgb(75 55 10 / 12%), 0 0 0 0 rgb(217 164 65 / 0%); }
+  50% { box-shadow: 0 3px 12px rgb(75 55 10 / 16%), 0 0 0 5px rgb(217 164 65 / 20%); }
+}
+
+@keyframes gca-featured-cover-blink {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  50% { opacity: 0.72; filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gca-featured-cover-label,
+  .gca-search-cta-pulse,
+  .gca-featured-cta-pulse { animation: none; }
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
+}
+
+@keyframes category-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--category-loop-offset, -50%)); }
+}
+
+.animate-category-marquee {
+  animation: category-marquee 180s linear infinite;
+}
+
+.animate-category-marquee.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-category-marquee {
+    animation: none;
+  }
 }
 
 /* Custom scrollbars */

@@ -1,0 +1,24 @@
+{
+  "origin": "http://127.0.0.1:8002",
+  "checks": [
+    "Sitemap includes only home and businesses with the paid page benefit",
+    "Free business legacy and individual URLs redirect to home modal, preserving campaign",
+    "Home HTML uses free modal links; paid individual HTML remains available",
+    "Free card title and Ver open modal on the home page; closing works",
+    "Free modal deep link/reload/mobile and close URL cleanup work; canonical stays home",
+    "Paid Ver opens its own page without modal"
+  ],
+  "errors": [],
+  "sitemapUrls": 3,
+  "activeBusinesses": 3,
+  "free": {
+    "id": 1,
+    "slug": "top-carros-multimarcas",
+    "name": "Top Carros Multimarcas"
+  },
+  "paid": {
+    "id": 3,
+    "slug": "alcantara-barbearia",
+    "name": "Alcântara Barbearia"
+  }
+}

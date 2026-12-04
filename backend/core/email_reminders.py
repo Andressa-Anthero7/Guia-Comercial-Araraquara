@@ -2,7 +2,7 @@
 from datetime import timedelta
 from django.utils import timezone
 from .email_queue import enqueue
-from .email_service import portal_url
+from .email_service import format_brl, portal_url
 from .models import Invoice
 
 
@@ -14,8 +14,11 @@ def queue_reminders(today=None):
         for invoice in Invoice.objects.filter(status__in=['open', 'overdue'], due_date=due).select_related('subscription__advertiser'):
             advertiser = invoice.subscription.advertiser
             message = enqueue('invoice_reminder', advertiser.billing_email or advertiser.email, label, [
-                f'Fatura #{invoice.pk}. Valor: R$ {invoice.total:.2f}. Vencimento: {due:%d/%m/%Y}.',
-                'Consulte os detalhes na área financeira. Se já pagou, confira o registro com o atendimento.',
+                f'Fatura #{invoice.pk}. Valor: {format_brl(invoice.total)}. Vencimento: {due:%d/%m/%Y}.',
+                {3: 'O vencimento desta fatura está previsto para daqui a três dias. Acesse a área Financeiro para consultar os detalhes.',
+                 0: 'O vencimento desta fatura é hoje. Consulte os detalhes na área Financeiro.',
+                 -3: 'Até o momento, esta fatura consta em aberto no sistema e venceu há três dias. Acesse a área Financeiro para acompanhar a situação.'}[offset],
+                'Se você já realizou o pagamento, procure o atendimento pelo site para conferir o registro antes de pagar novamente.',
             ], url=portal_url('/area-do-anunciante/financeiro'),
                 key=f'invoice-reminder:{invoice.pk}:{due}:{offset}',
                 guard={'model': 'Invoice', 'filters': {'pk': invoice.pk, 'status__in': ['open', 'overdue'],

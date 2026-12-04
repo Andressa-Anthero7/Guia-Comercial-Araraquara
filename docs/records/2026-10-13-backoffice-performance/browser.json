@@ -1,0 +1,53 @@
+{
+  "dashboard_ms": 11056,
+  "requests": [
+    {
+      "path": "/api/backoffice/businesses/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/notifications/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/invoices/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/advertisements/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/subscriptions/",
+      "status": 200
+    },
+    {
+      "path": "/api/backoffice/businesses/",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "list_0": {
+    "status": 200,
+    "ms": 2956,
+    "bytes": 813265
+  },
+  "image": {
+    "status": 200,
+    "type": "image/webp"
+  },
+  "list_1": {
+    "status": 200,
+    "ms": 1383,
+    "bytes": 813265
+  },
+  "list_2": {
+    "status": 200,
+    "ms": 1341,
+    "bytes": 815692
+  }
+}

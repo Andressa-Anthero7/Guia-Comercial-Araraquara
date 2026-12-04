@@ -1,0 +1,103 @@
+{
+  "stats": {
+    "startTime": "2026-09-29T23:27:52.131Z",
+    "duration": 171650.541,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "modules": [
+    {
+      "module": "categories",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "businesses",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "users",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "advertisers",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "plans",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "advertisements",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "coupons",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "events",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "useful-numbers",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "reviews",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "subscriptions",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    },
+    {
+      "module": "invoices",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": false
+    }
+  ],
+  "final_actions": [
+    "invoice_payment",
+    "invoice_reopen",
+    "subscription_cancel",
+    "user_deactivate"
+  ],
+  "status": "passed"
+}

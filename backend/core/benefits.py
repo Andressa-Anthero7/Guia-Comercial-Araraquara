@@ -16,7 +16,9 @@ def businesses_with_coupons():
 
 def business_benefits(business, today=None):
     today = today or timezone.localdate()
-    subscriptions = list(business.subscriptions.select_related("plan", "advertiser").order_by("-start_date", "-pk"))
+    subscriptions = getattr(business, "_benefit_subscriptions", None)
+    if subscriptions is None:
+        subscriptions = list(business.subscriptions.select_related("plan", "advertiser").order_by("-start_date", "-pk"))
     active = next((s for s in subscriptions if s.status == "active" and s.advertiser.status == "active"
                    and s.plan.is_active and s.start_date <= today and (s.end_date is None or s.end_date >= today)), None)
     if active:

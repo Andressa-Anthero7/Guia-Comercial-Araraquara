@@ -1,0 +1,10 @@
+{
+  "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+  "backup": "/home/app33/organic-search-mnnwt3e_",
+  "files": {
+    "robots.txt": "80e269376eb695dc81b38a874c21872474492bb6b7c36c2f38b9544b11a02166",
+    "sitemap.xml": "6b627490afdd4d6a4cb3ce05ed2632fc5c7d1c0728c99b1c3bbcd100a1fb385f",
+    "index.html": "f74bf351a960a2c45bf43d5137a65d63c591e9e4b0edd80a7299e3ae2cfd704e"
+  },
+  "application_bundles_preserved": true
+}

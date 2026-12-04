@@ -1,0 +1,57 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "type": "text/html",
+    "bytes": 611
+  },
+  {
+    "path": "/anunciante/login",
+    "status": 200,
+    "type": "text/html",
+    "bytes": 611
+  },
+  {
+    "path": "/backoffice",
+    "status": 200,
+    "type": "text/html",
+    "bytes": 611
+  },
+  {
+    "path": "/api/health/",
+    "status": 200,
+    "type": "application/json",
+    "bytes": 57
+  },
+  {
+    "path": "/api/businesses/",
+    "status": 200,
+    "type": "application/json",
+    "bytes": 10883
+  },
+  {
+    "path": "/api/auth/session/",
+    "status": 200,
+    "type": "application/json",
+    "bytes": 126
+  },
+  {
+    "path": "/api/backoffice/businesses/",
+    "status": 403
+  },
+  {
+    "http_path": "/.cez-verify/afd88f1e59dce83d201b43d5225ecd001be6e002cf7c4fe705a03c2c",
+    "status": 301,
+    "location": "https://webapp416813.ip-45-79-2-160.cloudezapp.io/.cez-verify/afd88f1e59dce83d201b43d5225ecd001be6e002cf7c4fe705a03c2c"
+  },
+  {
+    "http_path": "/.well-known/acme-challenge/gca-check-not-a-token",
+    "status": 301,
+    "location": "https://webapp416813.ip-45-79-2-160.cloudezapp.io/.well-known/acme-challenge/gca-check-not-a-token"
+  },
+  {
+    "http_path": "/",
+    "status": 301,
+    "location": "https://webapp416813.ip-45-79-2-160.cloudezapp.io/"
+  }
+]

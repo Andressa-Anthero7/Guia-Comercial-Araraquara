@@ -1,0 +1,90 @@
+{
+  "date": "2026-09-29",
+  "modules": [
+    {
+      "module": "categories",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "businesses",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "users",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "advertisers",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "plans",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "advertisements",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "coupons",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "events",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "useful-numbers",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "subscriptions",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    },
+    {
+      "module": "invoices",
+      "create": "passed",
+      "edit": "passed",
+      "persisted": true,
+      "production": true
+    }
+  ],
+  "cleanup": {
+    "cleanup": "passed",
+    "existing_rows_changed": {},
+    "additional_rows": {},
+    "backup": "/home/gca-backend/deploy-backups/qa-bc6ec7d0013a.sqlite3",
+    "prefix": "qa-bc6ec7d0013a"
+  },
+  "reviews": "Creation/edit tested with disposable database; production creation omitted because it broadcasts push."
+}

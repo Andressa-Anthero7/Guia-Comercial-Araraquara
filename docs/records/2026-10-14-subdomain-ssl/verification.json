@@ -1,0 +1,221 @@
+{
+  "checked_at": "2026-10-14T03:57:27.489052+00:00",
+  "checks": [
+    {
+      "host": "guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://guiacomararaquara.com.br/"
+    },
+    {
+      "host": "www.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://www.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "carmelo.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://carmelo.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "www.carmelo.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://www.carmelo.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "fermidias.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://fermidias.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "www.fermidias.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://www.fermidias.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "theoeng.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://theoeng.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "www.theoeng.guiacomararaquara.com.br",
+      "addresses": [
+        "45.79.2.160"
+      ],
+      "tls": "TLSv1.3",
+      "serial": "05FB8A42BE0A0B20141A00291AF4D6DC0FD9",
+      "expires": "Jan 12 02:02:49 2027 GMT",
+      "names": [
+        "barbearia-alcantara.guiacomararaquara.com.br",
+        "carmelo.guiacomararaquara.com.br",
+        "fermidias.guiacomararaquara.com.br",
+        "guiacomararaquara.com.br",
+        "m-espetinhos.guiacomararaquara.com.br",
+        "theoeng.guiacomararaquara.com.br",
+        "www.barbearia-alcantara.guiacomararaquara.com.br",
+        "www.carmelo.guiacomararaquara.com.br",
+        "www.fermidias.guiacomararaquara.com.br",
+        "www.guiacomararaquara.com.br",
+        "www.m-espetinhos.guiacomararaquara.com.br",
+        "www.theoeng.guiacomararaquara.com.br"
+      ],
+      "status": 200,
+      "url": "https://www.theoeng.guiacomararaquara.com.br/"
+    },
+    {
+      "host": "barbearia-alcantara.guiacomararaquara.com.br",
+      "error": "[Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "www.barbearia-alcantara.guiacomararaquara.com.br",
+      "error": "[Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "m-espetinhos.guiacomararaquara.com.br",
+      "error": "[Errno 11001] getaddrinfo failed"
+    },
+    {
+      "host": "www.m-espetinhos.guiacomararaquara.com.br",
+      "error": "[Errno 11001] getaddrinfo failed"
+    }
+  ]
+}

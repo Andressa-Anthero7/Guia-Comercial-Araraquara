@@ -1,0 +1,43 @@
+const {chromium,expect} = require('../frontend/node_modules/@playwright/test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+  const page=await browser.newPage(); page.setDefaultTimeout(45000);
+  const ids=()=>page.locator('#comercios [id^="business-card-"]').evaluateAll(nodes=>nodes.filter(n=>!n.closest('[data-featured-carousel]')).map(n=>n.id));
+  await page.goto('https://guiacomararaquara.com.br/',{waitUntil:'domcontentloaded'});
+  await page.locator('[aria-label="Páginas de anunciantes"]').waitFor();
+  await expect(page.locator('#gca-page-loading')).toHaveCount(0,{timeout:45000});
+  const first=await ids(); assert.equal(first.length,12);
+  await page.getByRole('button',{name:'Próxima página',exact:true}).click();
+  const second=await ids(); assert.equal(second.length,12); assert.equal(new Set([...first,...second]).size,24);
+  await expect(page.locator('#regular-advertisers-title')).toBeFocused();
+  await page.getByRole('button',{name:'Página 1',exact:true}).click();
+  assert.deepEqual(await ids(),first);
+  const track=page.locator('[data-carousel-track]');
+  await track.scrollIntoViewIfNeeded();
+  await page.mouse.move(0,0);
+  await page.locator('#regular-advertisers-title').focus();
+  await expect.poll(()=>track.evaluate(n=>n.scrollLeft),{timeout:12000}).toBeGreaterThan(0);
+  const output='docs/records/2026-10-15-directory-carousel-v2';
+  await page.screenshot({path:output+'/desktop.png',fullPage:true});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('[aria-label="Páginas de anunciantes"]').waitFor();
+  assert.notDeepEqual(await ids(),first);
+  await page.setViewportSize({width:390,height:844});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const dimensions=await track.evaluate(n=>({track:n.clientWidth,card:n.firstElementChild.getBoundingClientRect().width}));
+  assert(Math.abs(dimensions.track-dimensions.card)<2);
+  await page.getByRole('button',{name:'Próxima página',exact:true}).click();
+  await expect(page.locator('[aria-label="Páginas de anunciantes"]')).toContainText('2 de');
+  await page.locator('#search-input').fill('zzzz-no-match-qa');
+  await expect(page.locator('[aria-label="Páginas de anunciantes"]')).toHaveCount(0);
+  await page.locator('#search-input').fill('');
+  await expect(page.locator('[aria-label="Páginas de anunciantes"]')).toContainText('1 de');
+  await track.scrollIntoViewIfNeeded();
+  await page.screenshot({path:output+'/mobile.png'});
+  const record={pagination:true,noDuplicatesAcrossPages:true,stablePageOrder:true,newVisitRandomized:true,autoCarousel:true,mobileWithoutOverflow:true,mobileOneCard:true,searchResetsPagination:true};
+  fs.writeFileSync(output+'/verification.json',JSON.stringify(record,null,2)); console.log(JSON.stringify(record));
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

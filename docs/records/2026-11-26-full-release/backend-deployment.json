@@ -1,0 +1,15 @@
+{
+  "account": "gca-backend",
+  "root": "/srv/gca-backend.2d4f02a0.configr.cloud",
+  "backup": "/home/gca-backend/organic-search-v2-1o6ihj9e",
+  "files": {
+    "www/core/organic_search.py": "7ab91e9132b97782101cfaf0f99e9593097101e3c7954d8f5a2d361d2f42754c",
+    "www/project/urls.py": "4648e5b257d535009e9a5ce190e40fbda59958824e4ba153304cb31861573cfa",
+    "www/core/templates/core/seo/head.html": "867748858dd416f4ce6898f0c7e98fd48eab61d2ef0adcdc89c69751b6834a69",
+    "www/core/templates/core/seo/home.html": "41629660fbc9ea266f9746a89e5aa9bb70e0814aa8a439b336837fa9d0326361",
+    "www/core/templates/core/seo/business.html": "02c9f31d719aa0066f56b1e391a7e9e6182a489c3b70d3eab4a600a2759fc35e",
+    "www/project/settings.py": "5d87d111a8851c03de3bdcd516503e18bbbbafeac0046a01238c1dd55a3e5b53"
+  },
+  "protected_config_preserved": true,
+  "database_unchanged_by_release": true
+}

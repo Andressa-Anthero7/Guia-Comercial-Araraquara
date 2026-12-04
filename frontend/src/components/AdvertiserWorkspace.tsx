@@ -1,14 +1,18 @@
 import { ReactNode, useEffect, useRef } from "react";
+import { BrandLogo } from "./BrandLogo";
 import { ArrowDownLeft, ArrowRight, Building2, Check, ChevronRight, CircleHelp, CreditCard, ExternalLink, LayoutDashboard, LogOut, MapPin, Megaphone, RefreshCw, Store, Ticket, UserRound } from "lucide-react";
 import { AdvertiserCoupon, AdvertiserPortalData } from "../api";
 import { Business } from "../types";
+import { businessViewUrl, hasBusinessPage, GUIDE_ORIGIN } from "../utils/organicSearch";
 import "./advertiser-workspace.css";
 
 import { advertiserPaths, AdvertiserTab } from "../advertiserRoutes";
 export type { AdvertiserTab } from "../advertiserRoutes";
 import "./advertiser/sections.css";
 const navigation = [
+  { id: "faq", label: "Ajuda e FAQ", icon: CircleHelp, description: "Respostas para operar sua página, seus anúncios e seus cupons." },
   { id: "overview", label: "Visão geral", icon: LayoutDashboard, description: "Estabelecimentos, anúncios, cupons e financeiro." },
+  { id: "analytics", label: "Analytics", icon: LayoutDashboard, description: "Visualizações e cliques dos seus estabelecimentos." },
   { id: "businesses", label: "Estabelecimentos", icon: Building2, description: "Mantenha as informações que seus clientes encontram sempre atualizadas." },
   { id: "ads", label: "Anúncios", icon: Megaphone, description: "Apresente seu negócio com uma mensagem clara e acompanhe a revisão dos anúncios." },
   { id: "coupons", label: "Cupons", icon: Ticket, description: "Crie boas oportunidades para seus clientes conhecerem e voltarem ao seu negócio." },
@@ -20,7 +24,7 @@ const statusLabels: Record<string, string> = {
   active: "Ativo", inactive: "Inativo", pending: "Em análise", draft: "Rascunho", suspended: "Suspenso",
   review: "Em revisão", published: "Publicado", paused: "Pausado", ended: "Encerrado",
   open: "Em aberto", paid: "Pago", overdue: "Vencido", cancelled: "Cancelado", canceled: "Cancelado", prospect: "Em cadastro",
-  scheduled: "Agendado", expired: "Expirado", unavailable: "Indisponível",
+  exhausted: "Esgotado", scheduled: "Agendado", expired: "Expirado", unavailable: "Indisponível",
 };
 export function StatusBadge({ status }: { status?: string }) {
   const tone = ["active", "published", "paid"].includes(status || "") ? "success" : ["overdue", "suspended"].includes(status || "") ? "danger" : ["pending", "review", "open"].includes(status || "") ? "warning" : "neutral";
@@ -29,18 +33,18 @@ export function StatusBadge({ status }: { status?: string }) {
 export function todayInAraraquara() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
-export function CouponStatus({ coupon }: { coupon: AdvertiserCoupon }) {
+export function couponStatus(coupon: AdvertiserCoupon) {
   const today = todayInAraraquara();
-  return <StatusBadge status={!coupon.is_active ? "inactive" : coupon.is_valid ? "active" : coupon.starts_at && coupon.starts_at > today ? "scheduled" : coupon.expires_at && coupon.expires_at < today ? "expired" : "unavailable"} />;
+  return !coupon.is_active ? "inactive" : coupon.is_valid ? coupon.remaining_quantity === 0 ? "exhausted" : "active" : coupon.starts_at && coupon.starts_at > today ? "scheduled" : coupon.expires_at && coupon.expires_at < today ? "expired" : "unavailable";
+}
+export function CouponStatus({ coupon }: { coupon: AdvertiserCoupon }) {
+  return <StatusBadge status={couponStatus(coupon)} />;
 }
 export function businessPageUrl(business: Business) {
-  const subdomain = business.publicSubdomain;
-  return business.planType === "paid" && subdomain && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(subdomain)
-    ? `https://${subdomain}.guiacomararaquara.com.br/`
-    : `https://guiacomararaquara.com.br/?empresa=${encodeURIComponent(business.slug || business.id)}`;
+  return new URL(businessViewUrl(business), GUIDE_ORIGIN).href;
 }
 export function PublicBusinessLink({ business }: { business: Business }) {
-  return business.status === "active" ? <a className="workspace-text-link" href={businessPageUrl(business)} target="_blank" rel="noopener noreferrer">Ver página pública <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> de {business.name} (abre em outra aba)</span></a> : null;
+  return business.status === "active" ? <a className="workspace-text-link" href={businessPageUrl(business)} target="_blank" rel="noopener noreferrer">{hasBusinessPage(business) ? "Ver página pública" : "Ver anúncio no guia"} <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> de {business.name} (abre em outra aba)</span></a> : null;
 }
 
 export function AdvertiserWorkspace({ data, tab, onTab, onLogout, onRefresh, loading, saving, busyMessage, error, notice, children }: {
@@ -58,9 +62,9 @@ export function AdvertiserWorkspace({ data, tab, onTab, onLogout, onRefresh, loa
   return <div className="advertiser-workspace">
     <a href="#advertiser-content" className="workspace-skip">Pular para o conteúdo</a>
     <aside className="workspace-sidebar">
-      <a href="https://guiacomararaquara.com.br/" className="workspace-brand" aria-label="Guia Comercial Araraquara — página inicial"><span className="workspace-brand-icon"><Store size={24} /></span><span>Guia Comercial<small>ARARAQUARA</small></span></a>
+      <a href="https://guiacomararaquara.com.br/" className="workspace-brand" aria-label="Guia Comercial Araraquara — página inicial"><BrandLogo className="w-full p-2" /></a>
       <div className="workspace-nav-label">SEU ESPAÇO DE GESTÃO</div>
-      <nav aria-label="Navegação do anunciante">{navigation.map(({ id, label, icon: Icon }) => <a key={id} href={advertiserPaths[id]} aria-current={tab === id ? "page" : undefined} aria-disabled={saving || undefined} onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!saving) onTab(id); }}><Icon size={19} aria-hidden="true" /><span>{label}</span>{tab === id && <ChevronRight className="workspace-nav-arrow" size={16} aria-hidden="true" />}</a>)}</nav>
+      <nav aria-label="Navegação do anunciante">{navigation.map(({ id, label, icon: Icon }) => <a key={id} href={advertiserPaths[id]} aria-current={tab === id ? "page" : undefined} aria-disabled={saving || undefined} onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!saving) onTab(id); }}><Icon size={19} aria-hidden="true" /><span className={id === "ads" ? "video-nav-title" : undefined}>{label}{id === "analytics" && <span className="gca-new-label" aria-hidden="true">Novo</span>}{id === "ads" && <span className="gca-new-label" aria-hidden="true">Novo · Anúncio em vídeo</span>}</span>{tab === id && <ChevronRight className="workspace-nav-arrow" size={16} aria-hidden="true" />}</a>)}</nav>
       <a className="workspace-back" href="https://guiacomararaquara.com.br/"><ArrowDownLeft size={17} />Visitar o Guia</a>
     </aside>
     <div className="workspace-main">

@@ -1,0 +1,41 @@
+const {chromium,expect}=require('../frontend/node_modules/@playwright/test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+  const page=await browser.newPage();page.setDefaultTimeout(45000);
+  const regular=page.locator('#comercios [id^="business-card-"]:not([data-featured-carousel] [id^="business-card-"])');
+  await page.goto('https://guiacomararaquara.com.br/',{waitUntil:'domcontentloaded'});
+  await expect(regular).toHaveCount(12,{timeout:45000});
+  await expect(page.locator('#gca-page-loading')).toHaveCount(0,{timeout:45000});
+  await expect(page.locator('#directory-search-button')).toBeHidden();
+  await page.setViewportSize({width:390,height:844});
+  await expect(regular).toHaveCount(6);
+  const track=await page.locator('[data-carousel-track]').boundingBox();
+  const controls=await page.locator('[data-carousel-controls]').boundingBox();
+  assert(controls.y>=track.y+track.height);
+  const paginator=page.getByRole('navigation',{name:'Páginas de anunciantes'});
+  const search=await page.locator('#directory-search-button').boundingBox();
+  const pagination=await paginator.boundingBox();
+  const events=await page.locator('#directory-events-link').boundingBox();
+  assert(search.y+search.height<=pagination.y);
+  assert(events.y>=pagination.y+pagination.height);
+  await page.locator('#directory-search-button').click();
+  await expect(page.locator('#search-input')).toBeFocused();
+  await page.getByRole('button',{name:'Próxima página',exact:true}).click();
+  await expect(regular).toHaveCount(6);
+  await expect(paginator).toContainText('2 de');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const output='docs/records/2026-10-15-directory-mobile';
+  await page.locator('[data-carousel-controls]').scrollIntoViewIfNeeded();
+  await page.screenshot({path:output+'/carousel-mobile.png'});
+  await paginator.scrollIntoViewIfNeeded();
+  await page.screenshot({path:output+'/pagination-mobile.png'});
+  await page.locator('#directory-events-link').click();
+  await expect(page).toHaveURL(/\/eventos\/$/);
+  await expect(page.locator('#events-title')).toBeFocused({timeout:45000});
+  const record={desktopTwelve:true,mobileSix:true,controlsBelowCarousel:true,searchBeforePagination:true,searchFocus:true,eventsBelowPagination:true,eventsLinkWorks:true,noMobileOverflow:true};
+  fs.writeFileSync(output+'/verification.json',JSON.stringify(record,null,2));console.log(JSON.stringify(record));
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

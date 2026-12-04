@@ -1,0 +1,26 @@
+{
+  "at": "2026-09-30T01:39:14.623Z",
+  "account": "sol.automotivo",
+  "checks": [
+    {
+      "width": 1440,
+      "cashierVisible": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "cashierVisible": true,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "cashierVisible": true,
+      "overflow": false
+    }
+  ],
+  "anonymousDenied": true,
+  "privateNoStore": true,
+  "search": true,
+  "errors": [],
+  "readOnly": true
+}

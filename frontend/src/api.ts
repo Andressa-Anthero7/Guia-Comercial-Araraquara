@@ -1,12 +1,11 @@
 import { Business, Coupon, Event, Review, UsefulNumber } from "./types";
 import { whatsappNumber } from "./utils/contact";
 
-const BACKEND_ORIGIN = "https://webapp415078.ip-45-79-2-160.cloudezapp.io";
 const GUIDE_ORIGIN = "https://guiacomararaquara.com.br";
 const isLocalDevelopmentHost =
   ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname) || window.location.hostname.endsWith(".localhost");
-const API_ORIGIN =
-  isLocalDevelopmentHost || [GUIDE_ORIGIN, BACKEND_ORIGIN].includes(window.location.origin) ? "" : BACKEND_ORIGIN;
+export const API_ORIGIN =
+  isLocalDevelopmentHost || window.location.hostname === "guiacomararaquara.com.br" || window.location.hostname.endsWith(".guiacomararaquara.com.br") ? "" : GUIDE_ORIGIN;
 
 export function authenticationRedirectUrl(pathname: string) {
   if (isLocalDevelopmentHost || window.location.origin === GUIDE_ORIGIN || !/^\/(anunciante|area-do-anunciante|backoffice)(?:\/|$)/.test(pathname)) return "";
@@ -56,6 +55,8 @@ interface ApiBusiness {
   tag_names?: string[];
   rating: number;
   reviews_count: number;
+  created_at?: string;
+  published_at?: string | null;
 }
 
 interface ApiReview {
@@ -65,6 +66,64 @@ interface ApiReview {
   rating: number;
   comment: string;
   created_at: string;
+}
+
+export interface PublicDirectoryPage {
+  featured: Business[];
+  results: Business[];
+  count: number;
+  featuredCount: number;
+  page: number;
+  pageSize: number;
+  pages: number;
+  orderSeed: number;
+}
+
+type PublicDirectoryQuery = {
+  page: number;
+  pageSize: number;
+  orderSeed: number;
+  query?: string;
+  category?: string | null;
+  neighborhood?: string;
+};
+
+const PUBLIC_DIRECTORY_CACHE_KEY = "gca-public-directory-v1";
+const PUBLIC_DIRECTORY_CACHE_MAX_AGE = 30 * 1000;
+
+function publicDirectoryCacheKey(options: PublicDirectoryQuery) {
+  return JSON.stringify([
+    options.page,
+    options.pageSize,
+    options.orderSeed,
+    options.query?.trim() ?? "",
+    options.category ?? "",
+    options.neighborhood ?? "",
+  ]);
+}
+
+export function loadCachedPublicDirectory(options: PublicDirectoryQuery): PublicDirectoryPage | null {
+  try {
+    const cached = window.sessionStorage.getItem(PUBLIC_DIRECTORY_CACHE_KEY);
+    if (!cached) return null;
+    const entry = JSON.parse(cached) as { key: string; savedAt: number; data: PublicDirectoryPage };
+    if (entry.key !== publicDirectoryCacheKey(options) || Date.now() - entry.savedAt > PUBLIC_DIRECTORY_CACHE_MAX_AGE) return null;
+    return entry.data;
+  } catch {
+    return null;
+  }
+}
+
+function cachePublicDirectory(options: PublicDirectoryQuery, data: PublicDirectoryPage) {
+  try {
+    window.sessionStorage.setItem(PUBLIC_DIRECTORY_CACHE_KEY, JSON.stringify({
+      key: publicDirectoryCacheKey(options),
+      savedAt: Date.now(),
+      data,
+    }));
+  } catch {
+    // A full or unavailable session store does not prevent the live response from rendering.
+  }
 }
 
 export interface BackofficeSession {
@@ -177,6 +236,10 @@ export interface Advertisement {
 }
 
 export interface AdvertiserCoupon {
+  quantity?: number | null;
+  issued_count?: number;
+  remaining_quantity?: number | null;
+  redeemed_count?: number;
   id: number;
   business: string;
   business_name: string;
@@ -190,7 +253,7 @@ export interface AdvertiserCoupon {
 }
 
 export interface AdvertiserPortalData {
-  metrics?: { start: string; end: string; totals: Array<{ business_id: number; business__name: string; event: string; count: number }> };
+  metrics?: { start: string; end: string; totals: Array<{ business_id: number; business__name: string; event: string; count: number }>; daily?: Array<{ day: string; business_id: number; business__name: string; event: string; count: number }> };
   advertiser: Advertiser;
   businesses: Business[];
   advertisements: Advertisement[];
@@ -327,6 +390,8 @@ export function mapBusiness(item: ApiBusiness): Business {
     images,
     isFeatured: item.is_featured,
     status: item.status,
+    createdAt: item.created_at,
+    publishedAt: item.published_at,
     hours: item.opening_hours,
     tags: item.tag_names ?? item.tags ?? []
   };
@@ -367,7 +432,33 @@ function businessPayload(business: Business) {
 
 export type PortalSection = "businesses" | "reviews" | "coupons" | "events" | "usefulNumbers" | "categories";
 
-export async function loadPortalData() {
+const PORTAL_BUSINESS_CACHE_KEY = "gca-portal-businesses-v1";
+const PORTAL_BUSINESS_CACHE_MAX_AGE = 15 * 60 * 1000;
+
+export function loadCachedPortalBusinesses(): Business[] | null {
+  try {
+    const cached = window.sessionStorage.getItem(PORTAL_BUSINESS_CACHE_KEY);
+    if (!cached) return null;
+    const { savedAt, businesses } = JSON.parse(cached) as { savedAt: number; businesses: Business[] };
+    if (!Array.isArray(businesses) || Date.now() - savedAt > PORTAL_BUSINESS_CACHE_MAX_AGE) return null;
+    return businesses;
+  } catch {
+    return null;
+  }
+}
+
+function cachePortalBusinesses(businesses: Business[]) {
+  try {
+    window.sessionStorage.setItem(PORTAL_BUSINESS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), businesses }));
+  } catch {
+    // Storage can be disabled or full; the network response remains usable.
+  }
+}
+
+export async function loadPortalData(
+  onBusinessesLoaded?: (businesses: Business[], unavailable: boolean) => void,
+  options: { businessSlug?: string; eventsPage?: boolean; mapPage?: boolean; skipBusinesses?: boolean } = {},
+) {
   const unavailable: PortalSection[] = [];
   async function load<T, U>(section: PortalSection, path: string, map: (item: T) => U): Promise<U[]> {
     try {
@@ -379,33 +470,54 @@ export async function loadPortalData() {
       return [];
     }
   }
+  const businessesPromise = (options.skipBusinesses || options.eventsPage
+    ? Promise.resolve([] as Business[])
+    : options.businessSlug
+      ? request<ApiBusiness>(`/api/businesses/${encodeURIComponent(options.businessSlug)}/`, { signal: AbortSignal.timeout(15000) })
+        .then((business) => [mapBusiness(business)])
+        .catch(() => { unavailable.push("businesses"); return []; })
+      : import.meta.env.DEV && options.mapPage
+        ? load("businesses", "/api/map/businesses/", mapBusiness)
+      : load("businesses", "/api/businesses/", mapBusiness))
+    .then((businesses) => {
+      if (!unavailable.includes("businesses") && !options.businessSlug && !options.eventsPage && !options.mapPage && !options.skipBusinesses) cachePortalBusinesses(businesses);
+      if (!options.eventsPage && !options.skipBusinesses) onBusinessesLoaded?.(businesses, unavailable.includes("businesses"));
+      return businesses;
+    });
+  const loadReviews = options.businessSlug
+    ? load("reviews", `/api/reviews/?business=${encodeURIComponent(options.businessSlug)}`, (item: ApiReview): Review => ({
+      id: String(item.id), businessId: String(item.business), author: item.author_name,
+      rating: item.rating, comment: item.comment, date: item.created_at
+    }))
+    : Promise.resolve([] as Review[]);
   const [businesses, reviews, coupons, events, usefulNumbers] = await Promise.all([
-    load("businesses", "/api/businesses/", mapBusiness),
-    load("reviews", "/api/reviews/", (item: ApiReview): Review => ({
+    businessesPromise,
+    options.businessSlug ? loadReviews : Promise.resolve([] as Review[]),
+    options.eventsPage ? Promise.resolve([] as Coupon[]) : load("coupons", options.businessSlug ? `/api/coupons/?business=${encodeURIComponent(options.businessSlug)}` : "/api/coupons/", (item: Record<string, unknown>): Coupon => ({
       id: String(item.id),
       businessId: String(item.business),
-      author: item.author_name,
-      rating: item.rating,
-      comment: item.comment,
-      date: item.created_at
-    })),
-    load("coupons", "/api/coupons/", (item: Record<string, unknown>): Coupon => ({
-      id: String(item.id),
-      businessId: String(item.business),
+      businessSlug: String(item.business_slug ?? ""),
       businessName: String(item.business_name ?? ""),
       discountCode: String(item.discount_code ?? ""),
       description: String(item.description ?? ""),
-      expiryDate: String(item.expires_at ?? "")
+      expiryDate: String(item.expires_at ?? ""),
+      remainingQuantity: item.remaining_quantity == null ? null : Number(item.remaining_quantity)
     })),
-    load("events", "/api/events/", (item: Record<string, unknown>): Event => ({
+    options.eventsPage ? load("events", "/api/events/", (item: Record<string, unknown>): Event => ({
       id: String(item.id),
       title: String(item.title ?? ""),
-      date: String(item.schedule_text ?? item.starts_at ?? ""),
+      date: String(item.schedule_text || (item.starts_at ? new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short",
+      }).format(new Date(String(item.starts_at))) : "Programação a confirmar")),
       location: String(item.location ?? ""),
+      address: String(item.address ?? ""),
+      actionUrl: String(item.action_url ?? ""),
+      actionLabel: String(item.action_label || "Comprar ou reservar"),
       description: String(item.description ?? ""),
-      image: String(item.image_url ?? "")
-    })),
-    load("usefulNumbers", "/api/useful-numbers/", (item: Record<string, unknown>): UsefulNumber => ({
+      image: String(item.image_url ?? ""),
+      images: Array.isArray(item.gallery_images) ? item.gallery_images.map(String) : []
+    })) : Promise.resolve([] as Event[]),
+    options.eventsPage ? Promise.resolve([] as UsefulNumber[]) : load("usefulNumbers", "/api/useful-numbers/", (item: Record<string, unknown>): UsefulNumber => ({
       name: String(item.name ?? ""),
       phone: String(item.phone ?? ""),
       description: String(item.description ?? ""),
@@ -413,6 +525,66 @@ export async function loadPortalData() {
     }))
   ]);
   return { businesses, reviews, coupons, events, usefulNumbers, unavailable };
+}
+
+export async function loadPublicReviews(businessSlug: string): Promise<Review[]> {
+  const items = await request<ApiReview[]>(`/api/reviews/?business=${encodeURIComponent(businessSlug)}`, { signal: AbortSignal.timeout(15000) });
+  if (!Array.isArray(items)) throw new Error("Resposta inválida.");
+  return items.map((item) => ({
+    id: String(item.id), businessId: String(item.business), author: item.author_name,
+    rating: item.rating, comment: item.comment, date: item.created_at,
+  }));
+}
+
+export async function loadPublicBusiness(businessSlug: string): Promise<Business> {
+  const item = await request<ApiBusiness>(`/api/businesses/${encodeURIComponent(businessSlug)}/`, { signal: AbortSignal.timeout(15000) });
+  return mapBusiness(item);
+}
+
+export async function loadPublicDirectory(options: PublicDirectoryQuery): Promise<PublicDirectoryPage> {
+  const params = new URLSearchParams({
+    page: String(options.page),
+    page_size: String(options.pageSize),
+    order_seed: String(options.orderSeed),
+  });
+  if (options.query?.trim()) params.set("q", options.query.trim());
+  if (options.category) params.set("category", options.category);
+  if (options.neighborhood) params.set("neighborhood", options.neighborhood);
+  const data = await request<{
+    featured: ApiBusiness[];
+    results: ApiBusiness[];
+    count: number;
+    featured_count: number;
+    page: number;
+    page_size: number;
+    pages: number;
+    order_seed: number;
+  }>(`/api/businesses/directory/?${params.toString()}`, { signal: AbortSignal.timeout(15000) });
+  const result: PublicDirectoryPage = {
+    featured: data.featured.map(mapBusiness),
+    results: data.results.map(mapBusiness),
+    count: data.count,
+    featuredCount: data.featured_count,
+    page: data.page,
+    pageSize: data.page_size,
+    pages: data.pages,
+    orderSeed: data.order_seed,
+  };
+  cachePublicDirectory(options, result);
+  return result;
+}
+
+export async function loadFeaturedRotation(options: Omit<PublicDirectoryQuery, "page" | "pageSize"> & { excludeIds?: string[] }): Promise<Business[]> {
+  const params = new URLSearchParams({ order_seed: String(options.orderSeed) });
+  if (options.query?.trim()) params.set("q", options.query.trim());
+  if (options.category) params.set("category", options.category);
+  if (options.neighborhood) params.set("neighborhood", options.neighborhood);
+  if (options.excludeIds?.length) params.set("exclude", options.excludeIds.join(","));
+  const data = await request<ApiBusiness[]>(`/api/businesses/featured-rotation/?${params.toString()}`, {
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!Array.isArray(data)) throw new Error("A API retornou uma lista de destaques inválida.");
+  return data.map(mapBusiness);
 }
 
 export async function loadBackofficeBusinesses() {
@@ -528,6 +700,24 @@ export async function loadAdvertiserPortal(): Promise<AdvertiserPortalData> {
   return { ...data, businesses: data.businesses.map(mapBusiness) };
 }
 
+export async function loadAdvertiserAnalytics(start: string, end: string) {
+  const params = new URLSearchParams({ start, end });
+  return request<NonNullable<AdvertiserPortalData["metrics"]>>(`/api/advertiser/analytics/?${params.toString()}`);
+}
+
+export interface AdvertiserAudienceReport {
+  start: string;
+  end: string;
+  has_data: boolean;
+  groups: Record<string, Array<{ value: string; label: string; count: number }>>;
+}
+
+export async function loadAdvertiserAudience(start: string, end: string, businessId?: string) {
+  const params = new URLSearchParams({ start, end });
+  if (businessId) params.set("business_id", businessId);
+  return request<AdvertiserAudienceReport>(`/api/advertiser/audience/?${params.toString()}`);
+}
+
 export async function updateAdvertiserProfile(value: Pick<Advertiser, "name" | "document" | "contact_name" | "email" | "phone" | "billing_email">) {
   await ensureCsrf();
   return request<Advertiser>("/api/advertiser/profile/", {
@@ -637,5 +827,17 @@ export async function savePushSubscription(subscription: PushSubscriptionJSON) {
       auth: key("auth"),
       user_agent: navigator.userAgent
     })
+  });
+}
+
+export async function removePushSubscription(endpoint: string) {
+  await ensureCsrf();
+  return request('/api/backoffice/push/subscription/', {method: 'DELETE', body: JSON.stringify({endpoint})});
+}
+
+export async function testPushSubscription(endpoint: string) {
+  await ensureCsrf();
+  return request<{sent: boolean; detail: string}>('/api/backoffice/push/test/', {
+    method: 'POST', body: JSON.stringify({endpoint}),
   });
 }

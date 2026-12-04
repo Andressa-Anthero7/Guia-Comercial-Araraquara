@@ -1,0 +1,68 @@
+{
+  "stats": {
+    "startTime": "2026-09-29T23:16:26.097Z",
+    "duration": 343753.371,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "cadastro e edição persistem nos 12 módulos com API real",
+      "results": [
+        {
+          "status": "unexpected",
+          "errors": [
+            "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#manage-status')\nExpected: \u001b[32m\"open\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#manage-status') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#manage-status')\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:3001/backoffice/gestao/invoices/1\" navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:3001/backoffice/gestao/invoices/1\"\u001b[22m\n\n\n  41 |     else if (['price', 'agreed_price', 'amount', 'discount', 'late_fee'].includes(key))\n  42 |       expect(Number(await control.inputValue())).toBe(Number(value));\n> 43 |     else await expect(control).toHaveValue(String(value));\n     |                                ^\n  44 |   }\n  45 |   const result = await page.request.get(`/api/backoffice/${resource}/${lookup}/`);\n  46 |   expect(result.status()).toBe(200);\n    at verify (C:\\Users\\andre\\vscode\\gca\\frontend\\integration\\management-crud.spec.ts:43:32)\n    at C:\\Users\\andre\\vscode\\gca\\frontend\\integration\\management-crud.spec.ts:114:5\n    at C:\\Users\\andre\\vscode\\gca\\frontend\\integration\\management-crud.spec.ts:108:3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "cadastro guiado gratuito, imagens e edição posterior",
+      "results": [
+        {
+          "status": "expected",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "cadastro guiado pago com contrato, imagens e edição posterior",
+      "results": [
+        {
+          "status": "expected",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "cadastro com foto e contatos distintos, aprovação, galeria e página pública com API real",
+      "results": [
+        {
+          "status": "expected",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "contato anterior à separação dos campos continua disponível",
+      "results": [
+        {
+          "status": "expected",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "anunciante mantém sessão real e consegue entrar novamente após perder os cookies",
+      "results": [
+        {
+          "status": "expected",
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

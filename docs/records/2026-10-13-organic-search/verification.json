@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "title": "Guia Comercial Araraquara | Comércios e serviços locais",
+  "description": "Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços, ofertas e avaliações no Guia Comercial Araraquara.",
+  "cards": 407,
+  "errors": [],
+  "/robots.txt": {
+    "status": 200,
+    "content": "User-agent: *\nAllow: /\nDisallow: /backoffice\nDisallow: /anunciante\nDisallow: /area-do-anunciante\nDisallow: /admin\n\nSitemap: https://guiacomararaquara.com.br/sitemap.xml\n",
+    "type": "text/plain"
+  },
+  "/sitemap.xml": {
+    "status": 200,
+    "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://guiacomararaquara.com.br/</loc></url>\n</urlset>\n",
+    "type": "text/xml"
+  }
+}

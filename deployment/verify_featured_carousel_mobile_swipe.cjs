@@ -1,0 +1,62 @@
+﻿const { chromium } = require('../frontend/node_modules/@playwright/test');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const api = [];
+    page.on('response', response => { if (response.url().includes('/featured-rotation/')) api.push(response.status()); });
+    await page.goto('https://guiacomararaquara.com.br/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-carousel-track] > div').first().waitFor({ timeout: 25000 });
+    await page.getByRole('button', { name: 'Pausar destaques' }).click();
+    const track = page.locator('[data-carousel-track]');
+    const measure = async () => page.evaluate(() => {
+      const el = document.querySelector('[data-carousel-track]');
+      const rect = el.getBoundingClientRect();
+      const ids = [...el.children].map(w => ({ id: w.querySelector('[id^="business-card-"]')?.id, r: w.getBoundingClientRect() })).filter(x => x.id && x.r.right > rect.left + 1 && x.r.left < rect.right - 1).map(x => x.id.replace('business-card-', ''));
+      const stride = el.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap);
+      return { scrollLeft: Math.round(el.scrollLeft), stride: Math.round(stride), ids };
+    });
+    const swipe = async direction => {
+      await track.scrollIntoViewIfNeeded();
+      const box = await track.boundingBox();
+      const startRatio = direction === 'left' ? 0.95 : 0.05;
+      const endRatio = direction === 'left' ? 0.05 : 0.95;
+      const x1 = Math.round(box.x + box.width * startRatio), x2 = Math.round(box.x + box.width * endRatio), y = Math.round(box.y + box.height * 0.5);
+      const session = await context.newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y }] });
+      await page.waitForTimeout(100);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x2, y }] });
+      await page.waitForTimeout(120);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(() => document.querySelector('[data-featured-carousel]')?.getAttribute('aria-busy') !== 'true', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const state = await measure();
+      assert.equal(state.ids.length, 1, `Swipe ${direction} left the rail between cards: ${JSON.stringify(state)}`);
+      assert(Math.abs(state.scrollLeft / state.stride - Math.round(state.scrollLeft / state.stride)) < 0.02, `Swipe ${direction} did not snap to a card: ${JSON.stringify(state)}`);
+      return state;
+    };
+    const start = await measure();
+    assert.equal(start.ids.length, 1);
+    const left1 = await swipe('left');
+    assert.notEqual(left1.ids[0], start.ids[0], 'left swipe did not advance');
+    const right1 = await swipe('right');
+    assert.deepEqual(right1.ids, start.ids, 'right swipe did not return exactly one card');
+    const left2 = await swipe('left');
+    assert.deepEqual(left2.ids, left1.ids, 'left swipe did not advance exactly one card');
+    const left3 = await swipe('left');
+    assert.notEqual(left3.ids[0], left2.ids[0], 'second left swipe did not advance');
+    const left4 = await swipe('left');
+    assert.notEqual(left4.ids[0], left3.ids[0], 'swipe stalled at the batch boundary');
+    const right2 = await swipe('right');
+    assert.deepEqual(right2.ids, left3.ids, 'right swipe did not return exactly one card');
+    const left5 = await swipe('left');
+    assert.deepEqual(left5.ids, left4.ids, 'left swipe did not advance exactly one card after returning');
+    assert(api.some(status => status === 200), 'swipe rotation did not fetch another batch');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page has horizontal overflow');
+    console.log(JSON.stringify({ start, left1, right1, left3, left4, right2, left5, api }));
+    await context.close();
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

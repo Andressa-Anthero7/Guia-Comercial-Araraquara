@@ -37,7 +37,7 @@ Evidências: [HTTP/TLS](records/2026-09-23-release/public.json), [navegador púb
 
 | Item | Próxima ação necessária |
 | --- | --- |
-| SMTP | Configurado após este fechamento; 16 mensagens de teste aceitas pelo servidor, com recebimento na caixa de entrada confirmado pelo responsável. [Evidência](records/2026-09-23-release/smtp.json). Eventos/worker seguem desativados; falta ativação e recuperação ponta a ponta em conta controlada de produção. |
+| SMTP | SMTP e templates com logo publicados; eventos e worker ativados, com boas-vindas enviadas automaticamente pelo cron. Recuperação solicitada pelo navegador em conta isolada de produção; aguardando link recebido para concluir troca/reuso/login. [Ativação e evidências](EMAIL-AUTOMACAO-2026-09-23.md). |
 | PostgreSQL | Usuário confirmou que ainda não existe instância. Criar banco/acesso; ensaiar transferência, comparar dados e planejar troca com backup. SQLite permanece ativo. |
 | Certificados e DEBUG | HTTPS funciona agora. Confirmar com Cloudez persistência das configurações e renovação dos certificados por aliases. |
 | Backup externo recorrente | Definir destino, retenção e responsável. A cópia no computador é manual. |
