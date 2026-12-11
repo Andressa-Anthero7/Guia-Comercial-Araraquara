@@ -7,7 +7,9 @@ const records: Record<string, any> = {};
 
 async function fields(page: Page, values: Record<string, any>) {
   for (const [key, value] of Object.entries(values)) {
-    const control = page.locator(`#manage-${key}`);
+    const advertisement = page.url().includes('/gestao/advertisements/');
+    if (advertisement && key === 'ends_at') await page.locator('#advertisement-indefinite').uncheck();
+    const control = page.locator(advertisement && key === 'status' ? '#advertisement-status' : `#manage-${key}`);
     await expect(control).toBeVisible();
     const tag = await control.evaluate(el => el.tagName);
     if (typeof value === 'boolean') await control.setChecked(value);
@@ -18,7 +20,7 @@ async function fields(page: Page, values: Record<string, any>) {
 
 async function save(page: Page, resource: string, method: string) {
   const pending = page.waitForResponse(r => r.url().includes(`/api/backoffice/${resource}/`) && r.request().method() === method);
-  await page.getByRole('button', { name: 'Salvar cadastro', exact: true }).click();
+  await page.getByRole('button', { name: resource === 'advertisements' ? 'Salvar anúncio' : 'Salvar cadastro', exact: true }).click();
   const response = await pending;
   expect(response.status(), await response.text()).toBe(method === 'POST' ? 201 : 200);
   const record = await response.json();
@@ -28,13 +30,22 @@ async function save(page: Page, resource: string, method: string) {
 
 async function verify(page: Page, resource: string, record: any, values: Record<string, any>) {
   const lookup = resource === 'businesses' ? record.slug : record.id;
+  const openEditor = async () => {
+    if (resource === 'advertisements') await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await expect(page.getByRole('button', { name: resource === 'advertisements' ? 'Salvar anúncio' : 'Salvar cadastro', exact: true })).toBeVisible({timeout: 15000});
+  };
   await page.goto(`/backoffice/gestao/${resource}/${lookup}`);
-  await expect(page.getByRole('button', { name: 'Salvar cadastro', exact: true })).toBeVisible();
+  await openEditor();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Salvar cadastro', exact: true })).toBeVisible({timeout: 15000});
+  await openEditor();
   for (const [key, value] of Object.entries(values)) {
     if (key === 'password') continue;
-    const control = page.locator(`#manage-${key}`);
+    if (resource === 'advertisements' && key === 'business') {
+      expect(record.business).toBe(value);
+      continue;
+    }
+    if (resource === 'advertisements' && key === 'ends_at') await page.locator('#advertisement-indefinite').uncheck();
+    const control = page.locator(resource === 'advertisements' && key === 'status' ? '#advertisement-status' : `#manage-${key}`);
     if (typeof value === 'boolean') {
       if (value) await expect(control).toBeChecked();
       else await expect(control).not.toBeChecked();
@@ -91,11 +102,22 @@ test(`cadastro e edição persistem nos ${production ? 11 : 12} módulos com API
     if (production && key === 'reviews') continue;
     await test.step(`${key}: criar, reler, editar e recarregar`, async () => {
       const resource = resources.find(r => r.key === key)!;
-      await page.goto(`/backoffice/gestao/${key}`);
-      await page.getByRole('button', { name: new RegExp(`Nov[oa] ${resource.singular}$`) }).click();
       const original = create();
-      await fields(page, original);
-      records[key] = await save(page, key, 'POST');
+      if (key === 'advertisements' || key === 'events') {
+        // These creation screens are now multi-step wizards. Verify their API
+        // creation here and their full edit/reload contract below; dedicated
+        // wizard tests exercise creation through the browser.
+        await page.request.get('/api/auth/csrf/');
+        const token = (await page.context().cookies()).find(c => c.name === 'csrftoken')!.value;
+        const response = await page.request.post(`/api/backoffice/${key}/`, { headers: {'X-CSRFToken': token}, data: original });
+        expect(response.status(), await response.text()).toBe(201);
+        records[key] = await response.json();
+      } else {
+        await page.goto(`/backoffice/gestao/${key}`);
+        await page.getByRole('button', { name: new RegExp(`Nov[oa] ${resource.singular}$`) }).click();
+        await fields(page, original);
+        records[key] = await save(page, key, 'POST');
+      }
       await verify(page, key, records[key], original);
       const changes = edit();
       await fields(page, changes);

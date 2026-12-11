@@ -51,6 +51,9 @@ test("cupons mostram aviso de lançamento e preservam emissão e resgate na API"
     expect(redeemed.status()).toBe(200);
     expect((await redeemed.json()).status).toBe("redeemed");
     expect((await redeem()).status()).toBe(409);
+    expect((await admin.patch(`/api/backoffice/businesses/${business.slug}/`, {
+      headers, data: { plan_type: business.plan_type },
+    })).status()).toBe(200);
   } finally {
     await admin.dispose();
     await cashier.dispose();

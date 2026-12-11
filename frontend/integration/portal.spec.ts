@@ -31,11 +31,15 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
     expect(login.ok()).toBeTruthy();
     const token = (await admin.storageState()).cookies.find((cookie) => cookie.name === "csrftoken")!.value;
     const saved = await (await admin.get(`/api/backoffice/businesses/${created.slug}/`)).json();
-    expect(saved.image_url).toMatch(/^data:image\/webp;base64,/);
+    expect(saved.image_url).toContain(`/api/backoffice/businesses/${created.slug}/cover/`);
+    const savedCover = await admin.get(saved.image_url);
+    expect(savedCover.status()).toBe(200);
+    expect(savedCover.headers()['content-type']).toBe('image/webp');
+    const coverData = `data:image/webp;base64,${(await savedCover.body()).toString('base64')}`;
     const gallery = readFileSync(path.resolve("public/anuncios/top-carros.jpeg"));
     const published = await admin.patch(`/api/backoffice/businesses/${created.slug}/`, {
       headers: { "X-CSRFToken": token },
-      data: { status: "active", plan_type: "paid", public_subdomain: "empresa-integracao", images: [saved.image_url, `data:image/jpeg;base64,${gallery.toString("base64")}`] },
+      data: { status: "active", plan_type: "paid", public_subdomain: "empresa-integracao", images: [coverData, `data:image/jpeg;base64,${gallery.toString("base64")}`] },
     });
     expect(published.status()).toBe(200);
     const catalog = await (await page.request.get(`/api/businesses/${created.slug}/`)).json();

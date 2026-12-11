@@ -21,6 +21,8 @@ def main():
         settings.ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
         settings.CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:3001"]
         settings.DEBUG = False
+        # CRUD assertions inspect fresh writes; cache behavior has separate tests.
+        settings.CACHES['default'] = {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}
         django.setup()
         from django.contrib.auth import get_user_model
         from django.core.management import call_command

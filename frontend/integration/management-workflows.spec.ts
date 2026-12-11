@@ -13,7 +13,7 @@ async function login(page: Page) {
 
 async function save(page: Page, resource: string) {
   const pending = page.waitForResponse(r => r.url().includes(`/api/backoffice/${resource}/`) && r.request().method() === 'PATCH');
-  await page.getByRole('button', {name: 'Salvar cadastro', exact: true}).click();
+  await page.getByRole('button', {name: resource === 'advertisements' ? 'Salvar anúncio' : 'Salvar cadastro', exact: true}).click();
   const response = await pending;
   expect(response.status(), await response.text()).toBe(200);
   await expect(page.getByRole('status')).toContainText('Cadastro salvo com sucesso.');
@@ -72,7 +72,10 @@ for (const paid of [false, true]) {
     await expect(cover.locator('img')).toHaveAttribute('src', /^data:image/);
     let saved = await save(page, 'businesses');
     expect(saved.complement).toBe('Cadastro revisado');
-    expect(saved.image_url).toMatch(/^data:image/);
+    expect(saved.image_url).toContain(`/api/backoffice/businesses/${business.slug}/cover/`);
+    const savedCover = await page.request.get(saved.image_url);
+    expect(savedCover.status()).toBe(200);
+    expect(savedCover.headers()['content-type']).toMatch(/^image\//);
     await page.goto(`/backoffice/gestao/businesses/${business.slug}`);
     await expect(page.locator('#manage-complement')).toHaveValue('Cadastro revisado');
     await expect(page.locator('#manage-image_url').locator('..').locator('img')).toHaveAttribute('src', saved.image_url);
@@ -94,14 +97,16 @@ for (const paid of [false, true]) {
     expect(saved.image_url).toBe('');
     expect(saved.gallery_images).toHaveLength(paid ? 1 : 0);
     await page.goto(`/backoffice/gestao/advertisements/${ad.id}`);
+    await page.getByRole('button', {name: 'Continuar', exact: true}).click();
     await page.locator('#manage-description').fill('Conteúdo do anúncio revisado');
-    await page.locator('#manage-status').selectOption('paused');
+    await page.locator('#advertisement-status').selectOption('paused');
     const updatedAd = await save(page, 'advertisements');
     expect(updatedAd.status).toBe('paused');
     expect(updatedAd.description).toBe('Conteúdo do anúncio revisado');
     await page.goto(`/backoffice/gestao/advertisements/${ad.id}`);
+    await page.getByRole('button', {name: 'Continuar', exact: true}).click();
     await expect(page.locator('#manage-description')).toHaveValue('Conteúdo do anúncio revisado');
     await page.reload();
-    await expect(page.locator('#manage-status')).toHaveValue('paused', {timeout: 15000});
+    await expect(page.locator('#advertisement-status')).toHaveValue('paused', {timeout: 15000});
   });
 }
