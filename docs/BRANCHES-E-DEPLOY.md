@@ -40,12 +40,14 @@ por outra pessoa. O resultado fica no artefato `deployment-evidence`, inclusive
 quando o job falha.
 
 O banco nunca é substituído automaticamente por um backup antigo. As migrações
-0035/0036 são aditivas/compatíveis com o código anterior. O backup PostgreSQL é
-mantido no host. Os UUIDs têm default no banco, além do default Python, para que
+0035/0036/0037 são aditivas/compatíveis com o código anterior. Os UUIDs têm
+default no banco, além do default Python, para que
 o código anterior continue criando registros após uma reversão de arquivos.
 O teste de migração verifica inserções com os modelos antigos após o upgrade.
-O backup PostgreSQL é
-mantido no host para recuperação analisada separadamente. Uma falha depois da
+As migrações desta entrega são executadas em uma transação PostgreSQL única e
+ensaiadas em um PostgreSQL 14 isolado no CI, incluindo falha simulada e inserções
+com o código antigo. O backup PostgreSQL é mantido no host para recuperação
+analisada separadamente. Uma falha depois da
 verificação, ao atualizar a branch `prod`, exige conferir o host e repetir apenas
 o registro, pois a publicação já foi concluída.
 

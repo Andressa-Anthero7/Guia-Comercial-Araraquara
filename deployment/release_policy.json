@@ -7,7 +7,8 @@
     "core/guide_analytics.py",
     "core/templates/core/guide_report.html",
     "core/migrations/0035_advertisement_draft_before_business.py",
-    "core/migrations/0036_advertisement_route_uuids.py"
+    "core/migrations/0036_advertisement_route_uuids.py",
+    "core/migrations/0037_route_uuid_database_defaults.py"
   ],
   "migrate_core": true,
   "description": "Advertisement drafts before business selection, stable UUID routes and shared card preview. Advertiser map remains local."

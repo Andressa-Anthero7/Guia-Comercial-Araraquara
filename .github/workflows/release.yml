@@ -20,6 +20,16 @@ jobs:
   validate:
     if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: gca
+          POSTGRES_PASSWORD: ci-isolated-only
+          POSTGRES_DB: gca
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,6 +46,10 @@ jobs:
           python manage.py test --noinput
           cd ..
           python -m unittest deployment.test_release_pipeline deployment.test_install_backoffice_release deployment.test_backup_sqlite
+      - name: Rehearse migrations and rollback compatibility on PostgreSQL 14
+        env:
+          DATABASE_URL: postgresql://gca:ci-isolated-only@127.0.0.1:5432/gca
+        run: python backend/manage.py test core.test_advertisement_drafts --noinput
       - uses: actions/setup-node@v4
         with:
           node-version: 22

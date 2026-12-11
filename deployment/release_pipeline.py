@@ -194,7 +194,9 @@ try:
     if TARGET=='api':
         subprocess.run([PYTHON,'manage.py','check'],cwd=root,check=True,capture_output=True)
         if manifest['migrate_core']:
-            subprocess.run([PYTHON,'manage.py','migrate','core','--noinput'],cwd=root,check=True,capture_output=True)
+            # PostgreSQL rolls back the entire release's schema batch on failure.
+            migration_code = "import os,django; os.environ.setdefault('DJANGO_SETTINGS_MODULE','project.settings'); django.setup(); from django.db import transaction; from django.core.management import call_command\nwith transaction.atomic():\n    call_command('migrate','core',interactive=False)\n"
+            subprocess.run([PYTHON,'-c',migration_code],cwd=root,check=True,capture_output=True)
         reload_api()
     assert protected()==configuration
     assert all(sha(root/rel)==h for rel,h in selected.items())

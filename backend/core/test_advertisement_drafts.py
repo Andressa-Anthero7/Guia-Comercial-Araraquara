@@ -1,8 +1,10 @@
 from datetime import date
 import uuid
+from contextlib import nullcontext
+from unittest import skipUnless
 
 from django.contrib.auth import get_user_model
-from django.db import connection
+from django.db import connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase, override_settings
 from rest_framework.test import APIClient
@@ -41,8 +43,10 @@ class DraftMigrationTests(TransactionTestCase):
                 ad.objects.create(business=row, title=f'Advertisement {i}', starts_at=date(2026, 12, 10))
             before = {name: list(old.get_model('core', name).objects.order_by('pk').values()) for name in ('Business', 'Advertisement')}
             executor = MigrationExecutor(connection)
-            executor.migrate([('core', '0036_advertisement_route_uuids')])
-            latest = executor.loader.project_state([('core', '0036_advertisement_route_uuids')]).apps
+            batch = transaction.atomic() if connection.vendor == 'postgresql' else nullcontext()
+            with batch:
+                executor.migrate([('core', '0037_route_uuid_database_defaults')])
+            latest = executor.loader.project_state([('core', '0037_route_uuid_database_defaults')]).apps
             for name, rows in before.items():
                 after = list(latest.get_model('core', name).objects.order_by('pk').values())
                 self.assertEqual([{k: row[k] for k in rows[0]} for row in after], rows)
@@ -56,4 +60,22 @@ class DraftMigrationTests(TransactionTestCase):
                 row = latest.get_model('core', name).objects.get(pk=pk)
                 self.assertEqual(row.route_uuid.version, 4)
         finally:
-            MigrationExecutor(connection).migrate([('core', '0036_advertisement_route_uuids')])
+            MigrationExecutor(connection).migrate([('core', '0037_route_uuid_database_defaults')])
+
+    @skipUnless(connection.vendor == 'postgresql', 'PostgreSQL transactional DDL check')
+    def test_failed_postgresql_batch_restores_schema_and_migration_records(self):
+        MigrationExecutor(connection).migrate([('core', '0034_guidevisit_hour')])
+        try:
+            with self.assertRaisesRegex(RuntimeError, 'simulated failure'):
+                with transaction.atomic():
+                    MigrationExecutor(connection).migrate([('core', '0037_route_uuid_database_defaults')])
+                    raise RuntimeError('simulated failure')
+            with connection.cursor() as cursor:
+                columns = connection.introspection.get_table_description(cursor, 'core_business')
+                self.assertNotIn('route_uuid', [column.name for column in columns])
+                cursor.execute("SELECT name FROM django_migrations WHERE app='core' AND name IN (%s,%s,%s)", [
+                    '0035_advertisement_draft_before_business', '0036_advertisement_route_uuids', '0037_route_uuid_database_defaults',
+                ])
+                self.assertEqual(cursor.fetchall(), [])
+        finally:
+            MigrationExecutor(connection).migrate([('core', '0037_route_uuid_database_defaults')])
