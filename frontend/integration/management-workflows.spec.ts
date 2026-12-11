@@ -4,10 +4,11 @@ import path from 'node:path';
 test.use({actionTimeout: 15000});
 
 async function login(page: Page) {
+  await page.request.get('/api/auth/csrf/');
+  expect((await page.request.post('/api/auth/login/', {data: {
+    username: 'portal-e2e-admin', password: 'local-e2e-password',
+  }})).status()).toBe(200);
   await page.goto('/backoffice');
-  await page.getByLabel('Usuario', {exact: true}).fill('portal-e2e-admin');
-  await page.getByLabel('Senha', {exact: true}).fill('local-e2e-password');
-  await page.getByRole('button', {name: 'Entrar', exact: true}).click();
   await expect(page.getByRole('button', {name: 'Sair da conta', exact: true})).toBeVisible();
 }
 
@@ -85,10 +86,15 @@ for (const paid of [false, true]) {
       await expect(page.locator('#manage-images img')).toHaveCount(2);
       saved = await save(page, 'businesses');
       expect(saved.gallery_images).toHaveLength(2);
+      const secondPhoto = await page.request.get(saved.gallery_images[1].image);
+      expect(secondPhoto.status()).toBe(200);
+      const secondPhotoBytes = await secondPhoto.body();
       await page.goto(`/backoffice/gestao/businesses/${business.slug}`);
       await page.locator('#manage-images .mg-gallery-item').last().getByRole('button', {name: 'Mover acima'}).click();
       const reordered = await save(page, 'businesses');
-      expect(reordered.gallery_images[0].image).toBe(saved.gallery_images[1].image);
+      const firstReorderedPhoto = await page.request.get(reordered.gallery_images[0].image);
+      expect(firstReorderedPhoto.status()).toBe(200);
+      expect(await firstReorderedPhoto.body()).toEqual(secondPhotoBytes);
       await page.goto(`/backoffice/gestao/businesses/${business.slug}`);
     }
     await page.locator('#manage-images .mg-gallery-item').first().getByRole('button', {name: 'Remover', exact: true}).click();

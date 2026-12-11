@@ -15,6 +15,7 @@ export default defineConfig({
   expect: { timeout: 15000 },
   use: {
     baseURL: "http://127.0.0.1:3001", trace: "retain-on-failure",
+    timezoneId: "America/Sao_Paulo",
     storageState: {
       cookies: [],
       origins: [{ origin: "http://127.0.0.1:3001", localStorage: [{

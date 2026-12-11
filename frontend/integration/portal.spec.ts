@@ -57,9 +57,10 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
     await expect(photo).toBeVisible();
     await expect.poll(() => photo.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
     const reviewForm = page.getByRole("form", { name: "Deixe sua avaliação" });
-    await reviewForm.getByLabel("Seu Nome", { exact: true }).fill("Cliente de integração");
+    await reviewForm.getByLabel("Nome ou apelido", { exact: true }).fill("Cliente de integração");
     await reviewForm.getByRole("button", { name: "4 estrelas", exact: true }).click();
     await reviewForm.getByLabel("Seu Comentário").fill("Avaliação enviada pela página da empresa.");
+    await reviewForm.getByRole("checkbox").check();
     const reviewResponse = page.waitForResponse((response) => response.url().endsWith("/api/reviews/") && response.request().method() === "POST");
     await reviewForm.getByRole("button", { name: "Enviar Avaliação" }).click();
     expect((await reviewResponse).status()).toBe(201);
@@ -79,9 +80,10 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
 
 test("contato anterior à separação dos campos continua disponível", async ({ page }) => {
   await page.goto("/?empresa=contato-legado-de-teste");
-  await expect(page.locator("#landing-business-name")).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
-  await expect(page.getByRole('article').getByText("16988887777", { exact: true })).toBeVisible();
+  const profile = page.getByRole("dialog", { name: "Contato legado de teste" });
+  await expect(profile).toBeVisible();
+  await expect(profile.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
+  await expect(profile.getByText("16988887777", { exact: true })).toBeVisible();
 });
 
 test("anunciante mantém sessão real e consegue entrar novamente após perder os cookies", async ({ page }) => {
