@@ -32,7 +32,6 @@ test('novo anúncio cria UUID, salva rascunho e retoma o conteúdo após recarre
   }).toEqual({title:'Título preservado do rascunho', description:'Descrição preservada depois de recarregar.', status:'draft'});
   await expect(page).toHaveURL(new RegExp(`novo=${draft.route_uuid}/estabelecimento=[0-9a-f-]{36}/`));
   await page.reload();
-  await page.getByRole('button', {name:'Continuar', exact:true}).click();
   await expect(page.locator('#manage-title')).toHaveValue('Título preservado do rascunho');
   await expect(page.locator('#manage-description')).toHaveValue('Descrição preservada depois de recarregar.');
   await expect(page.locator('.advertisement-preview')).toBeVisible();

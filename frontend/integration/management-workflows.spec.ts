@@ -97,14 +97,12 @@ for (const paid of [false, true]) {
     expect(saved.image_url).toBe('');
     expect(saved.gallery_images).toHaveLength(paid ? 1 : 0);
     await page.goto(`/backoffice/gestao/advertisements/${ad.id}`);
-    await page.getByRole('button', {name: 'Continuar', exact: true}).click();
     await page.locator('#manage-description').fill('Conteúdo do anúncio revisado');
     await page.locator('#advertisement-status').selectOption('paused');
     const updatedAd = await save(page, 'advertisements');
     expect(updatedAd.status).toBe('paused');
     expect(updatedAd.description).toBe('Conteúdo do anúncio revisado');
     await page.goto(`/backoffice/gestao/advertisements/${ad.id}`);
-    await page.getByRole('button', {name: 'Continuar', exact: true}).click();
     await expect(page.locator('#manage-description')).toHaveValue('Conteúdo do anúncio revisado');
     await page.reload();
     await expect(page.locator('#advertisement-status')).toHaveValue('paused', {timeout: 15000});

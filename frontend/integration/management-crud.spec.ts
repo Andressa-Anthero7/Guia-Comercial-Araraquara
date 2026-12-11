@@ -31,7 +31,6 @@ async function save(page: Page, resource: string, method: string) {
 async function verify(page: Page, resource: string, record: any, values: Record<string, any>) {
   const lookup = resource === 'businesses' ? record.slug : record.id;
   const openEditor = async () => {
-    if (resource === 'advertisements') await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(page.getByRole('button', { name: resource === 'advertisements' ? 'Salvar anúncio' : 'Salvar cadastro', exact: true })).toBeVisible({timeout: 15000});
   };
   await page.goto(`/backoffice/gestao/${resource}/${lookup}`);
