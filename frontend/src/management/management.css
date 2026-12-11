@@ -390,6 +390,7 @@
   .analytics-dashboard .analytics-kpi-dynamic {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
     gap: 8px;
     margin: 7px 0 9px;
   }
@@ -443,6 +444,11 @@
   .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi {
     min-height: 33px !important;
     height: 33px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    align-items: center;
+    line-height: 1;
     gap: 7px;
     padding: 0 10px !important;
     border: 0;
@@ -4406,6 +4412,20 @@
     color: #1967d2;
     font-size: 18px;
     text-align: right;
+  }
+}
+
+@media (min-width: 761px) {
+  .analytics-dashboard .analytics-kpi-dynamic {
+    width: 100% !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    align-items: center;
+    line-height: 1;
   }
 }
 
