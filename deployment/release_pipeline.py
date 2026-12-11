@@ -201,12 +201,16 @@ print(json.dumps(state))
 '''
 
 
-def verify():
+def verify(expected_assets=None, entrypoint=None):
     result={}
-    for path in ('/api/health/','/','/eventos/','/backoffice/','/anunciante/','/sitemap.xml'):
-        with urllib.request.urlopen('https://guiacomararaquara.com.br'+path,timeout=30) as response:
+    for path in ('/api/health/','/','/eventos/','/backoffice/','/backoffice/gestao/advertisements/novo','/backoffice/gestao/analytics','/anunciante/','/robots.txt','/sitemap.xml'):
+        request = urllib.request.Request('https://guiacomararaquara.com.br'+path, headers={'Cache-Control':'no-cache'})
+        with urllib.request.urlopen(request,timeout=30) as response:
             assert response.status==200
-            if path=='/api/health/': assert json.load(response)['status']=='ok'
+            body = response.read()
+            if path=='/api/health/': assert json.loads(body)['status']=='ok'
+            if entrypoint and path in ('/', '/backoffice/'):
+                assert entrypoint in body.decode(), 'Old frontend still served: '+path
             result[path]=200
     for path in ('/mapa/','/mapa/perto-de-mim/'):
         try:
@@ -215,6 +219,12 @@ def verify():
             assert error.code==404
             result[path]=404
         else: raise ValueError('Local map became public')
+    for name, expected in (expected_assets or {}).items():
+        if not name.startswith('public/assets/'): continue
+        request = urllib.request.Request('https://guiacomararaquara.com.br/'+name.removeprefix('public/'), headers={'Cache-Control':'no-cache'})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            assert digest(response.read())==expected, 'Public asset mismatch: '+name
+    if expected_assets: result['public_asset_hashes']='verified'
     return result
 
 
@@ -222,7 +232,10 @@ def deploy(package, output):
     package=Path(package).resolve()
     expected=package.with_suffix('.sha256').read_text().split()[0]
     assert digest(package.read_bytes())==expected
-    with zipfile.ZipFile(package) as z: manifest=json.loads(z.read('manifest.json'))
+    with zipfile.ZipFile(package) as z:
+        manifest=json.loads(z.read('manifest.json'))
+        index = z.read('public/index.html').decode()
+        entrypoint = re.search(r'src="(/assets/index-[^" ]+\.js)"', index).group(1)
     if os.environ.get('GITHUB_SHA'):
         assert manifest['source_commit']==os.environ['GITHUB_SHA'], 'Artifact belongs to a different source commit'
     release=manifest['version']+'-'+expected[:12]
@@ -244,7 +257,7 @@ def deploy(package, output):
             (output/(target+'.json')).write_text(json.dumps(records[target],indent=2))
         for attempt in range(6):
             try:
-                checks=verify()
+                checks=verify(manifest['files'], entrypoint)
                 break
             except Exception:
                 if attempt==5: raise
