@@ -1,4 +1,5 @@
 import uuid
+from core.db_defaults import RandomUUIDDefault
 
 from django.db import migrations, models
 
@@ -22,7 +23,7 @@ class Migration(migrations.Migration):
     ] + [
         migrations.AlterField(
             model_name=name, name="route_uuid",
-            field=models.UUIDField(default=uuid.uuid4, unique=True, editable=False),
+            field=models.UUIDField(default=uuid.uuid4, db_default=RandomUUIDDefault(), unique=True, editable=False),
         )
         for name in ("business", "advertisement")
     ]

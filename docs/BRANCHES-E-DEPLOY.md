@@ -41,6 +41,10 @@ quando o job falha.
 
 O banco nunca é substituído automaticamente por um backup antigo. As migrações
 0035/0036 são aditivas/compatíveis com o código anterior. O backup PostgreSQL é
+mantido no host. Os UUIDs têm default no banco, além do default Python, para que
+o código anterior continue criando registros após uma reversão de arquivos.
+O teste de migração verifica inserções com os modelos antigos após o upgrade.
+O backup PostgreSQL é
 mantido no host para recuperação analisada separadamente. Uma falha depois da
 verificação, ao atualizar a branch `prod`, exige conferir o host e repetir apenas
 o registro, pois a publicação já foi concluída.

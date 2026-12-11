@@ -48,5 +48,12 @@ class DraftMigrationTests(TransactionTestCase):
                 self.assertEqual([{k: row[k] for k in rows[0]} for row in after], rows)
                 self.assertEqual(len({row['route_uuid'] for row in after}), len(rows))
                 self.assertTrue(all(row['route_uuid'] for row in after))
+            # After a code-only rollback, old ORM models omit the new column.
+            # The database must still accept inserts and generate valid routes.
+            legacy_business = business.objects.create(name='Legacy writer', slug='legacy-writer')
+            legacy_ad = ad.objects.create(business=legacy_business, title='Legacy ad', starts_at=date(2026, 12, 10))
+            for name, pk in [('Business', legacy_business.pk), ('Advertisement', legacy_ad.pk)]:
+                row = latest.get_model('core', name).objects.get(pk=pk)
+                self.assertEqual(row.route_uuid.version, 4)
         finally:
             MigrationExecutor(connection).migrate([('core', '0036_advertisement_route_uuids')])

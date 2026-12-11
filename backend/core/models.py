@@ -1,4 +1,5 @@
 import uuid
+from .db_defaults import RandomUUIDDefault
 
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
@@ -129,7 +130,7 @@ class Tag(models.Model):
 
 
 class Business(models.Model):
-    route_uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    route_uuid = models.UUIDField(default=uuid.uuid4, db_default=RandomUUIDDefault(), unique=True, editable=False)
 
     class PlanType(models.TextChoices):
         FREE = "free", "Gratuito"
@@ -423,7 +424,7 @@ class AdvertisingPlan(models.Model):
 
 
 class Advertisement(models.Model):
-    route_uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    route_uuid = models.UUIDField(default=uuid.uuid4, db_default=RandomUUIDDefault(), unique=True, editable=False)
 
     class Status(models.TextChoices):
         DRAFT = "draft", "Rascunho"

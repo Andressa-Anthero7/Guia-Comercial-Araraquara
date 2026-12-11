@@ -163,6 +163,8 @@ configuration=protected()
 if ACTION=='preflight':
     if TARGET=='api':
         subprocess.run([PYTHON,'manage.py','check'],cwd=root,check=True,capture_output=True)
+        plan=subprocess.run([PYTHON,'manage.py','showmigrations','core','--plan'],cwd=root,check=True,capture_output=True,text=True).stdout
+        assert not any(line.lstrip().startswith('[ ]') for line in plan.splitlines()), 'The host already has unapplied migrations'
     print(json.dumps({'preflight':True,'protected':configuration}))
     sys.exit(0)
 assert not journal.exists(), 'Release already attempted; use a new revision'

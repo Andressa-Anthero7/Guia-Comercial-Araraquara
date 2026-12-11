@@ -1,5 +1,6 @@
 {
   "api_files": [
+    "core/db_defaults.py",
     "core/models.py",
     "core/serializers.py",
     "core/views.py",
