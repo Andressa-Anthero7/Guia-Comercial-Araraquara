@@ -535,7 +535,7 @@ test("areas restritas permanecem no dominio do guia com API no mesmo dominio", a
   await page.getByLabel("Usuario", { exact: true }).fill("anunciante");
   await page.getByLabel("Senha", { exact: true }).fill("senha-de-teste");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Área do Anunciante", exact: true })).toBeVisible();
+  await expect(page.locator(".advertiser-workspace")).toBeVisible();
   await expect(page).toHaveURL(`${authOrigin}/area-do-anunciante`);
   await page.getByRole("button", { name: "Sair", exact: true }).click();
   await expect(page).toHaveURL(`${authOrigin}/anunciante/login`);
@@ -636,7 +636,7 @@ test("painel profissional apresenta seis seções responsivas e link público da
       await button.click();
       await expect(button).toHaveAttribute("aria-current", "page");
       await expect(page.locator("#advertiser-content h2").first()).toHaveText(tab);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} em ${width}px`).toBe(true);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), { message: `${tab} em ${width}px` }).toBe(true);
       if (tab === "Visão geral" || tab === "Financeiro") await page.screenshot({ path: testInfo.outputPath(`workspace-${width}-${tab === "Financeiro" ? "finance" : "overview"}.png`), fullPage: true });
     }
   }

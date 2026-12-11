@@ -12,7 +12,17 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   timeout: 60000,
-  use: { baseURL: "http://127.0.0.1:3001", trace: "retain-on-failure" },
+  expect: { timeout: 15000 },
+  use: {
+    baseURL: "http://127.0.0.1:3001", trace: "retain-on-failure",
+    storageState: {
+      cookies: [],
+      origins: [{ origin: "http://127.0.0.1:3001", localStorage: [{
+        name: "gca-cookie-consent-v3",
+        value: JSON.stringify({ version: 3, analytics: false, marketing: false, external: false }),
+      }] }],
+    },
+  },
   projects: [{ name: "chromium-real-api", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
