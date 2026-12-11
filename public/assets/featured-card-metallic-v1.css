@@ -1,0 +1,101 @@
+/* Metallic gold finish for featured advertiser cards. */
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card {
+  isolation: isolate;
+  border: 1px solid transparent !important;
+  border-radius: 1.25rem !important;
+  background:
+    linear-gradient(#fffaf0, #fffaf0) padding-box,
+    linear-gradient(135deg, #f2df9e 0%, #b88b26 24%, #f6e6b2 48%, #9f741e 72%, #f1dda0 100%) border-box !important;
+  box-shadow:
+    0 6px 16px rgb(83 55 12 / 12%),
+    0 2px 4px rgb(83 55 12 / 7%),
+    inset 0 1px 0 rgb(255 255 255 / 95%) !important;
+  transition: box-shadow 220ms ease, border-color 220ms ease, translate 220ms ease, transform 220ms ease !important;
+  transform-style: preserve-3d;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:first-child {
+  box-shadow: inset 0 -1px 0 rgb(112 78 18 / 25%);
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) {
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid rgb(185 139 40 / 42%);
+  background-color: #ead38b !important;
+  background-image: linear-gradient(112deg, rgb(205 166 69 / 20%), rgb(255 248 218 / 9%) 52%, rgb(181 130 28 / 16%)), url("/assets/featured-gold-texture-v2.svg?v=20261203-golden3") !important;
+  background-size: 100% 100% !important;
+  color: #38290d !important;
+  box-shadow: inset 0 5px 11px rgb(255 250 225 / 24%), inset 0 -3px 9px rgb(94 64 12 / 10%);
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) > * {
+  position: relative;
+  z-index: 1;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) h3,
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) h3 a,
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) p,
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card > div:nth-child(2) span {
+  color: #38290d;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-cta-v1 {
+  border: 1px solid #8e6518 !important;
+  background: linear-gradient(155deg, #3d321b, #19160f 72%) !important;
+  color: #fff9e7 !important;
+  box-shadow: 0 3px 7px rgb(66 43 9 / 24%), inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-cta-v1 > span {
+  color: #fff9e7 !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-cta-v1:hover {
+  border-color: #8d6516 !important;
+  background: linear-gradient(145deg, #fff1b8, #d7aa3e 55%, #f4d875) !important;
+  color: #39280b !important;
+  box-shadow: 0 4px 9px rgb(89 59 9 / 24%), inset 0 1px 0 rgb(255 255 255 / 72%);
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-cta-v1:hover > span {
+  color: #39280b !important;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-share-actions-v1 > a,
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-share-actions-v1 > button {
+  border: 1px solid rgb(125 88 18 / 14%) !important;
+  background: rgb(255 253 245 / 52%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 68%);
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-share-actions-v1 > a:hover,
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card .gca-card-share-actions-v1 > button:hover {
+  background: #fffaf0 !important;
+  box-shadow: 0 2px 4px rgb(83 55 12 / 12%), inset 0 1px 0 #fff;
+}
+
+[id^="business-card-"].gca-card-clean-v1.featured-glass-card:hover {
+  border-color: #bea05c !important;
+  background:
+    linear-gradient(#fffaf0, #fffaf0) padding-box,
+    linear-gradient(135deg, #f6e8b8 0%, #c69c3e 24%, #fbf0c8 48%, #ad842c 72%, #f8ecc0 100%) border-box !important;
+  box-shadow:
+    0 11px 22px rgb(78 50 8 / 16%),
+    0 3px 7px rgb(78 50 8 / 9%),
+    inset 0 1px 0 #fff !important;
+  translate: 0 -2px !important;
+  transform: perspective(1100px) rotateX(.3deg) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [id^="business-card-"].gca-card-clean-v1.featured-glass-card {
+    transition: none !important;
+  }
+
+  [id^="business-card-"].gca-card-clean-v1.featured-glass-card:hover {
+    transform: none !important;
+    translate: none !important;
+  }
+}

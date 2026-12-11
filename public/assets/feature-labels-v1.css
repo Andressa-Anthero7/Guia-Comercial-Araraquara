@@ -1,0 +1,30 @@
+/* Keep the label legible throughout the brief highlight. */
+.gca-new-label,
+.mg-sidebar nav button:has(> .lucide-chart-column)::after,
+.guide-report-link::after,
+gca-business-video section > h3::after {
+  display: inline-block;
+  flex: none;
+  margin-inline-start: .3em;
+  padding: 1px 5px;
+  border: 1px solid #e2c783;
+  border-radius: 4px;
+  background: #fff3cf;
+  color: #634500;
+  vertical-align: middle;
+  font: 600 10px/1.35 system-ui, sans-serif;
+  letter-spacing: .02em;
+}
+.mg-sidebar nav button:has(> .lucide-chart-column)::after,
+.guide-report-link::after,
+gca-business-video section > h3::after { content: "Novo"; }
+.mg-sidebar nav button:has(> .lucide-chart-column) > .lucide-chevron-right { order: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .gca-new-label,
+  .mg-sidebar nav button:has(> .lucide-chart-column)::after,
+  .guide-report-link::after,
+  gca-business-video section > h3::after { animation: gca-new-pulse 2.4s ease-in-out 2; }
+}
+@keyframes gca-new-pulse {
+  50% { background-color: #ffe4a0; border-color: #c99e49; }
+}

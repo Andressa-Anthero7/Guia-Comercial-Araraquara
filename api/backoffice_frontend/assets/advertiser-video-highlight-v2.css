@@ -1,0 +1,10 @@
+.advertiser-workspace .workspace-sidebar nav .video-nav-title {
+  display: grid;
+  gap: 2px;
+  line-height: 1.2;
+}
+.video-nav-title .gca-new-label {
+  justify-self: start;
+  margin-inline-start: 0;
+  white-space: nowrap;
+}

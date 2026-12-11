@@ -1,0 +1,76 @@
+.management .analytics-dashboard .analytics-hero { margin: 0 0 10px; flex-direction: row; }
+.management .analytics-dashboard .analytics-hero h1 { margin: 0; font-size: 22px; letter-spacing: -.4px; }
+.management .analytics-dashboard .analytics-hero p,
+.management .analytics-dashboard .analytics-kpi-icon,
+.management .analytics-dashboard .analytics-kpi small { display: none; }
+.management .analytics-dashboard .analytics-refresh { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.management .analytics-dashboard .analytics-toolbar { margin: 0 0 6px; border-radius: 6px; box-shadow: none; }
+.management .analytics-dashboard .analytics-toolbar-row { flex-direction: row; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+.management .analytics-dashboard .analytics-business-filter { flex: 1 1 230px; min-width: 0; }
+.management .analytics-dashboard .analytics-business-filter,
+.management .analytics-dashboard .analytics-period-filter { gap: 3px; }
+.management .analytics-dashboard .analytics-business-filter label > span,
+.management .analytics-dashboard .analytics-period-filter > span { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+.management .analytics-dashboard .analytics-business-filter label svg,
+.management .analytics-dashboard .analytics-period-filter > span svg { display: none; }
+.management .analytics-dashboard .analytics-business-picker { min-height: 32px; gap: 6px; border-radius: 5px; }
+.management .analytics-dashboard .analytics-business-picker input { height: 30px; font-size: 13px; }
+.management .analytics-dashboard .analytics-business-picker > button { width: 28px; height: 28px; }
+.management .analytics-dashboard .analytics-period-options { display: flex; padding: 2px; gap: 2px; border-radius: 5px; }
+.management .analytics-dashboard .analytics-period-options button { min-height: 26px; padding: 0 8px; font-size: 12px; }
+.management .analytics-dashboard .analytics-custom-dates input { min-height: 32px; font-size: 13px; }
+.management .analytics-dashboard .analytics-context { margin: 4px 0; gap: 2px 8px; font-size: 11px; }
+.management .analytics-dashboard .analytics-context small { font-size: 11px; }
+.management .analytics-dashboard .analytics-kpi-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px; padding: 6px 0; border-block: 1px solid #dadce0; }
+.management .analytics-dashboard .analytics-kpi { display: inline-flex; align-items: baseline; gap: 5px; min-height: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.management .analytics-dashboard .analytics-kpi-label { margin: 0; color: #505862; font-size: 11px; letter-spacing: .15px; font-weight: 500; }
+.management .analytics-dashboard .analytics-kpi > strong { margin: 0; font-size: 15px; line-height: 1.4; letter-spacing: normal; color: #202124; font-variant-numeric: tabular-nums; }
+.management .analytics-dashboard .analytics-trend-card { margin-top: 10px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading { padding: 10px 14px; gap: 8px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading h2 { margin: 0; font-size: 17px; }
+.management .analytics-dashboard .analytics-trend-card .analytics-card-heading p,
+.management .analytics-dashboard .analytics-chart-summary { display: none; }
+.management .analytics-dashboard .analytics-chart-tabs button { min-height: 28px; padding-inline: 8px; font-size: 12px; }
+@media (max-width: 600px) {
+  .management .analytics-dashboard .analytics-period-filter { max-width: 100%; }
+  .management .analytics-dashboard .analytics-period-options { flex-wrap: wrap; }
+  .management .analytics-dashboard .analytics-kpi-grid { gap: 3px 10px; }
+}
+
+@media (min-width: 1024px) and (max-height: 950px) {
+  .mg-workspace:has(.analytics-dashboard) .mg-topbar { height: 42px; }
+  #management-content:has(.analytics-dashboard) { padding: 6px 18px 8px; }
+  .management .analytics-dashboard { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); column-gap: 8px; }
+  .management .analytics-dashboard > * { grid-column: 1 / -1; min-width: 0; }
+  .management .analytics-dashboard .analytics-hero { margin-bottom: 4px; }
+  .management .analytics-dashboard .analytics-toolbar-row { padding-block: 4px; }
+  .management .analytics-dashboard .analytics-kpi-grid { padding-block: 3px; }
+  .management .analytics-dashboard .analytics-card { margin: 6px 0 0; }
+  .management .analytics-dashboard .analytics-trend-card { grid-column: 1; }
+  .management .analytics-dashboard .analytics-channel-card { grid-column: 2; }
+  .management .analytics-dashboard .analytics-card-heading { padding: 5px 10px; gap: 6px; flex-wrap: wrap; }
+  .management .analytics-dashboard .analytics-card-heading h2 { font-size: 15px; margin: 0; }
+  .management .analytics-dashboard .analytics-card-heading p,
+  .management .analytics-dashboard .analytics-heading-icon,
+  .management .analytics-dashboard .analytics-channel-number { display: none; }
+  .management .analytics-dashboard .analytics-channel-grid { padding: 4px 10px; gap: 0 12px; }
+  .management .analytics-dashboard .analytics-channel { padding: 7px 0; }
+  .management .analytics-dashboard .analytics-channel-content :is(strong,b) { font-size: 12px; }
+  .management .analytics-dashboard .analytics-chart-wrap { padding: 0 4px 3px; }
+  .management .analytics-dashboard .analytics-chart-svg { height: clamp(142px, 28vh, 238px); }
+  .management .analytics-dashboard .analytics-chart-axis { font-size: 21px; }
+  .management .analytics-dashboard .analytics-empty { min-height: 62px; padding: 6px; gap: 2px; }
+  .management .analytics-dashboard .analytics-empty svg { display: none; }
+  .management .analytics-dashboard .analytics-empty strong { font-size: 14px; }
+  .management .analytics-dashboard .analytics-empty span { font-size: 12px; }
+  .management .analytics-dashboard .analytics-table-scroll { max-height: max(96px, calc(72dvh - 308px)); overflow: auto; }
+  .management .analytics-dashboard .analytics-table { min-width: 780px; }
+  .management .analytics-dashboard .analytics-table :is(th,td) { padding: 5px 8px; font-size: 12px; }
+  .management .analytics-dashboard .analytics-table thead { position: sticky; top: 0; z-index: 1; }
+}
+
+@media (min-width: 1024px) and (max-height: 950px) {
+  .management .analytics-dashboard:has(.analytics-results-card) { height: calc(100dvh - 56px); grid-template-rows: repeat(5, max-content) minmax(86px, 1fr); }
+  .management .analytics-dashboard .analytics-results-card { display: flex; flex-direction: column; }
+  .management .analytics-dashboard .analytics-table-scroll { flex: 1; height: 0; min-height: 38px; max-height: none; }
+}

@@ -1,0 +1,15 @@
+{% autoescape off %}Guia Comercial Araraquara
+
+{{ title }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% endfor %}
+{% if url %}{{ action }}:
+{{ url }}
+{% endif %}
+Atenciosamente,
+Equipe Guia Comercial Araraquara
+
+Este e-mail foi enviado automaticamente por nao-responda@guiacomararaquara.com.br e não é acompanhado para atendimento. Por favor, não responda a esta mensagem.
+Precisa de ajuda? Acesse https://guiacomararaquara.com.br/ e utilize o contato de atendimento disponível.
+{% endautoescape %}

@@ -1,0 +1,101 @@
+#comercios .gca-featured-desktop-hint { display: none !important; }
+
+@media (min-width: 1024px) {
+  body [data-gca-sticky-guidance="true"] { display: none !important; }
+
+  .fixed.inset-x-0.bottom-0:has(> [data-gca-desktop-scroll-guidance]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .gca-desktop-scroll-guidance {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    order: 2;
+    flex: 0 1 360px;
+    min-width: 0;
+    max-width: 360px;
+    margin: 0;
+    color: rgb(255 255 255 / 90%);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: right;
+  }
+  .gca-desktop-scroll-guidance svg { flex: 0 0 auto; }
+  .gca-desktop-scroll-arrow {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .gca-desktop-scroll-arrow:hover { background: rgb(255 255 255 / 15%); }
+  .gca-desktop-scroll-arrow:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+
+  .fixed.inset-x-0.bottom-0 > div:has(input[aria-label="Pesquisar anunciantes"]) {
+    order: 1;
+    flex: 1 1 768px;
+    min-width: 0;
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 !important;
+  }
+  #comercios > div[role="group"][aria-label="Visualizacao dos anunciantes"] {
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+    margin-bottom: 2px;
+    transform: none !important;
+  }
+
+  #comercios .gca-featured-title-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  #comercios .gca-featured-title-row > svg {
+    width: 16px;
+    height: 16px;
+    fill: rgb(245 158 11 / 20%);
+    color: #f59e0b;
+  }
+
+  #comercios .gca-featured-title-row > h3 {
+    margin: 0;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+
+  #comercios > div[role="group"][aria-label="Visualizacao dos anunciantes"] > div:last-child {
+    margin-left: auto;
+  }
+
+  #comercios > div:has([data-featured-carousel]) {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 1023px) {
+  #comercios .gca-featured-desktop-hint { display: none !important; }
+  .gca-desktop-scroll-guidance { display: none !important; }
+}
