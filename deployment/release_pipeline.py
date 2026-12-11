@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 import zipfile
 from urllib.parse import urlsplit, unquote
 
@@ -238,7 +239,8 @@ def deploy(package, output):
         entrypoint = re.search(r'src="(/assets/index-[^" ]+\.js)"', index).group(1)
     if os.environ.get('GITHUB_SHA'):
         assert manifest['source_commit']==os.environ['GITHUB_SHA'], 'Artifact belongs to a different source commit'
-    release=manifest['version']+'-'+expected[:12]
+    # A retry must never reuse a successful deployment's rollback journal.
+    release=manifest['version']+'-'+expected[:12]+'-'+uuid.uuid4().hex[:12]
     output=Path(output)
     output.mkdir(parents=True,exist_ok=True)
     def remote(target,action):
@@ -262,7 +264,7 @@ def deploy(package, output):
             except Exception:
                 if attempt==5: raise
                 time.sleep(5)
-        record={'version':manifest['version'],'source_commit':manifest['source_commit'],'sha256':expected,'installations':records,'checks':checks}
+        record={'version':manifest['version'],'source_commit':manifest['source_commit'],'sha256':expected,'release_id':release,'installations':records,'checks':checks}
         (output/'deployment.json').write_text(json.dumps(record,indent=2)+'\n')
         print(json.dumps({'published':manifest['version'],'checks':checks}))
     except BaseException:
