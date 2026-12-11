@@ -2,6 +2,12 @@
   aspect-ratio: 4 / 3 !important;
 }
 
+#comercios [data-featured-carousel] .featured-glass-card > div:first-child > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
 [id^="business-card-"].gca-card-clean-v1 > div:nth-child(2) {
   padding: 12px !important;
 }

@@ -1,0 +1,11 @@
+{
+  "api_files": [
+    "core/models.py",
+    "core/serializers.py",
+    "core/views.py",
+    "core/migrations/0035_advertisement_draft_before_business.py",
+    "core/migrations/0036_advertisement_route_uuids.py"
+  ],
+  "migrate_core": true,
+  "description": "Advertisement drafts before business selection, stable UUID routes and shared card preview. Advertiser map remains local."
+}

@@ -391,8 +391,8 @@ test("todos os módulos carregam, categoria pode ser criada e editada", async ({
   const { records } = await managementApi(page);
   await page.goto("/backoffice");
   const navigation = page.getByRole("navigation", { name: "Gestão da aplicação" });
-  for (const [index, { title: name }] of resources.entries()) {
-    await navigation.getByRole("button").nth(index + 3).click();
+  for (const { title: name } of resources) {
+    await navigation.getByRole("button", { name, exact: true }).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();

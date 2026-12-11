@@ -1,0 +1,26 @@
+{
+  "release": "2.3.20-r1",
+  "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+  "backup": "/srv/app33.2d4f02a0.configr.cloud/gca-public-2.3.20-r1-_vef0sdu",
+  "restored_files": 56,
+  "kept_new_asset_files": [
+    "assets/AdvertiserLogin-D3LGZiuh.js",
+    "assets/AdvertiserPortal-C88emPxr.js",
+    "assets/BackofficeLogin-Btj4eC-w.js",
+    "assets/BusinessFormModal-B0SJzex2.js",
+    "assets/eye-B3SyNF4i.js",
+    "assets/eye-off-DIONPtdp.js",
+    "assets/index-BGD0qBcY.js",
+    "assets/Management-BBP2JD8a.css",
+    "assets/Management-vYwA-Aud.js",
+    "assets/user-round-BHZitdqf.js"
+  ],
+  "removed_new_non_asset_files": [],
+  "verification": {
+    "hub_route": 200,
+    "main_bundle": 200,
+    "management_bundle": 200,
+    "public_home": 200,
+    "local_only_map": 404
+  }
+}

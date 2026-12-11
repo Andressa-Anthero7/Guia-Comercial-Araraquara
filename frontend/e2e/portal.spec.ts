@@ -267,13 +267,13 @@ test("abre a previa publica da pagina personalizada pelo parametro subdomain", a
 
 async function mockDetailedProfile(page: Page) {
   const detailed = {
-
+    
     ...businesses[0], phone: "(16) 3333-1234", complement: "Loja 2", city: "São Carlos", postal_code: "13560-000",
     website: "cafecentral.test", instagram: "https://www.instagram.com/cafecentral/",
     logo_image: "/anuncios/espetinhos.jpeg",
     images: [{ image: "/anuncios/espetinhos.jpeg" }, { image: "/anuncios/top-carros.jpeg" }, { image: "/anuncios/top-carros.jpeg" }],
     reviews_count: 1, rating: 5,
-
+    
   };
   await page.route("**/api/businesses/cafe-central/", (route) => route.fulfill({ json: detailed }));
   await page.route("**/api/businesses/", (route) => route.fulfill({ json: [detailed] }));

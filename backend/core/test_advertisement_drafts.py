@@ -1,0 +1,52 @@
+from datetime import date
+import uuid
+
+from django.contrib.auth import get_user_model
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase, override_settings
+from rest_framework.test import APIClient
+
+from .models import Advertisement
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class DraftApiTests(TestCase):
+    def test_staff_can_start_distinct_drafts_without_business(self):
+        client = APIClient()
+        self.assertIn(client.post('/api/backoffice/advertisements/iniciar/').status_code, (401, 403))
+        client.force_authenticate(get_user_model().objects.create_user('draft-manager', is_staff=True))
+        responses = [client.post('/api/backoffice/advertisements/iniciar/') for _ in range(2)]
+        for response in responses:
+            self.assertEqual(response.status_code, 201, response.data)
+            self.assertIsNone(response.data['business'])
+            uuid.UUID(response.data['route_uuid'])
+        self.assertNotEqual(responses[0].data['route_uuid'], responses[1].data['route_uuid'])
+        draft = Advertisement.objects.get(pk=responses[0].data['id'])
+        self.assertEqual(draft.status, 'draft')
+        result = client.patch(f'/api/backoffice/advertisements/{draft.pk}/', {'status':'published'}, format='json')
+        self.assertEqual(result.status_code, 400)
+
+
+class DraftMigrationTests(TransactionTestCase):
+    def test_upgrade_preserves_every_existing_column_and_assigns_unique_routes(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate([('core', '0034_guidevisit_hour')])
+        try:
+            old = executor.loader.project_state([('core', '0034_guidevisit_hour')]).apps
+            business = old.get_model('core', 'Business')
+            ad = old.get_model('core', 'Advertisement')
+            for i in range(3):
+                row = business.objects.create(name=f'Preserved {i}', slug=f'preserved-{i}', status='active')
+                ad.objects.create(business=row, title=f'Advertisement {i}', starts_at=date(2026, 12, 10))
+            before = {name: list(old.get_model('core', name).objects.order_by('pk').values()) for name in ('Business', 'Advertisement')}
+            executor = MigrationExecutor(connection)
+            executor.migrate([('core', '0036_advertisement_route_uuids')])
+            latest = executor.loader.project_state([('core', '0036_advertisement_route_uuids')]).apps
+            for name, rows in before.items():
+                after = list(latest.get_model('core', name).objects.order_by('pk').values())
+                self.assertEqual([{k: row[k] for k in rows[0]} for row in after], rows)
+                self.assertEqual(len({row['route_uuid'] for row in after}), len(rows))
+                self.assertTrue(all(row['route_uuid'] for row in after))
+        finally:
+            MigrationExecutor(connection).migrate([('core', '0036_advertisement_route_uuids')])

@@ -10,6 +10,7 @@
 .management .mg-sidebar nav { padding: 3px 8px 8px; }
 .management .mg-sidebar nav button { min-height: 32px; padding: 5px 10px; margin-bottom: 1px; border-radius: 5px; }
 .management .mg-sidebar nav button.selected { color: white; background: #294965; border-left-color: #8ab4f8; }
+.management .mg-nav-badge { margin-left: auto; padding: 1px 5px; border-radius: 3px; background: #f3bd42; color: #302610; font-size: 8px; line-height: 1.4; font-weight: 700; letter-spacing: .35px; text-transform: uppercase; }
 .management .mg-nav-group { color: #afbdcb; margin: 12px 12px 3px; letter-spacing: .8px; }
 .management .mg-sidebar-foot { padding: 9px 16px; }
 .management .mg-sidebar-foot button { margin-top: 3px; }
@@ -39,6 +40,18 @@
 .management .mg-quick-links strong, .management .mg-module-grid strong { margin-bottom: 2px; }
 .management .mg-module-grid button { padding: 7px 12px; }
 .management .mg-module-grid button:hover { background: #eef4fb; }
+.management .social-media-page { max-width: 1120px; }
+.management .social-media-stats { gap: 0; margin-bottom: 8px; border-block: 1px solid var(--mg-line); }
+.management .social-media-stat { flex: 1 1 150px; gap: 2px; padding: 6px 10px; border: 0; border-right: 1px solid var(--mg-line); border-radius: 0; background: transparent; }
+.management .social-media-stat:last-child { border-right: 0; }
+.management .social-media-stat > span { font-size: 11px; }
+.management .social-media-stat > strong { gap: 5px; font-size: 14px; }
+.management .social-media-stat > small { font-size: 10px; }
+.management .social-media-channel-list { padding-inline: 12px; }
+.management .social-media-channel { padding-block: 8px; }
+.management .social-media-profile input { min-height: 30px; }
+.management .social-media-cover { gap: 12px; padding: 10px 12px; }
+.management .social-media-integration-list span { padding: 7px 10px; }
 .management .mg-toolbar, .management .mg-pagination { padding: 6px 12px; gap: 8px; }
 .management .mg-filter select { padding: 5px 9px; border-radius: 5px; }
 .management .mg-table-wrap :is(th,td) { padding: 7px 12px; }
@@ -70,6 +83,15 @@
   .management .mg-stat { flex-basis: 45%; }
   .management .mg-savebar { flex-wrap: wrap; }
   .management .mg-form-grid { gap: 12px; }
+  .management .social-media-stats { flex-wrap: wrap; }
+  .management .social-media-stat { flex-basis: 33.33%; border-bottom: 1px solid var(--mg-line); }
+  .management .social-media-channel { grid-template-columns: 32px minmax(0,1fr) auto; gap: 8px; }
+  .management .social-media-profile { grid-column: 1 / -1; grid-template-columns: 1fr 32px; }
+  .management .social-media-profile > span { grid-column: 1 / -1; }
+  .management .social-media-cover { grid-template-columns: 1fr; }
+  .management .social-media-preview { max-width: 520px; }
+  .management .social-media-integration-list { grid-template-columns: 1fr; }
+  .management .social-media-integration-list span { border-right: 0; border-bottom: 1px solid #edf0f3; }
 }
 
 .management .mg-brand > span {

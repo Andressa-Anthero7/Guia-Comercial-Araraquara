@@ -13,7 +13,7 @@ from django.template.loader import render_to_string
 
 from .benefits import business_benefits
 from .images import public_image_url
-from .models import AdvertisingSubscription, Business, BusinessImage
+from .models import AdvertisingSubscription, Business, BusinessImage, GuideSocialMediaSettings
 
 ORIGIN = "https://guiacomararaquara.com.br"
 TITLE = "Guia Comercial Araraquara | Comércios e serviços locais"
@@ -250,7 +250,9 @@ def public_home(request):
         html = _index().replace("</head>", '<meta name="robots" content="noindex, follow" /></head>', 1)
         return HttpResponse(html, headers={"X-Robots-Tag": "noindex, follow", "Cache-Control": "no-store"})
     body = render_to_string("core/seo/home.html", {"businesses": add_business_tags(businesses())})
-    return public_html(TITLE, DESCRIPTION, ORIGIN + "/", body)
+    guide_settings = GuideSocialMediaSettings.objects.get(pk=1)
+    image = public_image_url(guide_settings.cover_image, "/api/social-media/cover/", request) if guide_settings.cover_image else ""
+    return public_html(TITLE, guide_settings.share_text or DESCRIPTION, ORIGIN + "/", body, image=image)
 
 
 def public_business(request, slug):

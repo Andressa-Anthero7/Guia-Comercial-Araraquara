@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/backoffice/
-Disallow: /api/advertiser/
-Disallow: /api/auth/
-
-Sitemap: https://guiacomararaquara.com.br/sitemap.xml

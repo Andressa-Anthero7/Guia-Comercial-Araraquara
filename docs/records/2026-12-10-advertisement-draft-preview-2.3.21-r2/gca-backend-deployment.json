@@ -1,0 +1,47 @@
+{
+  "account": "gca-backend",
+  "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www",
+  "backup": "/srv/gca-backend.2d4f02a0.configr.cloud/gca-api-2.3.21-r2-yxusrvxw",
+  "target": "api",
+  "expected": {
+    "backoffice_frontend/index.html": "36886c232b1338b622d027ecff217724c0ce3640b4ccf37f98dbd82a27275388",
+    "backoffice_frontend/assets/AdvertiserLogin-BVM6jXXB.js": "5b891df18034dfb7fb78188d6f6b397bde14b8bdc8eb34eba895fffa7de44c76",
+    "backoffice_frontend/assets/AdvertiserPortal-2NbkuAm8.js": "44002bc5ac8472d690f2b0014b21fc4439a0b56f8120a8e0bc7a3bca0a35d742",
+    "backoffice_frontend/assets/BackofficeLogin-KGaHUZZV.js": "3f66c516f5c50ac8e359f83d87a2c7900a98fc7506cace120bacb2424f922689",
+    "backoffice_frontend/assets/BusinessFormModal-CpTi_drm.js": "28a9e4dcfe42370a16a20fa3e43a92417e41f8f1ca184d0b2f502a9b8ff6e9ff",
+    "backoffice_frontend/assets/eye-DLI08ptq.js": "3ed8b61e1a0f300dcf53f35fbb22c01065722f841647a10d2080c78d4a5f04e0",
+    "backoffice_frontend/assets/eye-off-BFKe-41h.js": "bd2fd540913e8d093a2186ac4dcada203cd27254d1f12b0835065445c58a2dcf",
+    "backoffice_frontend/assets/index-BqMusMRG.js": "bb68335310acf8e9b83c0cc82e655687c23f1bd262443496470bdf90c60f14a6",
+    "backoffice_frontend/assets/Management-9ENYFJZG.css": "f864bc7de6e0797fc76fa6f4500f1f02b16c859d102394c26a2ceedf6b4f214a",
+    "backoffice_frontend/assets/Management-CH0KAi3x.js": "28ea68e9d73b086b7f0085decd34a1ad8890ac2c6351e46d9a4bfd04aa828958",
+    "backoffice_frontend/assets/user-round-2qiFilF3.js": "01552f9123cf9124d5ce3c24756b54e44257c3c2e6189bd34595a41056ac55c7",
+    "core/serializers.py": "399715f0da07244c0e715d702db7e08d321403022ab55c7d833710c97b549eb0"
+  },
+  "installed_files": 12,
+  "uwsgi_master_pid": 2686,
+  "data_counts_after": {
+    "Business": 595,
+    "BusinessDailyMetric": 3439,
+    "BusinessAudienceSurvey": 0,
+    "CouponVoucher": 0,
+    "Event": 6,
+    "GuideVisit": 238
+  },
+  "protected_after": {
+    "/srv/gca-backend.2d4f02a0.configr.cloud/www/project/settings.py": "151616f68c1aa4240a09c3007eeb7e61ec97903b2b47c7c2af24da98debeec47",
+    "/srv/gca-backend.2d4f02a0.configr.cloud/.env": "17fbc284a93655c0239b4fd7ca9ff2e320ce466379080a529b1308c060cb8b61",
+    "/srv/gca-backend.2d4f02a0.configr.cloud/etc/uwsgi/uwsgi.ini": "8e75bc052d30c0ef2246c95cdc8fd7fe477b831b2ed67ce693143e700e966f61"
+  },
+  "checks": {
+    "/api/health/": 200,
+    "/": 200,
+    "/eventos/": 200,
+    "/robots.txt": 200,
+    "/sitemap.xml": 200,
+    "/backoffice/": 200,
+    "/anunciante/": 200,
+    "/mapa/": 404
+  },
+  "applied_core_migrations": 34,
+  "retry_backup": "/srv/gca-backend.2d4f02a0.configr.cloud/gca-api-2.3.21-r2-gee6e4gj"
+}

@@ -8,7 +8,9 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "output/backoffice-v2/gca-backoffice-2.3.17-r2.zip"
+VERSION = "2.3.19"
+REVISION = "r1"
+PACKAGE = ROOT / f"output/backoffice-v2/gca-backoffice-{VERSION}-{REVISION}.zip"
 HOST = "ip-45-79-2-160.cloudezapp.io"
 API_ACCOUNT = "gca-backend"
 PUBLIC_ACCOUNT = "app33"
@@ -100,9 +102,10 @@ if ACCOUNT == 'gca-backend':
     assert 'BrowsableAPIRenderer' not in runtime_settings
     subprocess.run([API_PYTHON, 'manage.py', 'check'], cwd=root, check=True, capture_output=True, text=True)
     plan = subprocess.run([API_PYTHON, 'manage.py', 'migrate', 'core', '--plan'], cwd=root, check=True, capture_output=True, text=True).stdout
-    assert 'No planned migration operations.' in plan, 'Production has pending migrations; reviewed stop required.'
+    pending = [line.strip() for line in plan.splitlines() if line.strip().startswith('core.')]
+    assert pending == [], 'Production already has pending migrations: ' + repr(pending)
     applied = subprocess.run([API_PYTHON, 'manage.py', 'showmigrations', 'core'], cwd=root, check=True, capture_output=True, text=True).stdout
-    assert sum(' [X]' in line for line in applied.splitlines()) == 27, 'Unexpected production migration state.'
+    assert sum(' [X]' in line for line in applied.splitlines()) == 29, 'Unexpected production migration state.'
     result['applied_core_migrations'] = sum(' [X]' in line for line in applied.splitlines())
     result['data_counts'] = app_counts()
 else:
@@ -124,7 +127,7 @@ for line in (root.parent/'.env').read_text().splitlines():
         if tokens: os.environ.setdefault('DATABASE_URL', tokens[0])
 config = dj_database_url.parse(database_url(root))
 assert 'postgresql' in config['ENGINE'], 'Expected the production PostgreSQL database.'
-destination = home/'deploy-backups/gca-2.3.17-r2'
+destination = home/'deploy-backups/gca-2.3.19-r1'
 destination.mkdir(parents=True, exist_ok=False, mode=0o700)
 os.umask(0o077)
 env = dict(os.environ, PGHOST=config['HOST'], PGPORT=str(config.get('PORT') or 5432), PGDATABASE=config['NAME'], PGUSER=config['USER'], PGPASSWORD=config['PASSWORD'])
@@ -169,11 +172,11 @@ def upload(account, identity, archive_name):
 
 def verify_public():
     import urllib.request
+    import urllib.error
     urls = [
         "https://guiacomararaquara.com.br/api/health/",
         "https://guiacomararaquara.com.br/",
         "https://guiacomararaquara.com.br/eventos/",
-        "https://guiacomararaquara.com.br/mapa/",
         "https://guiacomararaquara.com.br/backoffice/",
         "https://guiacomararaquara.com.br/anunciante/",
         "https://guiacomararaquara.com.br/sitemap.xml",
@@ -185,6 +188,17 @@ def verify_public():
             result[url] = response.status
             if url.endswith("/api/health/"):
                 assert json.loads(response.read()).get("status") == "ok"
+    with urllib.request.urlopen("https://guiacomararaquara.com.br/api/social-media/settings/", timeout=20) as response:
+        social = json.load(response)
+        assert social["facebook_enabled"] is True and social["instagram_enabled"] is True
+        assert social["instagram_url"].startswith("https://www.instagram.com/")
+        result["social_media_settings"] = "ok"
+    try:
+        urllib.request.urlopen("https://guiacomararaquara.com.br/mapa/", timeout=20)
+        raise AssertionError("The local-only advertiser map became publicly accessible.")
+    except urllib.error.HTTPError as error:
+        assert error.code == 404, "Unexpected response for the local-only map route: " + str(error.code)
+        result["local_only_map"] = error.code
     return result
 
 
@@ -229,6 +243,7 @@ try:
         assert record['protected_after'] == PROTECTED_BEFORE, 'Hosting configuration changed during release.'
         record['checks'] = checks
         record['applied_core_migrations'] = sum(' [X]' in line for line in subprocess.check_output([API_PYTHON,'manage.py','showmigrations','core'],cwd=root,text=True).splitlines())
+        assert record['applied_core_migrations'] == 29, 'Unexpected production migration state after the release.'
     else:
         record['index_sha_after'] = digest(root/'index.html')
         assert digest(root/'index.html') == expected['index.html']
@@ -262,7 +277,7 @@ def reload_api():
     os.kill(masters[0],signal.SIGHUP)
 def rollback(backup, expected):
     backup=Path(backup).resolve(strict=True)
-    assert home.resolve() in backup.parents
+    assert root.parent.resolve() in backup.parents
     manifest=json.loads((backup/'backup-manifest.json').read_text())
     assert Path(manifest['root']).resolve()==root
     for item in manifest['files']:
@@ -287,9 +302,9 @@ def main():
     global PREFLIGHT_RESULTS
     assert PACKAGE.is_file(), f"Release package missing: {PACKAGE}"
     archive_sha = local_digest(PACKAGE)
-    archive_name = "gca-backoffice-2.3.17-r2.zip"
-    stage_name = "gca-backoffice-2.3.17-r2-" + archive_sha[:8]
-    output = ROOT / "docs/records/2026-11-27-full-release-r2"
+    archive_name = PACKAGE.name
+    stage_name = PACKAGE.stem + "-" + archive_sha[:8]
+    output = ROOT / "docs/records/2026-12-08-social-media-erp-2.3.19-r1"
     output.mkdir(parents=True, exist_ok=True)
     assert not (output/"deployment.json").exists(), "Release record already exists; use a new revision."
     accounts = [(API_ACCOUNT, API_ROOT), (PUBLIC_ACCOUNT, PUBLIC_ROOT)]
@@ -319,7 +334,9 @@ def main():
             installed.append(record)
             (output/f'{account}-deployment.json').write_text(json.dumps(record, indent=2))
         public_checks = verify_public()
-        deployment = {'version':'2.3.17-r2','sha256':archive_sha,'package_bytes':PACKAGE.stat().st_size,'database_backup':db_backup,'preflight':preflight,'installations':installed,'public_checks':public_checks,'completed_at':datetime.now(timezone.utc).isoformat()}
+        verify_env = dict(os.environ, SOCIAL_MEDIA_VERIFY_OUTPUT=str(output/'public-header.json'))
+        subprocess.run(['node', str(ROOT/'deployment/verify_public_header.cjs')], cwd=ROOT, check=True, env=verify_env)
+        deployment = {'version':VERSION + '-' + REVISION,'sha256':archive_sha,'package_bytes':PACKAGE.stat().st_size,'database_backup':db_backup,'preflight':preflight,'installations':installed,'public_checks':public_checks,'completed_at':datetime.now(timezone.utc).isoformat()}
         (output/'deployment.json').write_text(json.dumps(deployment, indent=2))
         print(json.dumps(deployment, indent=2))
     except Exception:

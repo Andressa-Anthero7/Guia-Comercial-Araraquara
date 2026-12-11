@@ -1,0 +1,10 @@
+﻿{
+  "release": "2.3.18-r2",
+  "rolled_back": true,
+  "reason": "A validação de cabeçalho falhou porque havia duas cópias responsivas do texto Siga-nos no DOM.",
+  "file_targets_restored": ["app33", "gca-backend"],
+  "file_restore_verified_by_package_hashes": true,
+  "database_migration_0029_retained": true,
+  "migration_effect": "Criou a tabela global de configurações de mídias sociais e seu registro padrão; nenhum registro de clientes foi alterado.",
+  "postgresql_backup": "/home/gca-backend/deploy-backups/gca-2.3.18-r2/postgres-20261208T191113Z.dump"
+}

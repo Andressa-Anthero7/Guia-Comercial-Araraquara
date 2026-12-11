@@ -741,6 +741,8 @@ class AdvertisementMediaSerializer(serializers.ModelSerializer):
 
 
 class AdvertisementSerializer(ManagementValidationMixin, serializers.ModelSerializer):
+    business_route_uuid = serializers.UUIDField(source="business.route_uuid", read_only=True, allow_null=True)
+    business = serializers.PrimaryKeyRelatedField(queryset=Business.objects.all())
     business_name = serializers.CharField(source="business.name", read_only=True)
     tags = serializers.ListField(
         child=serializers.CharField(max_length=80), required=False, write_only=True
@@ -751,7 +753,7 @@ class AdvertisementSerializer(ManagementValidationMixin, serializers.ModelSerial
     class Meta:
         model = Advertisement
         fields = (
-            "id", "business", "business_name", "title", "short_description",
+            "id", "route_uuid", "business", "business_route_uuid", "business_name", "title", "short_description",
             "description", "call_to_action", "destination_url", "logo_image",
             "cover_image", "video_url", "tags", "tag_names", "media", "starts_at",
             "ends_at", "status", "is_featured", "is_primary", "created_at", "updated_at",
@@ -767,6 +769,10 @@ class AdvertisementSerializer(ManagementValidationMixin, serializers.ModelSerial
                 {"ends_at": "O fim da publicacao deve ser posterior ao inicio."}
             )
         business = attrs.get("business", getattr(self.instance, "business", None))
+        if not business:
+            raise serializers.ValidationError({"business": "Selecione um estabelecimento."})
+        if not attrs.get("title", getattr(self.instance, "title", "")) and attrs.get("status", getattr(self.instance, "status", "draft")) != "draft":
+            raise serializers.ValidationError({"title": "Informe o título do anúncio."})
         media = attrs.get("media")
         if business and attrs.get("status", getattr(self.instance, "status", "draft")) != "ended":
             benefits = business_benefits(business)
@@ -837,8 +843,6 @@ class AdvertisementSerializer(ManagementValidationMixin, serializers.ModelSerial
             return
         business = advertisement.business
         business.description = advertisement.description or advertisement.short_description
-        business.logo_image = advertisement.logo_image
-        business.image_url = advertisement.cover_image
         business.is_featured = advertisement.is_featured
         if advertisement.status == Advertisement.Status.PUBLISHED:
             business.status = Business.Status.ACTIVE

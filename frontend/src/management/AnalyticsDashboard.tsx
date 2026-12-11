@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowDown, ArrowUp, BarChart3, CalendarDays, Check, ChevronDown, Copy, Eye, Maximize2, MessageCircle, Minus, MousePointerClick, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { request } from "../api";
+import { HourlyChart } from "../components/HourlyChart";
 
 type MetricEvent = "view" | "whatsapp" | "phone" | "email" | "website" | "instagram" | "map" | "about" | "reviews";
 type PerformanceFilter = MetricEvent | "all" | "interactions";
@@ -8,11 +9,15 @@ type ChartScaleMode = "unit" | "auto";
 interface MetricTotal { business_id: number; business__name: string; event: MetricEvent; count: number }
 interface DailyMetric extends MetricTotal { day: string }
 interface AnalyticsBusiness { id: number; name: string; slug: string }
-interface AnalyticsData { start: string; end: string; totals: MetricTotal[]; daily: DailyMetric[]; businesses: AnalyticsBusiness[] }
+interface GuideDailyMetric { day: string; visits: number; unique_visitors: number }
+interface AnalyticsData { start: string; end: string; totals: MetricTotal[]; daily: DailyMetric[]; guide_daily: GuideDailyMetric[]; businesses: AnalyticsBusiness[] }
+interface HourlyMetric { hour: number; event: MetricEvent; count: number }
+interface GuideHourlyMetric { hour: number; visits: number; unique_visitors: number }
+interface HourlyResponse { date: string; hourly: HourlyMetric[]; guide_hourly: GuideHourlyMetric[] }
 interface BusinessTotals {
   id: number; name: string; view: number; whatsapp: number; phone: number; email: number; website: number; instagram: number; map: number; about: number; reviews: number;
 }
-interface ChartPoint { day: string; value: number; views: number; interactions: number; whatsapp: number }
+interface ChartPoint { day: string; value: number; views: number; interactions: number; whatsapp: number; visits: number; uniqueVisitors: number }
 
 const eventNames: Record<MetricEvent, string> = {
   view: "Visualizações", whatsapp: "WhatsApp", phone: "Telefone", email: "E-mail",
@@ -34,7 +39,7 @@ interface AnalyticsUrlState {
   endDate: string;
   performanceFilter: PerformanceFilter;
   performanceSort: PerformanceFilter;
-  chartEvent: "view" | "contacts" | "whatsapp";
+  chartEvent: "view" | "contacts" | "whatsapp" | "visits" | "visitors";
   chartScaleMode: ChartScaleMode;
 }
 const periods = new Set(["today", "yesterday", "7", "30", "90", "custom"]);
@@ -43,8 +48,8 @@ const periodFromUrl: Record<string, string> = { hoje: "today", ontem: "yesterday
 const periodToUrl: Record<string, string> = { today: "hoje", yesterday: "ontem", "7": "7d", "30": "30d", "90": "90d", custom: "personalizado" };
 const channelFromUrl: Record<string, PerformanceFilter> = { visualizacoes: "view", interacoes: "interactions" };
 const channelToUrl: Partial<Record<PerformanceFilter, string>> = { view: "visualizacoes", interactions: "interacoes" };
-const chartFromUrl: Record<string, "view" | "contacts" | "whatsapp"> = { visualizacoes: "view", interacoes: "contacts", whatsapp: "whatsapp" };
-const chartToUrl = { view: "visualizacoes", contacts: "interacoes", whatsapp: "whatsapp" } as const;
+const chartFromUrl: Record<string, AnalyticsUrlState["chartEvent"]> = { visualizacoes: "view", interacoes: "contacts", whatsapp: "whatsapp", visitas: "visits", visitantes: "visitors" };
+const chartToUrl = { view: "visualizacoes", contacts: "interacoes", whatsapp: "whatsapp", visits: "visitas", visitors: "visitantes" } as const;
 const isDateValue = (value: string | null): value is string => {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T12:00:00`);
@@ -160,7 +165,7 @@ function TrendChart({ points, color, title, scaleMode, onScaleModeChange }: { po
       {area && <polygon points={area} fill="url(#analytics-chart-fill)" />}
       {coords.length > 1 && <polyline points={line} fill="none" stroke={color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
       {coords.map((point, index) => <g key={point.day} className="analytics-chart-point" tabIndex={0} role="button"
-        aria-label={`${date(point.day)}: ${integer(point.value)} ${title.toLocaleLowerCase("pt-BR")}. ${integer(point.views)} visualizações, ${integer(point.interactions)} interações e ${integer(point.whatsapp)} cliques no WhatsApp.`}
+        aria-label={`${date(point.day)}: ${integer(point.value)} ${title.toLocaleLowerCase("pt-BR")}.${title.includes("site") || title.includes("Visitantes") ? ` ${integer(point.visits)} visitas e ${integer(point.uniqueVisitors)} visitantes únicos estimados.` : ` ${integer(point.views)} visualizações, ${integer(point.interactions)} interações e ${integer(point.whatsapp)} cliques no WhatsApp.`}`}
         onMouseEnter={() => setHoveredIndex(index)} onMouseLeave={() => { if (pinnedIndex == null) setHoveredIndex(null); }}
         onFocus={() => setHoveredIndex(index)} onBlur={() => { if (pinnedIndex == null) setHoveredIndex(null); }}
         onClick={() => setPinnedIndex(current => current === index ? null : index)}
@@ -175,19 +180,27 @@ function TrendChart({ points, color, title, scaleMode, onScaleModeChange }: { po
         <rect x={tooltipX} y={tooltipY} width="450" height="150" rx="14" />
         <text x={tooltipX + 20} y={tooltipY + 34} className="analytics-chart-tooltip-date">{date(active.day)}</text>
         <text x={tooltipX + 20} y={tooltipY + 68} className="analytics-chart-tooltip-value">{integer(active.value)} {title.toLocaleLowerCase("pt-BR")}</text>
-        <text x={tooltipX + 20} y={tooltipY + 104} className="analytics-chart-tooltip-detail">{integer(active.views)} visualizações · {integer(active.interactions)} interações</text>
-        <text x={tooltipX + 20} y={tooltipY + 130} className="analytics-chart-tooltip-detail">WhatsApp: {integer(active.whatsapp)} cliques</text>
+        {title.includes("site") || title.includes("Visitantes") ? <>
+          <text x={tooltipX + 20} y={tooltipY + 104} className="analytics-chart-tooltip-detail">Visitas: {integer(active.visits)}</text>
+          <text x={tooltipX + 20} y={tooltipY + 130} className="analytics-chart-tooltip-detail">Visitantes únicos estimados: {integer(active.uniqueVisitors)}</text>
+        </> : <>
+          <text x={tooltipX + 20} y={tooltipY + 104} className="analytics-chart-tooltip-detail">{integer(active.views)} visualizações · {integer(active.interactions)} interações</text>
+          <text x={tooltipX + 20} y={tooltipY + 130} className="analytics-chart-tooltip-detail">WhatsApp: {integer(active.whatsapp)} cliques</text>
+        </>}
       </g>}
       {ticks.map(point => <text key={point.day + "-label"} x={point.x} y={height - 12} textAnchor="middle" className="analytics-chart-axis">{shortDate(point.day)}</text>)}
       {!points.some(point => point.value) && <text x={width / 2} y={height / 2} textAnchor="middle" className="analytics-chart-empty">Sem eventos neste período</text>}
     </svg>
-    <p className="analytics-chart-hint" aria-live="polite">{active ? `${date(active.day)} · ${integer(active.views)} visualizações · ${integer(active.interactions)} interações · ${integer(active.whatsapp)} cliques no WhatsApp` : "Passe o cursor sobre um ponto ou selecione-o para consultar os detalhes do dia."}</p>
+    <p className="analytics-chart-hint" aria-live="polite">{active ? title.includes("site") || title.includes("Visitantes") ? `${date(active.day)} · ${integer(active.visits)} visitas · ${integer(active.uniqueVisitors)} visitantes únicos estimados` : `${date(active.day)} · ${integer(active.views)} visualizações · ${integer(active.interactions)} interações · ${integer(active.whatsapp)} cliques no WhatsApp` : "Passe o cursor sobre um ponto ou selecione-o para consultar os detalhes do dia."}</p>
   </div>;
 }
 
 export function AnalyticsDashboard() {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [previousData, setPreviousData] = useState<AnalyticsData | null>(null);
+  const [hourlyData, setHourlyData] = useState<HourlyMetric[]>([]);
+  const [guideHourlyData, setGuideHourlyData] = useState<GuideHourlyMetric[]>([]);
+  const [hourlyUpdatedAt, setHourlyUpdatedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -279,6 +292,28 @@ export function AnalyticsDashboard() {
   }, [performanceOpen]);
 
   const selectedBusinessInfo = data?.businesses.find(item => item.slug === selectedBusinessSlug);
+  const loadHourly = useCallback(async () => {
+    if (period !== "today") {
+      setHourlyData([]);
+      return;
+    }
+    try {
+      const query = selectedBusinessInfo ? `?business_id=${selectedBusinessInfo.id}` : "";
+      const response = await request<HourlyResponse>(`/api/backoffice/analytics/hourly/${query}`);
+      setHourlyData(Array.isArray(response.hourly) ? response.hourly : []);
+      setGuideHourlyData(Array.isArray(response.guide_hourly) ? response.guide_hourly : []);
+      setHourlyUpdatedAt(new Date());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível carregar o gráfico por hora.");
+    }
+  }, [period, selectedBusinessInfo?.id]);
+  useEffect(() => {
+    void loadHourly();
+    if (period !== "today") return;
+    const interval = window.setInterval(() => void loadHourly(), 5 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [loadHourly, period]);
+
   const filteredTotals = (data?.totals ?? []).filter(item => selectedBusinessSlug === "all" || item.business_id === selectedBusinessInfo?.id);
   const filteredDaily = (data?.daily ?? []).filter(item => selectedBusinessSlug === "all" || item.business_id === selectedBusinessInfo?.id);
   const allBusinesses = useMemo(() => aggregateBusinesses(data?.totals ?? []), [data?.totals]);
@@ -310,18 +345,39 @@ export function AnalyticsDashboard() {
     return result;
   }, [startDate, endDate]);
   const chartPointMap = new Map<string, ChartPoint>();
-  for (const day of days) chartPointMap.set(day, { day, value: 0, views: 0, interactions: 0, whatsapp: 0 });
+  for (const day of days) chartPointMap.set(day, { day, value: 0, views: 0, interactions: 0, whatsapp: 0, visits: 0, uniqueVisitors: 0 });
+  for (const row of data?.guide_daily ?? []) {
+    const point = chartPointMap.get(row.day);
+    if (point) { point.visits = row.visits; point.uniqueVisitors = row.unique_visitors; }
+  }
   for (const row of filteredDaily) {
     const point = chartPointMap.get(row.day);
     if (!point) continue;
     if (row.event === "view") point.views += row.count;
     else point.interactions += row.count;
     if (row.event === "whatsapp") point.whatsapp += row.count;
-    if (chartEvent === "view" ? row.event === "view" : chartEvent === "whatsapp" ? row.event === "whatsapp" : row.event !== "view") point.value += row.count;
+    if (chartEvent === "view" ? row.event === "view" : chartEvent === "whatsapp" ? row.event === "whatsapp" : chartEvent === "contacts" && row.event !== "view") point.value += row.count;
   }
+  if (chartEvent === "visits" || chartEvent === "visitors") for (const point of chartPointMap.values()) point.value = chartEvent === "visits" ? point.visits : point.uniqueVisitors;
   const chartPoints = days.map(day => chartPointMap.get(day)!).filter(Boolean);
-  const chartTitle = chartEvent === "view" ? "Visualizações" : chartEvent === "whatsapp" ? "Cliques no WhatsApp" : "Interações";
-  const chartColor = chartEvent === "view" ? "#1a73e8" : chartEvent === "whatsapp" ? "#188038" : "#34a853";
+  const chartTitle = chartEvent === "view" ? "Visualizações" : chartEvent === "whatsapp" ? "Cliques no WhatsApp" : chartEvent === "contacts" ? "Interações" : chartEvent === "visits" ? "Visitas ao site" : "Visitantes únicos estimados";
+  const chartColor = chartEvent === "view" ? "#1a73e8" : chartEvent === "whatsapp" ? "#188038" : chartEvent === "contacts" ? "#34a853" : chartEvent === "visits" ? "#7357d5" : "#d97706";
+  const hourlyPoints = Array.from({ length: 24 }, (_, hour) => ({ hour, value: 0, views: 0, interactions: 0, whatsapp: 0, details: undefined as string | undefined }));
+  for (const row of hourlyData) {
+    if (!Number.isInteger(row.hour) || row.hour < 0 || row.hour > 23) continue;
+    const point = hourlyPoints[row.hour];
+    if (row.event === "view") point.views += row.count;
+    else point.interactions += row.count;
+    if (row.event === "whatsapp") point.whatsapp += row.count;
+  }
+  for (const point of hourlyPoints) point.value = chartEvent === "view" ? point.views : chartEvent === "whatsapp" ? point.whatsapp : point.interactions;
+  if (chartEvent === "visits" || chartEvent === "visitors") {
+    for (const row of guideHourlyData) if (hourlyPoints[row.hour]) {
+      hourlyPoints[row.hour].value = chartEvent === "visits" ? row.visits : row.unique_visitors;
+      hourlyPoints[row.hour].details = `Visitas: ${integer(row.visits)} · Visitantes únicos: ${integer(row.unique_visitors)}`;
+    }
+    for (const point of hourlyPoints) point.details ??= "Visitas: 0 · Visitantes únicos: 0";
+  }
   const choosePeriod = (value: string) => {
     if (value === "custom") {
       updateUrlState({ period: value, ...(period === "custom" ? {} : periodDates(period)) });
@@ -346,7 +402,7 @@ export function AnalyticsDashboard() {
   return <div className="analytics-dashboard">
     <div className="mg-page-heading analytics-hero">
       <div><h1>Analytics</h1><p>Desempenho dos estabelecimentos no período selecionado.</p></div>
-      <div className="analytics-header-actions"><button type="button" className="mg-secondary" onClick={() => void copyAnalyticsLink()} aria-live="polite"><Copy size={16} />{linkCopyStatus === "copied" ? "Link copiado" : linkCopyStatus === "manual" ? "Copie o endereço do navegador" : "Copiar link"}</button><button type="button" className="mg-secondary analytics-refresh" onClick={() => void load()} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""} />Atualizar dados</button></div>
+      <div className="analytics-header-actions"><button type="button" className="mg-secondary" onClick={() => void copyAnalyticsLink()} aria-live="polite"><Copy size={16} />{linkCopyStatus === "copied" ? "Link copiado" : linkCopyStatus === "manual" ? "Copie o endereço do navegador" : "Copiar link"}</button><button type="button" className="mg-secondary analytics-refresh" onClick={() => { void load(); if (period === "today") void loadHourly(); }} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""} />Atualizar dados</button></div>
     </div>
 
     <section className="mg-panel analytics-toolbar mb-5">
@@ -396,13 +452,15 @@ export function AnalyticsDashboard() {
 
       <section className="mg-panel analytics-card analytics-trend-card mt-5">
         <div className="analytics-card-heading">
-          <div><p className="analytics-card-eyebrow">EVOLUÇÃO DIÁRIA</p><h2>{chartTitle}</h2><p>Acompanhe o ritmo das interações no intervalo selecionado.</p></div>
+          <div><p className="analytics-card-eyebrow">EVOLUÇÃO {period === "today" ? "POR HORA" : "DIÁRIA"}</p><h2>{chartTitle}</h2><p>{chartEvent === "visits" || chartEvent === "visitors" ? "Dados do site público, sem filtro por estabelecimento." : "Acompanhe o ritmo das interações no intervalo selecionado."}</p></div>
           <div className="analytics-chart-tabs" role="group" aria-label="Métrica do gráfico">
-            {([{ value: "view", label: "Visualizações" }, { value: "contacts", label: "Interações" }, { value: "whatsapp", label: "WhatsApp" }] as const).map(item => <button key={item.value} type="button" aria-pressed={chartEvent === item.value} onClick={() => updateUrlState({ chartEvent: item.value })} className={chartEvent === item.value ? "active" : ""}>{item.label}</button>)}
+            {([{ value: "view", label: "Visualizações" }, { value: "contacts", label: "Interações" }, { value: "whatsapp", label: "WhatsApp" }, { value: "visits", label: "Visitas" }, { value: "visitors", label: "Visitantes únicos" }] as const).map(item => <button key={item.value} type="button" aria-pressed={chartEvent === item.value} onClick={() => updateUrlState({ chartEvent: item.value })} className={chartEvent === item.value ? "active" : ""}>{item.label}</button>)}
           </div>
         </div>
         <div className="analytics-chart-summary"><strong>{integer(chartPoints.reduce((sum, point) => sum + point.value, 0))}</strong><span>{chartTitle.toLowerCase()} no período</span></div>
-        <TrendChart points={chartPoints} color={chartColor} title={chartTitle} scaleMode={chartScaleMode} onScaleModeChange={value => updateUrlState({ chartScaleMode: value })} />
+        {period === "today"
+          ? <><HourlyChart points={hourlyPoints} color={chartColor} title={chartTitle} currentHour={new Date().getHours()} scaleMode={chartScaleMode} onScaleModeChange={value => updateUrlState({ chartScaleMode: value })} /><p className="analytics-chart-hint">00h00–23h59 · atualização automática a cada 5 minutos{hourlyUpdatedAt ? ` · atualizado às ${hourlyUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}</p></>
+          : <TrendChart points={chartPoints} color={chartColor} title={chartTitle} scaleMode={chartScaleMode} onScaleModeChange={value => updateUrlState({ chartScaleMode: value })} />}
       </section>
 
       <section className="mg-panel analytics-card analytics-channel-card mt-5">

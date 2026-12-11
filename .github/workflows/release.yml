@@ -1,0 +1,121 @@
+name: Production release
+run-name: Release ${{ inputs.revision }} from dev
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Unique release revision (r3, r4, ...)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Validate API and deployment code
+        run: |
+          python backend/manage.py check
+          python backend/manage.py makemigrations --check --dry-run
+          cd backend
+          python manage.py test --noinput
+          cd ..
+          python -m unittest deployment.test_release_pipeline deployment.test_install_backoffice_release deployment.test_backup_sqlite
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- --workers=1
+          npm run test:integration
+      - name: Build delta against published host snapshot
+        env:
+          RELEASE_REVISION: ${{ inputs.revision }}
+        run: python deployment/release_pipeline.py build --baseline deployment/production-baseline.json --output release --revision "$RELEASE_REVISION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-release
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Release review summary
+        run: |
+          python -c "import json, os; m=json.load(open('release/release.json')); open(os.environ['GITHUB_STEP_SUMMARY'],'a').write('Source commit: '+m['source_commit']+'\n\nFiles:\n\n'+'\n'.join('- '+n for n in m['files']))"
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-release
+          path: release
+      - name: Configure SSH identities and verified host keys
+        env:
+          API_KEY: ${{ secrets.GCA_API_SSH_KEY }}
+          PUBLIC_KEY: ${{ secrets.GCA_PUBLIC_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.GCA_SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$API_KEY" > ~/.ssh/cloudez_gca_backend
+          printf '%s\n' "$PUBLIC_KEY" > ~/.ssh/codex_cloudez_app33
+          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          test -s ~/.ssh/cloudez_gca_backend
+          test -s ~/.ssh/codex_cloudez_app33
+          test -s ~/.ssh/known_hosts
+      - name: Publish approved artifact with backup and automatic code rollback
+        run: |
+          package=$(find release -maxdepth 1 -name '*.zip' -print)
+          python deployment/release_pipeline.py deploy --package "$package" --output deployment-result
+      - name: Capture and record verified host on prod
+        run: |
+          python deployment/capture_production.py live-host
+          git fetch origin prod
+          git worktree add prod-tree origin/prod
+          cp -a live-host/api live-host/public live-host/host-manifest.json prod-tree/
+          mkdir -p prod-tree/deployment-records
+          cp deployment-result/deployment.json "prod-tree/deployment-records/${GITHUB_RUN_ID}.json"
+          git -C prod-tree config user.name github-actions[bot]
+          git -C prod-tree config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git -C prod-tree add api public host-manifest.json deployment-records
+          git -C prod-tree commit -m "Record verified production from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git -C prod-tree push origin HEAD:prod
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deployment-evidence
+          path: deployment-result/
+          if-no-files-found: warn
+      - name: Remove runner SSH material
+        if: always()
+        run: rm -f ~/.ssh/cloudez_gca_backend ~/.ssh/codex_cloudez_app33 ~/.ssh/known_hosts

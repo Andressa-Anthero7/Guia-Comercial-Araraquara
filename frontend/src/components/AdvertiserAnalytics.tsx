@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { loadAdvertiserAnalytics, loadAdvertiserAudience, type AdvertiserAudienceReport } from "../api";
 import { useEffect, useRef } from "react";
 import type { AdvertiserPortalData } from "../api";
@@ -178,3 +178,4 @@ export function AdvertiserAnalytics({ businesses, metrics }: Pick<AdvertiserPort
     </section>}
   </section>;
 }
+

@@ -51,9 +51,13 @@ def collect(request):
             return Response(status=400)
     expire_visits()
     key = salted_hmac("guide-visit", f"{session.session_key}:{visit_id}", algorithm="sha256").hexdigest()
+    visitor_hash = salted_hmac("guide-visitor", session.session_key, algorithm="sha256").hexdigest()
     visit, _ = GuideVisit.objects.get_or_create(key=key, defaults={
-        "day": timezone.localdate(), "source": data["source"], "device": data["device"],
+        "day": timezone.localdate(), "hour": timezone.localtime().hour, "visitor_hash": visitor_hash,
+        "source": data["source"], "device": data["device"],
     })
+    if not visit.visitor_hash:
+        GuideVisit.objects.filter(pk=visit.pk, visitor_hash="").update(visitor_hash=visitor_hash)
     updates = {"seconds": Greatest(F("seconds"), Value(seconds))}
     if acted:
         updates["acted"] = True
@@ -72,17 +76,22 @@ def report(request):
     totals = visits.aggregate(total=Count("pk"), passive=Count("pk", filter=Q(acted=False)),
                               active=Count("pk", filter=Q(acted=True)), seconds=Avg("seconds"))
     total = totals["total"]
+    unique_visitors = visits.exclude(visitor_hash="").values("visitor_hash").distinct().count()
     groups = []
     for field, (title, labels) in GROUPS.items():
         counts = {row[field]: row["n"] for row in visits.values(field).annotate(n=Count("pk"))}
         groups.append((title, [(label, counts.get(key, 0)) for key, label in labels.items()]))
-    daily = {row["day"]: row for row in visits.values("day").annotate(n=Count("pk"), active=Count("pk", filter=Q(acted=True)))}
+    daily = {row["day"]: row for row in visits.values("day").annotate(
+        n=Count("pk"),
+        visitors=Count("visitor_hash", filter=~Q(visitor_hash=""), distinct=True),
+        active=Count("pk", filter=Q(acted=True)),
+    )}
     series = []
     for offset in range(days):
         day = today - timedelta(days=offset)
-        row = daily.get(day, {"n": 0, "active": 0})
-        series.append((day, row["n"], row["n"] - row["active"], row["active"]))
-    response = render(request, "core/guide_report.html", {**totals, "days": days, "groups": groups, "series": series,
+        row = daily.get(day, {"n": 0, "visitors": 0, "active": 0})
+        series.append((day, row["n"], row["visitors"], row["n"] - row["active"], row["active"]))
+    response = render(request, "core/guide_report.html", {**totals, "unique_visitors": unique_visitors, "days": days, "groups": groups, "series": series,
         "mean": round(totals["seconds"] or 0), "percent": round(100 * totals["passive"] / total) if total else None})
     response["Cache-Control"] = "private, no-store"
     return response

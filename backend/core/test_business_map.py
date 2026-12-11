@@ -58,7 +58,7 @@ class BusinessMapTests(TestCase):
         self.assertEqual(locate_mock.call_count, 1)
 
     def test_batch_is_bounded_and_rejects_arbitrary_queries(self):
-        for ids in ['', 'abc', '1,2,3,4,5,6,7,8,9', '9' * 20]:
+        for ids in ['', 'abc', ','.join(str(i) for i in range(101)), '9' * 20]:
             self.assertEqual(self.client.get('/api/map/locations/', {'ids': ids}).status_code, 400)
 
     @patch('core.business_map.configuration', return_value={'GOOGLE_MAPS_API_KEY': '', 'GOOGLE_MAPS_MAP_ID': ''})

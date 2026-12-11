@@ -19,7 +19,7 @@ export default defineConfig({
       command: `"${python}" ../backend/run_portal_e2e.py`,
       url: "http://127.0.0.1:8001/api/health/",
       reuseExistingServer: false,
-      timeout: 60000,
+      timeout: 180000,
     },
     {
       command: `"${process.execPath}" node_modules/vite/bin/vite.js --port=3001 --host=127.0.0.1 --strictPort`,

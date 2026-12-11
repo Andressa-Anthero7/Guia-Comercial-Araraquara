@@ -1,4 +1,4 @@
-const { chromium, expect } = require('../frontend/node_modules/@playwright/test');
+﻿const { chromium, expect } = require('../frontend/node_modules/@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const origin = process.argv[2] || 'http://127.0.0.1:8001';
@@ -119,3 +119,4 @@ const output = path.resolve(__dirname, '../docs/records/2026-10-15-google-search
     console.log(JSON.stringify(result, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

@@ -1,3 +1,5 @@
+import uuid
+
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -17,6 +19,40 @@ def make_unique_slug(instance, value):
         counter += 1
 
     return slug
+
+
+class GuideSocialMediaSettings(models.Model):
+    """Global social links and sharing image for the public guide."""
+    facebook_enabled = models.BooleanField(default=True)
+    instagram_enabled = models.BooleanField(default=True)
+    instagram_url = models.URLField(max_length=500, default="https://www.instagram.com/guiacomararaquara/")
+    cover_image = models.TextField(blank=True)
+    share_text = models.CharField(max_length=300, default="Encontre comércios, empresas e serviços em Araraquara no Guia Comercial Araraquara.")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "configuração de mídias sociais do guia"
+        verbose_name_plural = "configurações de mídias sociais do guia"
+
+    def __str__(self):
+        return "Mídias sociais do Guia Comercial Araraquara"
+
+
+class SocialMediaPost(models.Model):
+    caption = models.TextField(blank=True)
+    cta_text = models.CharField(max_length=100)
+    cta_url = models.URLField(max_length=500, blank=True)
+    image_data = models.TextField()
+    share_count = models.PositiveIntegerField(default=0)
+    last_shared_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-pk"]
+
+    def __str__(self):
+        return self.cta_text
 
 
 class TransactionalEmail(models.Model):
@@ -93,6 +129,8 @@ class Tag(models.Model):
 
 
 class Business(models.Model):
+    route_uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     class PlanType(models.TextChoices):
         FREE = "free", "Gratuito"
         PAID = "paid", "Pago"
@@ -216,6 +254,18 @@ class BusinessDailyMetric(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=("business", "day", "event"), name="unique_business_daily_metric")]
+
+
+class BusinessHourlyMetric(models.Model):
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="hourly_metrics")
+    day = models.DateField(db_index=True)
+    hour = models.PositiveSmallIntegerField()
+    event = models.CharField(max_length=24)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("business", "day", "hour", "event"), name="unique_business_hourly_metric")]
+        indexes = [models.Index(fields=("business", "day", "hour"), name="biz_hourly_biz_day_hour_idx")]
 
 
 class FeaturedDirectoryRotation(models.Model):
@@ -373,6 +423,8 @@ class AdvertisingPlan(models.Model):
 
 
 class Advertisement(models.Model):
+    route_uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Rascunho"
         REVIEW = "review", "Em revisao"
@@ -384,6 +436,7 @@ class Advertisement(models.Model):
         Business,
         verbose_name="estabelecimento",
         related_name="advertisements",
+        null=True,
         on_delete=models.CASCADE,
     )
     title = models.CharField("titulo", max_length=180)
@@ -735,6 +788,8 @@ class UsefulNumber(models.Model):
 class GuideVisit(models.Model):
     key = models.CharField(primary_key=True, max_length=64)
     day = models.DateField(db_index=True)
+    hour = models.PositiveSmallIntegerField(null=True, blank=True, db_index=True)
+    visitor_hash = models.CharField(max_length=64, blank=True, default="", db_index=True)
     seconds = models.PositiveIntegerField(default=0)
     acted = models.BooleanField(default=False)
     device = models.CharField(max_length=16)

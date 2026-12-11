@@ -20,6 +20,7 @@ import { PortalStatus } from "./components/PortalStatus";
 import { refreshCategories, useCategories } from "./categories";
 import { normalizeSearch } from "./utils/search";
 import { businessViewUrl, hasBusinessPage, GUIDE_ORIGIN, GUIDE_TITLE, GUIDE_DESCRIPTION, setSearchMetadata, setBusinessMetadata } from "./utils/organicSearch";
+import { startGuideVisitTracking } from "./utils/guideVisitTracking";
 const Backoffice = lazy(() => import("./management/Management").then(module => ({ default: module.Backoffice })));
 const BackofficeLogin = lazy(() => import("./components/BackofficeLogin").then(module => ({ default: module.BackofficeLogin })));
 const AdvertiserLogin = lazy(() => import("./components/AdvertiserLogin").then(module => ({ default: module.AdvertiserLogin })));
@@ -127,6 +128,12 @@ export default function App() {
   };
   const publicBusiness = businesses.find(business => business.slug === businessSlug && (business.status ?? "active") === "active");
   const portalLoadPath = isEventsPage ? "/eventos/" : import.meta.env.DEV && isMapDirectoryView ? "/mapa/" : businessSlug ? `/empresa/${businessSlug}/` : isKnownPage && !sessionArea ? "/" : currentPath;
+  const trackPublicVisit = isKnownPage && !isAdvertiserArea && !isBackofficeArea;
+
+  useEffect(() => {
+    if (!trackPublicVisit) return;
+    return startGuideVisitTracking();
+  }, [currentPath, trackPublicVisit]);
 
   useEffect(() => {
     if (sessionArea) { setSearchMetadata(isAdvertiserArea ? "Área do Anunciante" : "Backoffice", "Área de acesso do Guia Comercial Araraquara.", undefined, true); return; }

@@ -10,7 +10,10 @@ from .models import (Advertiser, AdvertisingPlan, AdvertisingSubscription, Busin
                      BusinessImage, Category, Coupon, Event, Invoice, Review, Tag)
 
 
-@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+@override_settings(
+    PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+)
 class ManagementTests(TestCase):
     @classmethod
     def setUpTestData(cls):

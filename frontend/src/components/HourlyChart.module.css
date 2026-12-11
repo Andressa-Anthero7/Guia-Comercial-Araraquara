@@ -1,0 +1,50 @@
+.hourlyChartWrap {
+  width: 100%;
+}
+.hourlyChartSvg {
+  width: 100%;
+  height: auto;
+  max-height: min(540px, calc(100vh - 220px));
+  max-height: min(540px, calc(100dvh - 220px));
+  display: block;
+}
+.hourlyChartGrid {
+  stroke: #e9ede8;
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+.hourlyChartAxis {
+  fill: #8c9890;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+}
+.hourlyChartPoint {
+  cursor: pointer;
+}
+.hourlyChartHit {
+  pointer-events: all;
+}
+.hourlyChartDot {
+  transition: r 0.15s, fill 0.15s;
+}
+.hourlyChartTooltipRect {
+  pointer-events: none;
+}
+.hourlyChartTooltipDate {
+  fill: #111827;
+}
+.hourlyChartTooltipValue {
+  fill: currentColor;
+}
+.hourlyChartTooltipDetail {
+  fill: #6b7280;
+}
+.hourlyChartEmpty {
+  fill: #9ca3af;
+}
+.hourlyChartHint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+}

@@ -1,0 +1,87 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from deployment import release_pipeline as release
+
+
+class ReleaseTests(unittest.TestCase):
+    def fixture(self, root):
+        for name, text in {
+            'frontend/package.json': '{"version":"1.0.0"}',
+            'frontend/dist/index.html': '<script src="/assets/main.js"></script>',
+            'frontend/dist/assets/main.js': 'console.log("ready")',
+            'frontend/dist/assets/AdvertiserMap-stale.js': 'stale local file',
+            'deployment/release_policy.json': '{"api_files":[],"migrate_core":false}',
+            'deployment/install_backoffice_release.py': '# installer',
+            'deployment/backup_postgresql.py': '# backup',
+            'baseline.json': '{"files":{}}',
+        }.items():
+            path = root/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+    def test_package_has_only_reachable_assets_and_source_commit(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            with patch.object(release, 'ROOT', root), patch.object(release.subprocess, 'check_output', return_value='abc123\n'):
+                release.build(root/'baseline.json', root/'release', 'r1')
+            with zipfile.ZipFile(root/'release/gca-1.0.0-r1.zip') as z:
+                manifest = json.loads(z.read('manifest.json'))
+                self.assertEqual(manifest['source_commit'], 'abc123')
+                self.assertFalse(any('Map' in n for n in z.namelist()))
+                self.assertEqual(release.digest(z.read('public/assets/main.js')), manifest['files']['public/assets/main.js'])
+
+    def test_reachable_map_and_invalid_revision_are_rejected(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            (root/'frontend/dist/index.html').write_text('<script src="/assets/AdvertiserMap-stale.js"></script>')
+            with patch.object(release, 'ROOT', root):
+                with self.assertRaises(ValueError):
+                    release.build(root/'baseline.json', root/'release', 'r1')
+                with self.assertRaises(ValueError):
+                    release.build(root/'baseline.json', root/'release', 'r1; echo injected')
+
+    def rollback_fixture(self, root, changed=False):
+        app = root/'app'
+        app.mkdir()
+        backup = root/'backup'
+        backup.mkdir()
+        (backup/'index.html').write_text('old')
+        (app/'index.html').write_text('unrelated change' if changed else 'new')
+        (app/'new.js').write_text('new asset')
+        stage = root/'deploy-staging/test'
+        stage.mkdir(parents=True)
+        state = {'backup':str(backup), 'before':{'index.html':release.digest(b'old'), 'new.js':None},
+                 'expected':{'index.html':release.digest(b'new'), 'new.js':release.digest(b'new asset')}}
+        (stage/'journal.json').write_text(json.dumps(state))
+        return app
+
+    def test_rollback_restores_files_and_removes_only_release_created_file(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = self.rollback_fixture(root)
+            values = {'APP_ROOT':str(app), 'RELEASE':'test', 'ACTION':'rollback', 'TARGET':'public'}
+            with patch.object(Path, 'home', return_value=root), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit): exec(release.WORKER, values)
+            self.assertEqual((app/'index.html').read_text(), 'old')
+            self.assertFalse((app/'new.js').exists())
+
+    def test_rollback_refuses_to_overwrite_later_changes(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = self.rollback_fixture(root, changed=True)
+            values = {'APP_ROOT':str(app), 'RELEASE':'test', 'ACTION':'rollback', 'TARGET':'public'}
+            with patch.object(Path, 'home', return_value=root):
+                with self.assertRaises(AssertionError): exec(release.WORKER, values)
+            self.assertEqual((app/'index.html').read_text(), 'unrelated change')
+
+
+if __name__ == '__main__': unittest.main()

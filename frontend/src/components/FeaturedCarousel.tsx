@@ -270,3 +270,4 @@ export function FeaturedCarousel({ businesses, onLoadMore, onOpenDetails }: {
     </div>
   </section>;
 }
+

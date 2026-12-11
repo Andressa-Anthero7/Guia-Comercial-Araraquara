@@ -22,3 +22,7 @@ venv/
 backend/gca_venv/
 backend/db.sqlite3
 backend/staticfiles/
+runtime-cache/
+test-results/
+output/
+backend/backoffice_frontend/

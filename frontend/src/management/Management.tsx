@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandLogo } from "../components/BrandLogo";
+import { BusinessCard } from "../components/BusinessCard";
 import { Faq } from "../components/Faq";
 import {
   ArrowLeft,
@@ -19,6 +20,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Share2,
   Upload,
   X,
 } from "lucide-react";
@@ -26,6 +28,7 @@ import { BackofficeSession, ensureCsrf, mapBusiness, request } from "../api";
 import { Business } from "../types";
 import { NotificationCenter } from "../components/NotificationCenter";
 import { AnalyticsDashboard } from "./AnalyticsDashboard";
+import { SocialMediaHub } from "./SocialMediaHub";
 import { AdvertiserOnboarding } from "../components/AdvertiserOnboarding";
 import { BusinessManagementModal } from "../components/BusinessManagementModal";
 import { optimizeImageFile, parseTags } from "../utils/content";
@@ -89,16 +92,30 @@ const errorMessage = (error: unknown) =>
     : "Não foi possível concluir a operação.";
 const routePath = (key: string, id?: any) =>
   `/backoffice/gestao/${key}${id == null ? "" : `/${encodeURIComponent(id)}`}`;
-const currentRoute = () => {
+const uuidV4 = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+const draftAddress = (ad: RecordData) =>
+  `${routePath("advertisements", "novo")}=${ad.route_uuid}/${ad.business_route_uuid ? `estabelecimento=${ad.business_route_uuid}/` : ""}`;
+const advertisementDraftPath = new RegExp(`^novo=(${uuidV4})(?:/estabelecimento=(${uuidV4}))?$`, "i");
+const currentRoute = (): { key: string; id: string; draftBusiness?: string; draft?: boolean; editorKey: string } => {
   const parts = location.pathname.split("/").filter(Boolean);
+  const editorKey = location.pathname;
+  if (parts[1] === "gestao" && parts[2] === "advertisements" && parts[3]?.startsWith("novo=")) {
+    const match = advertisementDraftPath.exec(parts.slice(3).join("/"));
+    return { key: "advertisements", id: match?.[1].toLowerCase() ?? "invalid", draftBusiness: match?.[2]?.toLowerCase(), draft: true, editorKey };
+  }
+  if (parts[1] === "gestao" && parts[2] === "advertisements" && parts[3] === "novo" && parts.length > 4) {
+    return { key: "advertisements", id: "invalid", draft: true, editorKey };
+  }
   if (parts[1] === "gestao")
     return {
       key: parts[2] || "dashboard",
+      editorKey,
       id: parts[3] ? decodeURIComponent(parts[3]) : "",
     };
   if (parts[1] === "estabelecimentos")
-    return { key: "businesses", id: parts[2] || "" };
+    return { key: "businesses", id: parts[2] || "", editorKey };
   return {
+    editorKey,
     key:
       (
         {
@@ -167,6 +184,11 @@ export function Backoffice(props: Props) {
             <BarChart3 size={17} />Analytics
             <ChevronRight size={14} />
           </button>
+          <button className={route.key === "social-media" ? "selected" : ""} onClick={() => navigate("social-media")}>
+            <Share2 size={17} />Mídias Sociais
+            <span className="mg-nav-badge">Novo</span>
+            <ChevronRight size={14} />
+          </button>
           {[...new Set(resources.map((item) => item.group))].map((group) => (
             <div key={group}>
               <p className="mg-nav-group">{group}</p>
@@ -205,6 +227,7 @@ export function Backoffice(props: Props) {
             <span className="mg-breadcrumb">
               Gestão <span>/</span>{" "}
                 {resource?.title || (route.key === "faq" ? "Ajuda e FAQ" : "") || (route.key === "analytics" ? "Analytics" : "") ||
+                (route.key === "social-media" ? "Mídias Sociais" : "") ||
                 (route.key === "onboarding"
                   ? "Novo anunciante"
                   : "Visão geral")}
@@ -232,6 +255,7 @@ export function Backoffice(props: Props) {
         <main id="management-content" className={route.key === "analytics" ? "management-content-analytics" : undefined}>
           {route.key === "faq" && <Faq profile="team" superuser={!!props.session.is_superuser} />}
           {route.key === "analytics" && <AnalyticsDashboard key={route.id || "default"} />}
+          {route.key === "social-media" && <SocialMediaHub />}
           {route.key === "dashboard" && (
             <Dashboard
               navigate={navigate}
@@ -243,6 +267,15 @@ export function Backoffice(props: Props) {
               key={resource.key}
               resource={resource}
               recordId={route.id}
+              draftBusiness={route.draftBusiness}
+              draftRoute={!!route.draft}
+              editorKey={route.editorKey}
+              onDraftAddress={(item) => {
+                const path = draftAddress(item);
+                if (location.pathname === path) return;
+                history.replaceState(history.state, "", path + location.search + location.hash);
+                setRoute({ ...currentRoute(), editorKey: route.editorKey });
+              }}
               navigate={navigate}
               superuser={!!props.session.is_superuser}
               onChanged={changed}
@@ -257,7 +290,7 @@ export function Backoffice(props: Props) {
               }}
             />
           )}
-          {!resource && !["dashboard", "onboarding", "analytics"].includes(route.key) && (
+          {!resource && !["dashboard", "onboarding", "analytics", "social-media"].includes(route.key) && (
             <div className="mg-empty">
               <h1>Módulo não encontrado</h1>
               <button onClick={() => navigate("dashboard")}>
@@ -458,6 +491,15 @@ function initialValues(resource: Resource, record?: RecordData): RecordData {
         record?.[field.key] ??
         field.initial ??
         (field.type === "checkbox" ? false : "");
+      if (resource.key === "advertisements" && field.key === "call_to_action" && !String(value).trim()) {
+        value = field.initial;
+      }
+      if (resource.key === "advertisements" && !record && field.key === "starts_at") {
+        const now = new Date();
+        value = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 10);
+      }
       if (record && field.key === "images")
         value = (record.gallery_images ?? record.images ?? []).map(
           (item: any) => (typeof item === "string" ? item : item.image),
@@ -511,15 +553,44 @@ function displayValue(
   return value === "" || value == null ? "—" : String(value);
 }
 
+function AdvertisementDraftStarter({ onCreated }: { onCreated: (item: RecordData) => void }) {
+  const pending = useRef<Promise<RecordData> | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    pending.current ??= ensureCsrf().then(() => request<RecordData>(apiPath("advertisements", "iniciar"), { method: "POST" }));
+    pending.current.then((draft) => { if (active) onCreated(draft); }, (reason) => {
+      if (active) setError(errorMessage(reason));
+    });
+    return () => { active = false; };
+  }, [onCreated, attempt]);
+  return <div className="mg-panel" role="status">{error || "Criando rascunho…"}{error && (
+    <button type="button" className="mg-secondary" onClick={() => {
+      pending.current = null;
+      setError("");
+      setAttempt(attempt + 1);
+    }}>Tentar novamente</button>
+  )}</div>;
+}
+
 function ResourceManager({
   resource,
   recordId,
+  draftBusiness,
+  draftRoute,
+  editorKey,
+  onDraftAddress,
   navigate,
   superuser,
   onChanged,
 }: {
   resource: Resource;
   recordId: string;
+  draftBusiness?: string;
+  draftRoute: boolean;
+  editorKey: string;
+  onDraftAddress: (item: RecordData) => void;
   navigate: (key: string, id?: any) => void;
   superuser: boolean;
   onChanged: (key: string, item: RecordData) => void;
@@ -568,7 +639,7 @@ function ResourceManager({
     void load();
   }, [load]);
   const record = rows.find(
-    (item) => String(item[resource.lookup || "id"]) === recordId,
+    (item) => (draftRoute ? item.route_uuid : String(item[resource.lookup || "id"])) === recordId,
   );
   const filtered = useMemo(
     () =>
@@ -658,7 +729,12 @@ function ResourceManager({
     }
   };
   if (recordId && !loading && !error) {
-    if (recordId !== "novo" && !record)
+    if (resource.key === "advertisements" && recordId === "novo")
+      return <AdvertisementDraftStarter onCreated={(item) => {
+        setRows((rows) => [item, ...rows.filter((row) => row.id !== item.id)]);
+        onDraftAddress(item);
+      }} />;
+    if ((recordId !== "novo" && !record) || (draftRoute && record?.status !== "draft") || (draftBusiness && record?.business_route_uuid !== draftBusiness))
       return (
         <div className="mg-empty">
           <h1>Cadastro não encontrado</h1>
@@ -667,15 +743,25 @@ function ResourceManager({
       );
     return (
       <RecordEditor
-        key={`${resource.key}-${recordId}`}
+        key={editorKey}
         resource={resource}
         record={record}
+        resumeDraft={draftRoute || (resource.key === "advertisements" && record?.business === null)}
+        chooseBusiness={draftRoute ? !draftBusiness : !record?.business}
+        resourceRows={rows}
         references={references}
         superuser={superuser}
         onCancel={() => navigate(resource.key)}
+        onDraftSaved={(item) => {
+          setRows((rows) => rows.some((row) => row.id === item.id)
+            ? rows.map((row) => row.id === item.id ? item : row)
+            : [item, ...rows]);
+          onChanged(resource.key, item);
+          onDraftAddress(item);
+        }}
         onSaved={(item) => {
           setRows((rows) =>
-            record
+            rows.some((row) => row.id === item.id)
               ? rows.map((row) => (row.id === item.id ? item : row))
               : [item, ...rows],
           );
@@ -972,28 +1058,61 @@ function ResourceManager({
 function RecordEditor({
   resource,
   record,
+  resumeDraft,
+  chooseBusiness,
+  resourceRows,
   references,
   superuser,
   onCancel,
+  onDraftSaved,
   onSaved,
 }: {
   resource: Resource;
   record?: RecordData;
+  resumeDraft: boolean;
+  chooseBusiness: boolean;
+  resourceRows: RecordData[];
   references: Record<string, RecordData[]>;
   superuser: boolean;
   onCancel: () => void;
+  onDraftSaved: (item: RecordData) => void;
   onSaved: (item: RecordData) => void;
 }) {
-  const initial = useMemo(
-    () => initialValues(resource, record),
-    [resource, record],
-  );
+  const [initial] = useState(() => initialValues(resource, record));
   const [form, setForm] = useState(initial);
+  const [advertisementStatus, setAdvertisementStatus] = useState(String(initial.status || "draft"));
+  const [indefinitePublication, setIndefinitePublication] = useState(!initial.ends_at);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const isNewAdvertisement = resource.key === "advertisements" && (!record || resumeDraft);
+  const [autoDraftStatus, setAutoDraftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [autoDraftError, setAutoDraftError] = useState("");
+  const autoDraftId = useRef<number | null>(resumeDraft ? record?.id : null);
+  const editorOpen = useRef(true);
+  useEffect(() => {
+    editorOpen.current = true;
+    return () => { editorOpen.current = false; };
+  }, []);
+  const autoDraftBusy = useRef(false);
+  const autoDraftQueued = useRef(false);
+  const autoDraftForm = useRef(form);
+  const autoDraftTimer = useRef<number | undefined>(undefined);
+  const autoDraftCallback = useRef(onDraftSaved);
+  autoDraftForm.current = form;
+  autoDraftCallback.current = onDraftSaved;
   const isEventCreation = resource.key === "events" && !record;
   const [eventStepIndex, setEventStepIndex] = useState(0);
+  const [advertisementStep, setAdvertisementStep] = useState(chooseBusiness ? 0 : 1);
+  const selectingBusiness = resource.key === "advertisements" && advertisementStep === 0 && !!form.business;
+  const selectedBusiness = selectingBusiness
+    ? references.businesses?.find((business) => String(business.id) === String(form.business))
+    : undefined;
+  const existingAds = selectedBusiness ? resourceRows.filter((ad) =>
+    ad.id !== record?.id && ad.status !== "ended" && String(ad.business) === String(selectedBusiness.id)
+  ) : [];
+  const adLimit = selectedBusiness?.benefits?.max_ads;
+  const limitReached = typeof adLimit === "number" && existingAds.length >= adLimit;
   const eventWizardSteps = [
     {
       title: "Sobre o evento",
@@ -1022,27 +1141,88 @@ function RecordEditor({
       .filter((field): field is Field => !!field),
   }));
   const readonly = resource.privileged && (!superuser || record?.is_superuser);
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial) ||
+    (resource.key === "advertisements" && advertisementStatus !== String(initial.status || "draft"));
   useEffect(() => {
     const warn = (event: Event) => {
-      if (dirty && !saving && !confirm("Descartar as alterações não salvas?"))
+      if (dirty && !(isNewAdvertisement && autoDraftStatus === "saved") && !saving && !confirm("Descartar as alterações não salvas?"))
         event.preventDefault();
     };
     addEventListener("management-navigate", warn);
     return () => removeEventListener("management-navigate", warn);
-  }, [dirty, saving]);
+  }, [dirty, saving, isNewAdvertisement, autoDraftStatus]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) {
+      if (dirty && !(isNewAdvertisement && autoDraftStatus === "saved")) {
         event.preventDefault();
         event.returnValue = "";
       }
     };
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
-  }, [dirty]);
-  const change = (key: string, value: any) =>
+  }, [dirty, isNewAdvertisement, autoDraftStatus]);
+  const change = (key: string, value: any) => {
+    if (isNewAdvertisement) {
+      setAutoDraftStatus("idle");
+      setAutoDraftError("");
+    }
     setForm((previous) => ({ ...previous, [key]: value }));
+  };
+  useEffect(() => {
+    if (!isNewAdvertisement || advertisementStep === 0 || readonly || form === initial || !form.business || !String(form.title || "").trim()) return;
+    autoDraftTimer.current = window.setTimeout(() => {
+      autoDraftQueued.current = true;
+      if (autoDraftBusy.current) return;
+      void (async () => {
+        autoDraftBusy.current = true;
+        setAutoDraftStatus("saving");
+        try {
+          while (autoDraftQueued.current) {
+            autoDraftQueued.current = false;
+            setAutoDraftStatus("saving");
+            const snapshot = autoDraftForm.current;
+            if (!snapshot.business || !String(snapshot.title || "").trim()) break;
+            const payload: RecordData = {};
+            for (const field of resource.fields) {
+              if (field.key === "media") {
+                const media = snapshot.media?.[0];
+                const isUploaded = media?.media_type === "image"
+                  ? media.file_data?.startsWith("data:image/webp;base64,")
+                  : media?.media_type === "video" && media.file_data?.startsWith("data:video/");
+                if (isUploaded) payload.media = [media];
+                else if (autoDraftId.current && Array.isArray(snapshot.media) && snapshot.media.length === 0) payload.media = [];
+                continue;
+              }
+              if (field.privileged && !superuser) continue;
+              let value = snapshot[field.key];
+              if (field.type === "datetime-local" && value) value = new Date(value).toISOString();
+              if (value === "" && field.nullable) value = null;
+              payload[field.key] = value;
+            }
+            payload.status = "draft";
+            await ensureCsrf();
+            const savedDraft = await request<RecordData>(
+              apiPath(resource.key, autoDraftId.current ?? undefined),
+              { method: autoDraftId.current ? "PATCH" : "POST", body: JSON.stringify(payload) },
+            );
+            if (!editorOpen.current) return;
+            autoDraftId.current = savedDraft.id;
+            autoDraftCallback.current(savedDraft);
+            setAutoDraftError("");
+            setAutoDraftStatus("saved");
+          }
+        } catch (draftError) {
+          setAutoDraftStatus("error");
+          setAutoDraftError(errorMessage(draftError));
+        } finally {
+          autoDraftBusy.current = false;
+        }
+      })();
+    }, 900);
+    return () => {
+      if (autoDraftTimer.current !== undefined) window.clearTimeout(autoDraftTimer.current);
+    };
+  }, [form, initial, isNewAdvertisement, advertisementStep, readonly, resource, superuser]);
   const moveEventStep = (index: number) => {
     setError("");
     setEventStepIndex(index);
@@ -1059,10 +1239,36 @@ function RecordEditor({
     }
     moveEventStep(eventStepIndex + 1);
   };
+  const continueAdvertisementStep = async () => {
+    if (!form.business) {
+      setError("Escolha o estabelecimento para continuar.");
+      return;
+    }
+    setError("");
+    if (resumeDraft && (String(record?.business ?? "") !== String(form.business) || !currentRoute().draftBusiness)) {
+      setSaving(true);
+      try {
+        await ensureCsrf();
+        const saved = await request<RecordData>(apiPath(resource.key, record!.id), {
+          method: "PATCH", body: JSON.stringify({ business: form.business }),
+        });
+        if (!editorOpen.current) return;
+        onDraftSaved(saved);
+      } catch (reason) {
+        setError(errorMessage(reason));
+        return;
+      } finally {
+        setSaving(false);
+      }
+    }
+    setAdvertisementStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const cancel = onCancel;
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (saving || uploading || readonly) return;
+    if (saving || uploading || readonly || autoDraftBusy.current) return;
+    if (autoDraftTimer.current !== undefined) window.clearTimeout(autoDraftTimer.current);
     if (isEventCreation) {
       const missing = resource.fields.filter(
         (field) => field.required && (form[field.key] == null || String(form[field.key]).trim() === ""),
@@ -1071,6 +1277,19 @@ function RecordEditor({
         setError(`Preencha os campos obrigat\u00f3rios: ${missing.map((field) => field.label).join(", ")}.`);
         setEventStepIndex(0);
         return;
+      }
+    }
+    if (resource.key === "advertisements") {
+      const changedMedia = JSON.stringify(form.media) !== JSON.stringify(initial.media);
+      if (!record || changedMedia) {
+        const media = form.media?.[0];
+        const validUpload = media?.media_type === "image"
+          ? media.file_data?.startsWith("data:image/webp;base64,")
+          : media?.media_type === "video" && media.file_data?.startsWith("data:video/");
+        if (!validUpload || form.media.length !== 1) {
+          setError("Envie uma foto ou um vídeo para o anúncio antes de salvar.");
+          return;
+        }
       }
     }
     setSaving(true);
@@ -1093,6 +1312,10 @@ function RecordEditor({
           value = new Date(value).toISOString();
         if (value === "" && field.nullable) value = null;
         payload[field.key] = value;
+      }
+      if (resource.key === "advertisements") {
+        payload.status = advertisementStatus;
+        if (indefinitePublication) payload.ends_at = null;
       }
       if (resource.key === "businesses") {
         const limit = form.plan_type === "paid" ? 5 : 1;
@@ -1123,9 +1346,10 @@ function RecordEditor({
           );
       }
       await ensureCsrf();
+      const currentId = record?.[resource.lookup || "id"] ?? autoDraftId.current ?? undefined;
       const item = await request<RecordData>(
-        apiPath(resource.key, record?.[resource.lookup || "id"]),
-        { method: record ? "PATCH" : "POST", body: JSON.stringify(payload) },
+        apiPath(resource.key, currentId),
+        { method: currentId ? "PATCH" : "POST", body: JSON.stringify(payload) },
       );
       onSaved(item);
     } catch (error) {
@@ -1145,6 +1369,7 @@ function RecordEditor({
     const disabled =
       !!readonly ||
       (!!field.privileged && !superuser) ||
+      (isNewAdvertisement && field.key === "starts_at") ||
       (resource.key === "businesses" &&
         form.plan_type !== "paid" &&
         [
@@ -1237,7 +1462,7 @@ function RecordEditor({
         <ImageInput
           id={id}
           value={form[field.key]}
-          showUrl={resource.key !== "events" || field.key !== "image_url"}
+          showUrl={resource.key !== "events" && resource.key !== "advertisements"}
           disabled={disabled}
           onChange={(value) => change(field.key, value)}
           onError={setError}
@@ -1388,6 +1613,11 @@ function RecordEditor({
       )}
       {fieldControl(field)}
       {field.hint && <small>{field.hint}</small>}
+      {resource.key === "advertisements" && field.key === "short_description" && (
+        <small className="advertisement-character-count" aria-live="polite">
+          {String(form.short_description || "").length}/40 caracteres
+        </small>
+      )}
       {resource.key === "businesses" &&
         field.key === "public_subdomain" &&
         form.plan_type === "paid" &&
@@ -1418,7 +1648,7 @@ function RecordEditor({
         <div>
           <p className="mg-eyebrow">{resource.title}</p>
           <h1>
-            {record
+            {record && !(isNewAdvertisement && !record.title)
               ? record[resource.labelKey] || `Editar ${resource.singular}`
               : newLabel(resource)}
           </h1>
@@ -1427,7 +1657,9 @@ function RecordEditor({
               ? "Preencha os dados em etapas. No final, revise tudo antes de cadastrar."
               : readonly
               ? "Consulta do cadastro. Esta conta não permite alterações neste registro."
-              : "Confira os dados e salve as alterações."}
+              : isNewAdvertisement
+                ? "Escolha o estabelecimento e prepare o anúncio em duas etapas. O rascunho é salvo automaticamente."
+                : "Confira os dados e salve as alterações."}
           </p>
         </div>
         {resource.key === "businesses" &&
@@ -1444,6 +1676,87 @@ function RecordEditor({
           )}
       </div>
       <fieldset disabled={saving || uploading} className="mg-editor-fields">
+        {resource.key === "advertisements" && (
+          <div className="advertisement-onboarding">
+            <div className="advertisement-step-progress">
+              <div><span>Etapa {advertisementStep + 1} de 2</span><strong>{advertisementStep === 0 ? "Estabelecimento" : "Conteúdo do anúncio"}</strong></div>
+              <div className="event-wizard-progress-track" role="progressbar" aria-label="Etapas do cadastro do anúncio" aria-valuemin={0} aria-valuemax={2} aria-valuenow={advertisementStep + 1}><span style={{ width: `${(advertisementStep + 1) * 50}%` }} /></div>
+            </div>
+            {advertisementStep === 0 ? (
+              <section className="mg-panel advertisement-step-one">
+                <div className="mg-panel-heading"><div><h2>1. Escolha o estabelecimento</h2><p>O anúncio ficará vinculado a esta empresa.</p></div></div>
+                <div className="mg-form-grid">{resource.fields.filter((field) => field.key === "business").map(renderField)}</div>
+                {limitReached && (
+                  <div className="advertisement-onboarding-tip" role="status">
+                    <strong>{selectedBusiness?.name} já atingiu o limite do plano.</strong>
+                    <p>{adLimit === 1 ? "O plano permite um anúncio por vez." : `O plano permite até ${adLimit} anúncios por vez.`} Para criar outro, encerre um dos anúncios abaixo ou escolha outro estabelecimento.</p>
+                    <ul>{existingAds.map((ad) => (
+                      <li key={ad.id}><a href={ad.status === "draft"
+                        ? draftAddress(ad)
+                        : routePath("advertisements", ad.id)}>
+                        Abrir {ad.title || "rascunho sem título"}
+                      </a></li>
+                    ))}</ul>
+                  </div>
+                )}
+                <div className="advertisement-onboarding-tip"><strong>Antes de continuar</strong><p>Confira se escolheu a empresa certa. Logomarca, capa, endereço e contatos vêm do cadastro do estabelecimento e são gerenciados por lá.</p></div>
+              </section>
+            ) : (
+              <div className="advertisement-step-layout">
+                <section className="mg-panel advertisement-step-two">
+                  <div className="mg-panel-heading"><div><h2>2. Monte o anúncio</h2><p>Adicione o conteúdo e confira a prévia do card ao lado.</p></div></div>
+                  <div className="mg-form-grid">
+                    {grouped.flatMap((group) => group.fields.filter((field) => !["business", "media", "status", "ends_at"].includes(field.key))).map(renderField)}
+                    <div className="mg-field advertisement-publication-end">
+                      <span className="advertisement-publication-label">Fim da publicação</span>
+                      <label className="mg-checkbox" htmlFor="advertisement-indefinite">
+                        <input
+                          id="advertisement-indefinite"
+                          type="checkbox"
+                          checked={indefinitePublication}
+                          onChange={(event) => {
+                            setIndefinitePublication(event.target.checked);
+                            if (event.target.checked) change("ends_at", "");
+                          }}
+                        />
+                        <span>Indeterminado</span>
+                      </label>
+                      {!indefinitePublication && resource.fields.filter((field) => field.key === "ends_at").map((field) => renderField({ ...field, required: true }))}
+                    </div>
+                  </div>
+                </section>
+                <aside className="advertisement-step-aside">
+                  <div className="mg-panel advertisement-preview-panel">
+                    <div className="advertisement-upload-container">
+                      {resource.fields.filter((field) => field.key === "media").map((field) => <div key={field.key}>{fieldControl(field)}</div>)}
+                    </div>
+                    <div className="mg-panel-heading advertisement-card-preview-heading"><div><h3>Prévia do card</h3><span>O título do anúncio aparece no card</span></div></div>
+                    <div className="advertisement-preview-container">
+                      <AdvertisementCardPreview
+                        businessRecord={references.businesses?.find((item) => String(item.id) === String(form.business))}
+                        title={String(form.title || "Título do anúncio")}
+                        shortDescription={String(form.short_description || "Chamada curta")}
+                        description={String(form.description || "")}
+                        callToAction={String(form.call_to_action || "")}
+                        featured={!!form.is_featured}
+                        media={form.media?.[0]}
+                      />
+                    </div>
+                  </div>
+                  <section className="mg-panel advertisement-onboarding-tips">
+                    <div className="mg-panel-heading"><div><h2>Dicas para esta etapa</h2><span>Orientações rápidas para a equipe</span></div></div>
+                    <ul>
+                      <li><strong>Imagem:</strong> use uma foto nítida ou vídeo curto. A prévia mostra como a mídia ficará no card.</li>
+                      <li><strong>Anúncio principal:</strong> define qual campanha atualiza o conteúdo público da empresa.</li>
+                      <li><strong>Destaque:</strong> posiciona a empresa na área de destaques e depende de plano pago.</li>
+                      <li><strong>Rascunho:</strong> depois de preencher o título, o sistema salva seu progresso automaticamente.</li>
+                    </ul>
+                  </section>
+                </aside>
+              </div>
+            )}
+          </div>
+        )}
         {isEventCreation && (
           <div className="event-wizard">
             <div className="event-wizard-progress">
@@ -1519,45 +1832,13 @@ function RecordEditor({
             )}
           </div>
         )}
-        {!isEventCreation && grouped.map((group) => (
+        {!isEventCreation && resource.key !== "advertisements" && grouped.map((group) => (
           <section key={group.name} className="mg-panel">
             <div className="mg-panel-heading">
               <h2>{group.name}</h2>
             </div>
             <div className="mg-form-grid">
-              {group.fields.map((field) => (
-                <div
-                  key={field.key}
-                  className={`mg-field ${["textarea", "gallery", "media"].includes(field.type || "") || (resource.key === "events" && ["image_url", "gallery_images"].includes(field.key)) ? "wide" : ""}`}
-                >
-                  {field.type !== "checkbox" && (
-                    <label htmlFor={`manage-${field.key}`}>
-                      {field.label}
-                      {field.required && <span aria-hidden="true"> *</span>}
-                    </label>
-                  )}
-                  {fieldControl(field)}
-                  {field.hint && <small>{field.hint}</small>}
-                  {resource.key === "businesses" &&
-                    field.key === "public_subdomain" &&
-                    form.plan_type === "paid" &&
-                    form.public_subdomain && (
-                      <small className="mg-url">
-                        https://{form.public_subdomain}.guiacomararaquara.com.br
-                      </small>
-                    )}
-                  {resource.key === "businesses" &&
-                    field.key === "plan_type" &&
-                    form.plan_type === "free" &&
-                    initial.plan_type === "paid" && (
-                      <p className="mg-warning">
-                        Ao salvar como gratuito, o subdomínio, o destaque e as
-                        integrações de marketing serão desativados. A galeria
-                        deve ficar com uma imagem.
-                      </p>
-                    )}
-                </div>
-              ))}
+              {group.fields.map(renderField)}
             </div>
           </section>
         ))}
@@ -1581,7 +1862,13 @@ function RecordEditor({
       )}
       <div className="mg-savebar">
         <span>
-          {dirty
+          {isNewAdvertisement && autoDraftError
+            ? `Rascunho ainda não salvo: ${autoDraftError}`
+            : isNewAdvertisement && autoDraftStatus === "saving"
+              ? "Salvando rascunho automaticamente…"
+              : isNewAdvertisement && autoDraftStatus === "saved"
+                ? "Rascunho salvo automaticamente"
+                : dirty
             ? "Alterações ainda não salvas"
             : record?.updated_at
               ? `Atualizado em ${new Date(record.updated_at).toLocaleString("pt-BR")}`
@@ -1592,26 +1879,60 @@ function RecordEditor({
             type="button"
             className="mg-secondary"
             onClick={cancel}
-            disabled={saving || uploading}
+            disabled={saving || uploading || autoDraftStatus === "saving"}
           >
             Cancelar
           </button>
+          {resource.key === "advertisements" && (
+            <label className="advertisement-status-control" htmlFor="advertisement-status">
+              <span>Situação</span>
+              <select
+                id="advertisement-status"
+                value={advertisementStatus}
+                disabled={readonly || saving || uploading || autoDraftStatus === "saving"}
+                onChange={(event) => setAdvertisementStatus(event.target.value)}
+              >
+                {resource.fields.find((field) => field.key === "status")?.options?.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {isEventCreation && eventStepIndex > 0 && (
             <button
               type="button"
               className="mg-secondary"
               onClick={() => moveEventStep(eventStepIndex - 1)}
-              disabled={saving || uploading}
+              disabled={saving || uploading || autoDraftStatus === "saving"}
             >
               Voltar
             </button>
           )}
-          {isEventCreation && eventStepIndex < eventWizardSteps.length ? (
+          {resource.key === "advertisements" && advertisementStep > 0 && (
+            <button
+              type="button"
+              className="mg-secondary"
+              onClick={() => setAdvertisementStep(0)}
+              disabled={saving || uploading || autoDraftStatus === "saving"}
+            >
+              Voltar
+            </button>
+          )}
+          {resource.key === "advertisements" && advertisementStep === 0 ? (
+            <button
+              type="button"
+              className="mg-primary"
+              onClick={continueAdvertisementStep}
+              disabled={saving || uploading || limitReached}
+            >
+              Continuar
+            </button>
+          ) : isEventCreation && eventStepIndex < eventWizardSteps.length ? (
             <button
               type="button"
               className="mg-primary"
               onClick={continueEventStep}
-              disabled={saving || uploading}
+              disabled={saving || uploading || autoDraftStatus === "saving"}
             >
               Continuar
             </button>
@@ -1627,7 +1948,7 @@ function RecordEditor({
                   ? "Processando imagem…"
                   : isEventCreation
                     ? "Cadastrar Evento"
-                    : "Salvar cadastro"}
+                    : resource.key === "advertisements" ? "Salvar anúncio" : "Salvar cadastro"}
             </button>
           )}
         </div>
@@ -1983,20 +2304,66 @@ function MediaInput({
   onBusy: (busy: boolean) => void;
 }) {
   const media = field.type === "media";
+  const [feedback, setFeedback] = useState("");
+  const [reading, setReading] = useState(false);
+  const upload = async (file: File, index: number) => {
+    setReading(true);
+    onBusy(true);
+    setFeedback("Preparando arquivo…");
+    try {
+      const photo = file.type.startsWith("image/");
+      let data: string;
+      if (photo) {
+        data = await optimizeImageFile(file);
+      } else {
+        if (!["video/mp4", "video/webm"].includes(file.type)) throw new Error("Escolha uma foto ou um vídeo MP4 ou WebM.");
+        if (file.size > 8 * 1024 * 1024) throw new Error("O vídeo deve ter até 8 MB.");
+        data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error("Não foi possível ler o vídeo."));
+          reader.readAsDataURL(file);
+        });
+      }
+      const next = [...value];
+      next[index] = { alt_text: "", caption: "", order: index, ...value[index], media_type: photo ? "image" : "video", file_data: data };
+      onChange(next);
+      setFeedback("");
+    } catch (reason) {
+      setFeedback(errorMessage(reason));
+    } finally {
+      onBusy(false);
+      setReading(false);
+    }
+  };
   const change = (index: number, update: any) =>
     onChange(
       value.map((item, position) => (position === index ? update : item)),
     );
   return (
     <div className="mg-gallery" id={`manage-${field.key}`}>
-      {(value || []).map((item, index) => (
+      {(media && !value.length ? [null] : value).map((item, index) => (
         <div className="mg-gallery-item" key={index}>
+          {media && <label className="ad-upload-picker">
+            <Upload size={22} aria-hidden="true" />
+            <span>
+              <strong>{item?.file_data ? "Trocar foto ou vídeo" : "Escolher foto ou vídeo"}</strong>
+              <small id={`ad-upload-help-${index}`}>Foto até 10 MB · Convertida em WebP até 1280 px<br />Vídeo MP4 ou WebM até 8 MB</small>
+            </span>
+            <input type="file" accept="image/*,video/mp4,video/webm" disabled={disabled || reading}
+              aria-label={item?.file_data ? "Trocar foto ou vídeo do anúncio" : "Escolher foto ou vídeo do anúncio"}
+              aria-describedby={`ad-upload-help-${index}`}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void upload(file, index);
+              }} />
+          </label>}
+          {item != null && <>
           <div className="mg-gallery-header">
-            <strong>
-              {media ? "Mídia" : "Imagem"} {index + 1}
-            </strong>
+            {!media && <strong>Imagem {index + 1}</strong>}
             <div>
-              <button
+              {!media && <button
                 type="button"
                 disabled={disabled || index === 0}
                 onClick={() => {
@@ -2009,65 +2376,38 @@ function MediaInput({
                 }}
               >
                 Mover acima
-              </button>
+              </button>}
               <button
                 type="button"
                 className="mg-danger-link"
-                disabled={disabled}
-                onClick={() =>
-                  onChange(value.filter((_, position) => position !== index))
-                }
+                disabled={disabled || reading}
+                onClick={() => {
+                  setFeedback("");
+                  onChange(value.filter((_, position) => position !== index));
+                }}
               >
                 Remover
               </button>
             </div>
           </div>
-          {media && (
-            <label>
-              Tipo
-              <select
-                value={item.media_type}
-                disabled={disabled}
-                onChange={(event) =>
-                  change(index, { ...item, media_type: event.target.value })
-                }
-              >
-                <option value="image">Imagem</option>
-                <option value="video">Vídeo</option>
-              </select>
-            </label>
-          )}
-          {!media || item.media_type === "image" ? (
+          {!media && (
             <ImageInput
               id={`${field.key}-${index}`}
+              showUrl
               disabled={disabled}
-              value={media ? item.file_data : item}
-              onChange={(value) =>
-                change(index, media ? { ...item, file_data: value } : value)
-              }
+              value={item}
+              onChange={(value) => change(index, value)}
               onError={onError}
               onBusy={onBusy}
             />
-          ) : (
-            <label>
-              Link do vídeo
-              <input
-                type="url"
-                required
-                disabled={disabled}
-                value={item.file_data}
-                onChange={(event) =>
-                  change(index, { ...item, file_data: event.target.value })
-                }
-              />
-            </label>
           )}
           {media && (
-            <>
+            <details className="ad-upload-details">
+              <summary>Texto alternativo e legenda</summary>
               <label>
                 Texto alternativo
                 <input
-                  disabled={disabled}
+                  disabled={disabled || reading}
                   value={item.alt_text || ""}
                   onChange={(event) =>
                     change(index, { ...item, alt_text: event.target.value })
@@ -2077,39 +2417,77 @@ function MediaInput({
               <label>
                 Legenda
                 <input
-                  disabled={disabled}
+                  disabled={disabled || reading}
                   value={item.caption || ""}
                   onChange={(event) =>
                     change(index, { ...item, caption: event.target.value })
                   }
                 />
               </label>
-            </>
+            </details>
           )}
+          </>}
         </div>
       ))}
-      <button
-        type="button"
-        className="mg-secondary"
-        disabled={disabled || value.length >= (field.maxItems ?? 10)}
-        onClick={() =>
-          onChange([
-            ...value,
-            media
-              ? {
-                  media_type: "image",
-                  file_data: "",
-                  alt_text: "",
-                  caption: "",
-                  order: value.length,
-                }
-              : "",
-          ])
-        }
-      >
-        <Plus size={16} />
-        Adicionar {media ? "mídia" : "imagem"}
-      </button>
+      {media && feedback && <small role="status">{feedback}</small>}
+      {!media && value.length < (field.maxItems ?? 10) && (
+        <button type="button" className="mg-secondary" disabled={disabled} onClick={() => onChange([...value, ""])}><Plus size={16} />Adicionar imagem</button>
+      )}
     </div>
+  );
+}
+
+function AdvertisementCardPreview({
+  businessRecord,
+  title,
+  shortDescription,
+  description,
+  callToAction,
+  featured,
+  media,
+}: {
+  businessRecord?: RecordData;
+  title: string;
+  shortDescription: string;
+  description: string;
+  callToAction: string;
+  featured: boolean;
+  media?: { media_type?: string; file_data?: string };
+}) {
+  const source = media?.file_data || "";
+  const base: Business = businessRecord ? mapBusiness(businessRecord as any) : {
+    id: "advertisement-preview",
+    name: "Nome do estabelecimento",
+    description: "",
+    category: "",
+    address: "",
+    neighborhood: "Araraquara",
+    phone: "",
+    whatsapp: "",
+    rating: 0,
+    reviewsCount: 0,
+    image: "",
+    isFeatured: false,
+    hours: "",
+    tags: [],
+  };
+  const previewBusiness: Business = {
+    ...base,
+    id: "advertisement-preview",
+    slug: undefined,
+    description: "",
+    images: media?.media_type === "image" && source ? [source] : base.images,
+    isFeatured: featured,
+  };
+  return (
+    <aside className="advertisement-preview" aria-label="Prévia do card como aparece na página inicial">
+      <div className="advertisement-preview-heading">
+        <strong>Prévia do card da página inicial</strong>
+        <span>Igual ao resultado do Guia</span>
+      </div>
+      <div className="advertisement-index-card">
+        <BusinessCard business={previewBusiness} onOpenDetails={() => undefined} preview previewTitle={title} previewShortDescription={shortDescription} previewDescription={description} previewCallToAction={callToAction} previewVideo={media?.media_type === "video" ? source : undefined} />
+      </div>
+    </aside>
   );
 }

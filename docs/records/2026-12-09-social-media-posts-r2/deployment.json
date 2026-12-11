@@ -1,0 +1,69 @@
+{
+  "release": "social-media-posts-2026-12-09-r2",
+  "completed_at": "2026-12-09T17:22:14Z",
+  "scope": "Social-media post management and native sharing only. The advertiser map and proximity endpoints were not included.",
+  "publisher": "deployment/publish_social_media_posts.py",
+  "files": {
+    "api/core/social_media.py": "8e7b6990e0d992dc2ee2e6821851c902e0e14b2c22f7bd15d1f6b4e472f234b8",
+    "api/core/models.py": "cd54ada2421442315006eafceebfdce76043df2c345584d24532544153703054",
+    "api/core/urls.py": "a96cbce80f75c31824e263a7ccb7d52286118cbe6efa589442ea38af04a52752",
+    "api/core/organic_search.py": "a95c8c8c7d6a1f304d0c8fe1e86cb97a85580557897ca9e263325702875dee57",
+    "api/core/migrations/0030_social_media_share_text.py": "a316f95e77ef997c74bea71b3a86009c014e2c56f5ae77a097db2851c77ea5da",
+    "api/core/migrations/0031_social_media_post.py": "3ea1b65ce4735b7e05b75cbe3a49d65cb97825e1950b7d0957c0a9648bb5050d",
+    "api/backoffice_frontend/index.html": "991e781363798eb507139d170e898af7e685fd8c3a991711ade6278927dd1dae",
+    "assets/social-media-posts-v1.js": "0d97be4ae7c45afa4349c42deddcd9001fc06fc06cc428c3055f5f5a5a53210a",
+    "assets/social-media-posts-v1.css": "22a17da8578e17d7fb78e676d815a98ad0caacb9347acdd69162fa2855b88b95"
+  },
+  "database_backup": {
+    "path": "/home/gca-backend/deploy-backups/social-media-posts-2026-12-09-r2/postgres-20261209T171516Z.dump",
+    "bytes": 64136587,
+    "sha256": "5373eebb48a58c8b8c96db382fd730d5db807181542c13f7dcc4881dd1b288b7",
+    "archive_readable": true,
+    "note": "Contains the latest production data and the already-applied additive migrations 0030 and 0031. It was captured before the final code/index installation."
+  },
+  "migrations": {
+    "before": 29,
+    "after": 31,
+    "applied": ["0030_social_media_share_text", "0031_social_media_post"],
+    "social_media_posts_created": 0
+  },
+  "data_counts_before": {
+    "Business": 592,
+    "BusinessDailyMetric": 3260,
+    "BusinessAudienceSurvey": 0,
+    "CouponVoucher": 0,
+    "Event": 2,
+    "GuideVisit": 196
+  },
+  "data_counts_after": {
+    "Business": 592,
+    "BusinessDailyMetric": 3260,
+    "BusinessAudienceSurvey": 0,
+    "CouponVoucher": 0,
+    "Event": 2,
+    "GuideVisit": 196,
+    "SocialMediaPost": 0
+  },
+  "protected_hashes_unchanged": {
+    "/srv/gca-backend.2d4f02a0.configr.cloud/www/project/settings.py": "22ec3afe7073bc04910479d071d6217855cdb033473ba3b2c7d16bc358ae24d4",
+    "/srv/gca-backend.2d4f02a0.configr.cloud/.env": "17fbc284a93655c0239b4fd7ca9ff2e320ce466379080a529b1308c060cb8b61",
+    "/srv/gca-backend.2d4f02a0.configr.cloud/etc/uwsgi/uwsgi.ini": "8e75bc052d30c0ef2246c95cdc8fd7fe477b831b2ed67ce693143e700e966f61"
+  },
+  "public_checks": {
+    "/api/health/": 200,
+    "/": 200,
+    "/backoffice/": 200,
+    "/backoffice/gestao/social-media": 200,
+    "/assets/social-media-posts-v1.js": 200,
+    "/assets/social-media-posts-v1.css": 200,
+    "/api/social-media/settings/": 200,
+    "/api/social-media/posts/unauthenticated": 403,
+    "/mapa/": 404
+  },
+  "rollback_backups": {
+    "api_core_before_publish": "/home/gca-backend/deploy-backups/social-media-posts-2026-12-09-r2/gca-backend-files-of77dntm",
+    "api_backoffice_entry_and_assets_before_publish": "/home/gca-backend/deploy-backups/social-media-posts-2026-12-09-r2/gca-backend-files-0lw_vjze",
+    "public_entry_and_assets_before_publish": "/home/app33/deploy-backups/social-media-posts-2026-12-09-r2/app33-files-_y0ep03c",
+    "instructions": "See rollback.md. Keep migrations 0030 and 0031 and their additive database schema during code rollback; do not restore the database dump over newer production activity."
+  }
+}

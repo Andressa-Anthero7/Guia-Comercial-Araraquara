@@ -6,6 +6,7 @@ from .account_recovery import request_password_reset, confirm_password_reset
 from .push_views import push_test
 from .business_map import map_businesses, map_config, map_locations
 from .coupon_redemption import claim_coupon, advertiser_vouchers
+from . import social_media
 
 from .views import (
     BackofficeBusinessViewSet,
@@ -27,6 +28,7 @@ from .views import (
     finance_summary,
     backoffice_dashboard_summary,
     backoffice_analytics,
+    backoffice_analytics_hourly,
     advertiser_portal,
     advertiser_analytics,
     advertiser_login,
@@ -90,6 +92,11 @@ urlpatterns = [
     path("health/", health_check, name="health-check"),
     path("auth/csrf/", csrf_cookie, name="csrf-cookie"),
     path("privacy/cookie-consent/", cookie_consent, name="cookie-consent"),
+    path("social-media/settings/", social_media.settings_view, name="social-media-settings"),
+    path("social-media/cover/", social_media.cover_image, name="social-media-cover"),
+    path("social-media/posts/", social_media.posts, name="social-media-posts"),
+    path("social-media/posts/<int:post_id>/", social_media.post_detail, name="social-media-post-detail"),
+    path("social-media/posts/<int:post_id>/image/", social_media.post_image, name="social-media-post-image"),
     path("auth/login/", backoffice_login, name="backoffice-login"),
     path("auth/advertiser/login/", advertiser_login, name="advertiser-login"),
     path("auth/logout/", backoffice_logout, name="backoffice-logout"),
@@ -97,6 +104,7 @@ urlpatterns = [
     path("backoffice/finance-summary/", finance_summary, name="finance-summary"),
     path("backoffice/dashboard-summary/", backoffice_dashboard_summary, name="backoffice-dashboard-summary"),
     path("backoffice/analytics/", backoffice_analytics, name="backoffice-analytics"),
+    path("backoffice/analytics/hourly/", backoffice_analytics_hourly, name="backoffice-analytics-hourly"),
     path("advertiser/portal/", advertiser_portal, name="advertiser-portal"),
     path("advertiser/analytics/", advertiser_analytics, name="advertiser-analytics"),
     path("advertiser/profile/", advertiser_profile, name="advertiser-profile"),

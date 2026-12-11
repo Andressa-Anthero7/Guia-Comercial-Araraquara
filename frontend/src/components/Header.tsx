@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, PlusCircle, Building2 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { HeaderWeather } from "./HeaderWeather";
+import { getSocialMediaSettings, loadSocialMediaSettings, SOCIAL_MEDIA_EVENT, type SocialMediaSettings } from "../utils/socialMedia";
 
 interface HeaderProps {
   onOpenRegisterModal: () => void;
@@ -15,6 +16,40 @@ export function Header({
   setActiveSection
 }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [socialSettings, setSocialSettings] = useState<SocialMediaSettings>(getSocialMediaSettings);
+  useEffect(() => {
+    const refresh = () => setSocialSettings(getSocialMediaSettings());
+    window.addEventListener(SOCIAL_MEDIA_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    void loadSocialMediaSettings().then(setSocialSettings);
+    return () => {
+      window.removeEventListener(SOCIAL_MEDIA_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  const socialLinks = () => {
+    return <div className="flex flex-col items-center" aria-label="Redes sociais do Guia Comercial Araraquara">
+      <span className="text-[8px] font-semibold leading-none text-stone-500">Siga-nos</span>
+      <div className="flex items-center gap-2">
+        {socialSettings.facebookEnabled && <a
+          href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://guiacomararaquara.com.br/")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Compartilhar no Facebook"
+          title="Facebook"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+        ><img src="/assets/social/facebook.svg" alt="" aria-hidden="true" className="h-[18px] w-[18px]" /></a>}
+        {socialSettings.instagramEnabled && <a
+          href={socialSettings.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Siga o Guia Comercial Araraquara no Instagram"
+          title="Instagram"
+          className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-pink-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-pink-600"
+        ><img src="/assets/social/instagram.svg" alt="" aria-hidden="true" className="h-[19px] w-[19px]" /></a>}
+      </div>
+    </div>;
+  };
 
   const navItems = [
     { id: "comercios", label: "Anunciantes" },
@@ -67,6 +102,8 @@ export function Header({
 
         <div className="hidden md:flex md:items-center md:space-x-3">
 
+          {socialLinks()}
+
           <button
             onClick={onOpenRegisterModal}
             className="flex items-center space-x-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100"
@@ -77,7 +114,8 @@ export function Header({
           </button>
         </div>
 
-        <div className="flex items-center space-x-2 md:hidden">
+        <div className="ml-2 flex min-w-0 flex-1 items-center justify-between md:hidden">
+          {socialLinks()}
           <button
             onClick={onOpenRegisterModal}
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200"

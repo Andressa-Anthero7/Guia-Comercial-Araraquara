@@ -12,7 +12,10 @@ from .billing import renew_subscriptions
 from .benefits import business_benefits
 
 
-@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+@override_settings(
+    PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+)
 class PublicationAndFinanceTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -123,6 +126,9 @@ class PublicationAndFinanceTests(TestCase):
         self.assertEqual(Decimal(response.data["received_this_month"]), Decimal("70"))
 
     def test_metrics_count_only_valid_visible_business_events_and_isolate_accounts(self):
+        session = self.client.session
+        session["gca_cookie_consent"] = {"version": 3, "analytics": True, "marketing": False, "external": False}
+        session.save()
         path = f"/api/businesses/{self.business.slug}/events/"
         self.assertEqual(self.client.post(path, {"event": "view"}, format="json").status_code, 204)
         self.assertEqual(self.client.post(path, {"event": "whatsapp"}, format="json").status_code, 204)

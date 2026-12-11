@@ -1,0 +1,32 @@
+{
+  "api": {
+    "account": "gca-backend",
+    "root": "/srv/gca-backend.2d4f02a0.configr.cloud/www/backoffice_frontend",
+    "backup": "/home/gca-backend/deploy-backups/featured-image-fit-2026-12-09/api-213958",
+    "files": [
+      {
+        "path": "index.html",
+        "before_sha256": "2661f60d62e232cfa1b133e52658d39411a8b3c9eb7b7712d1199b1cb658080f",
+        "after_sha256": "bb4ce10279f7b6b314eea53621d2a78ef3309fd4afca5d24fce4c7899392efe4"
+      },
+      {
+        "path": "assets/business-card-image-priority-v1.css",
+        "before_sha256": "b03e722fb119f43fc07d5c926edc117b036a2774abd75acfcc652a37a01cb5f7",
+        "after_sha256": "44f2d58021902f33999938c2af15b13fe18c10aa1ba236a5835a579bf784f1cd"
+      }
+    ]
+  },
+  "public": {
+    "account": "app33",
+    "root": "/srv/app33.2d4f02a0.configr.cloud/www",
+    "backup": "/home/app33/deploy-backups/featured-image-fit-2026-12-09/public-213958",
+    "file": "/srv/app33.2d4f02a0.configr.cloud/www/assets/business-card-image-priority-v1.css",
+    "before_sha256": "b03e722fb119f43fc07d5c926edc117b036a2774abd75acfcc652a37a01cb5f7",
+    "after_sha256": "44f2d58021902f33999938c2af15b13fe18c10aa1ba236a5835a579bf784f1cd"
+  },
+  "verification": {
+    "public_home": 200,
+    "backoffice_hub": 200,
+    "featured_image_rule": "cover"
+  }
+}

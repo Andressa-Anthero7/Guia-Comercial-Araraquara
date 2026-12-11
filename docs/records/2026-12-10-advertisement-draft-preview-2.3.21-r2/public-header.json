@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "backofficeAbsent": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "backofficeAbsent": true,
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "backofficeAbsent": true,
+      "overflow": false
+    }
+  ],
+  "directLogin": true,
+  "errors": []
+}
