@@ -3983,19 +3983,33 @@
 /* Keep every chart metric visible in the KPI row. */
 .analytics-kpi-metric-row {
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 .analytics-kpi-metric-row .analytics-kpi {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
   min-width: 0;
   cursor: pointer;
   text-align: left;
 }
 .analytics-kpi-metric-row .analytics-kpi-label {
+  flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 10px;
 }
 .analytics-kpi-metric-row .analytics-kpi > strong {
+  flex: 0 0 auto;
   white-space: nowrap;
+  font-size: 18px;
 }
 .analytics-kpi-metric-row .analytics-kpi-active {
   border-color: #1a73e8;

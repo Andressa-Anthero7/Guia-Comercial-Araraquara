@@ -379,11 +379,11 @@ export function AnalyticsDashboard() {
     for (const point of hourlyPoints) point.details ??= "Visitas: 0 · Visitantes únicos: 0";
   }
   const metricCards: Array<{ value: AnalyticsUrlState["chartEvent"]; label: string; total: number }> = [
-    { value: "view", label: "VISUALIZAÃ‡Ã•ES", total: views },
-    { value: "contacts", label: "INTERAÃ‡Ã•ES", total: contacts },
+    { value: "view", label: "VISUALIZA\u00C7\u00D5ES", total: views },
+    { value: "contacts", label: "INTERA\u00C7\u00D5ES", total: contacts },
     { value: "whatsapp", label: "WHATSAPP", total: eventTotals.whatsapp ?? 0 },
     { value: "visits", label: "VISITAS", total: chartPoints.reduce((sum, point) => sum + point.visits, 0) },
-    { value: "visitors", label: "VISITANTES ÃšNICOS", total: chartPoints.reduce((sum, point) => sum + point.uniqueVisitors, 0) },
+    { value: "visitors", label: "VISITANTES \u00DANICOS", total: chartPoints.reduce((sum, point) => sum + point.uniqueVisitors, 0) },
   ];
   const choosePeriod = (value: string) => {
     if (value === "custom") {
