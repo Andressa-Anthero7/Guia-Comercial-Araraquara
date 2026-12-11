@@ -13,8 +13,9 @@ reorganização. O snapshot anterior de produção está na tag
 
 1. Consolidar o trabalho em `dev` e revisar `deployment/release_policy.json`.
    Essa lista define os únicos arquivos da API autorizados para a entrega.
-2. Atualizar `deployment/production-baseline.json` com o `host-manifest.json`
-   atual de `prod`. O deploy recusa alterações no host posteriores à captura.
+2. O pipeline busca o `host-manifest.json` atual de `prod` automaticamente.
+   O deploy recusa alterações no host posteriores à captura. O arquivo
+   `deployment/production-baseline.json` registra a captura inicial para auditoria.
 3. Em Actions, executar **Production release**, branch `dev`, com uma revisão
    inédita, como `r3`. O pipeline testa Django, migrações, frontend, E2E e
    integração; gera o ZIP, checksum, commit de origem e relação de arquivos.

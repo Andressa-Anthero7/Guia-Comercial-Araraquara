@@ -53,7 +53,10 @@ jobs:
       - name: Build delta against published host snapshot
         env:
           RELEASE_REVISION: ${{ inputs.revision }}
-        run: python deployment/release_pipeline.py build --baseline deployment/production-baseline.json --output release --revision "$RELEASE_REVISION"
+        run: |
+          git fetch origin prod
+          git show origin/prod:host-manifest.json > release-baseline.json
+          python deployment/release_pipeline.py build --baseline release-baseline.json --output release --revision "$RELEASE_REVISION"
       - uses: actions/upload-artifact@v4
         with:
           name: approved-release
@@ -102,6 +105,7 @@ jobs:
           python deployment/capture_production.py live-host
           git fetch origin prod
           git worktree add prod-tree origin/prod
+          git -C prod-tree rm -r --ignore-unmatch api public
           cp -a live-host/api live-host/public live-host/host-manifest.json prod-tree/
           mkdir -p prod-tree/deployment-records
           cp deployment-result/deployment.json "prod-tree/deployment-records/${GITHUB_RUN_ID}.json"
