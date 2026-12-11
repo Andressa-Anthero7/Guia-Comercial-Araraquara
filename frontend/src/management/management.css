@@ -384,10 +384,16 @@
 .analytics-kpi-legacy {
   display: none;
 }
+.analytics-kpi-dynamic {
+  display: grid;
+}
 .analytics-kpi-dynamic .analytics-kpi small {
   min-height: 2.4em;
 }
 @media (min-width: 761px) {
+  .analytics-kpi-dynamic {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .analytics-dashboard .analytics-trend-card .analytics-chart-svg {
     height: clamp(440px, 42vw, 560px);
     max-height: none;
