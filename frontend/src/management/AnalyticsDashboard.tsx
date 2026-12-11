@@ -463,6 +463,7 @@ export function AnalyticsDashboard() {
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><MessageCircle size={18} /></span><span className="analytics-kpi-label">WHATSAPP</span><strong>{integer(eventTotals.whatsapp ?? 0)}</strong><small>Cliques para conversar</small></div>
       </div>
 
+      <div className="analytics-overview-lower">
       <section className="mg-panel analytics-card analytics-trend-card mt-5">
         <div className="analytics-card-heading">
           <div><p className="analytics-card-eyebrow">EVOLUÇÃO {period === "today" ? "POR HORA" : "DIÁRIA"}</p><h2>{chartTitle}</h2><p>{chartEvent === "visits" || chartEvent === "visitors" ? "Dados do site público, sem filtro por estabelecimento." : "Acompanhe o ritmo das interações no intervalo selecionado."}</p></div>
@@ -485,8 +486,9 @@ export function AnalyticsDashboard() {
             return <article key={key} className="analytics-channel"><span className={"analytics-channel-number tone-" + index}>{String(index + 1).padStart(2, "0")}</span><div className="analytics-channel-content"><div><strong>{eventNames[key]}</strong><b>{integer(value)}</b></div><div className="analytics-channel-track"><span style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div></div></article>;
           })}
         </div>
-      </section>
-      </>}
+       </section>
+       </div>
+       </>}
 
       {analyticsTab === "performance" && <section className="mg-panel analytics-card analytics-results-card mt-5">
         <div className="analytics-card-heading analytics-results-heading"><div><p className="analytics-card-eyebrow">RANKING DO PERÍODO</p><h2>Desempenho por estabelecimento</h2><p>{businesses.length} estabelecimentos · comparação com {previousData ? `${date(previousData.start)} – ${date(previousData.end)}` : "o período anterior indisponível"}.</p></div>
