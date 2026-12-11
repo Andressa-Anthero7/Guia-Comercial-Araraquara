@@ -535,6 +535,146 @@
     padding-block: 11px;
   }
 }
+
+/* Final compact scale: analytics is an admin panel, not a landing page. */
+@media (min-width: 761px) {
+  .analytics-dashboard .analytics-hero {
+    padding-block: 2px 7px;
+  }
+  .analytics-dashboard .analytics-hero h1 {
+    font-size: 22px;
+    letter-spacing: -.4px;
+  }
+  .analytics-dashboard .analytics-hero p:not(.mg-eyebrow) {
+    font-size: 11px;
+  }
+  .analytics-dashboard .analytics-header-actions .mg-secondary,
+  .analytics-dashboard .analytics-refresh {
+    min-height: 31px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+  .analytics-dashboard .analytics-toolbar-row {
+    gap: 12px;
+    padding: 9px 14px;
+  }
+  .analytics-dashboard .analytics-business-picker,
+  .analytics-dashboard .analytics-business-picker input {
+    min-height: 38px;
+    height: 38px;
+  }
+  .analytics-dashboard .analytics-business-picker input {
+    font-size: 12px;
+  }
+  .analytics-dashboard .analytics-business-filter label > span,
+  .analytics-dashboard .analytics-period-filter > span {
+    font-size: 9px;
+  }
+  .analytics-dashboard .analytics-period-options button {
+    min-height: 32px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+  .analytics-dashboard .analytics-period-bar {
+    margin-bottom: 5px;
+  }
+  .analytics-dashboard .analytics-period-bar .analytics-context {
+    font-size: 10px;
+  }
+  .analytics-dashboard .analytics-period-bar .analytics-context small {
+    font-size: 9px;
+  }
+  .analytics-dashboard .analytics-period-bar .analytics-view-tabs button {
+    min-height: 27px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+  .analytics-dashboard .analytics-kpi-grid {
+    gap: 8px;
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi {
+    min-height: 82px;
+    padding: 10px 13px;
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi-label {
+    font-size: 9px;
+    letter-spacing: .6px;
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi > strong {
+    margin-top: 3px;
+    font-size: clamp(24px, 2vw, 32px);
+  }
+  .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi > small {
+    min-height: 0;
+    margin-top: 2px;
+    font-size: 9px;
+  }
+  .analytics-overview-lower {
+    gap: 10px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-card-heading {
+    padding: 10px 14px 8px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-card-heading h2 {
+    margin: 3px 0;
+    font-size: 17px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-card-heading > div > p:last-child {
+    font-size: 10px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-tabs {
+    margin-top: 6px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-tabs button {
+    min-height: 28px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-summary {
+    padding: 7px 14px 0;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-summary strong {
+    font-size: 22px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-summary span {
+    font-size: 10px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-svg {
+    height: clamp(170px, 18vw, 235px);
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-wrap {
+    padding: 3px 12px 5px;
+  }
+  .analytics-overview-lower .analytics-trend-card .analytics-chart-hint {
+    margin: 3px 0 0;
+    font-size: 9px;
+  }
+  .analytics-overview-lower .analytics-channel-card .analytics-card-heading {
+    padding: 10px 12px 8px;
+  }
+  .analytics-overview-lower .analytics-channel-card .analytics-card-heading h2 {
+    margin: 3px 0;
+    font-size: 15px;
+  }
+  .analytics-overview-lower .analytics-channel-card .analytics-card-heading > div > p:last-child {
+    font-size: 9px;
+  }
+  .analytics-overview-lower .analytics-channel-grid {
+    padding: 2px 12px 6px;
+  }
+  .analytics-overview-lower .analytics-channel {
+    padding-block: 6px;
+  }
+  .analytics-overview-lower .analytics-channel-content strong,
+  .analytics-overview-lower .analytics-channel-content b {
+    font-size: 11px;
+  }
+}
 .mg-dashboard-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
