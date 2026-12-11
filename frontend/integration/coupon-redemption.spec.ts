@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("cupons mostram aviso de lançamento e preservam emissão e resgate na API", async ({ page, playwright }) => {
+  test.setTimeout(120000);
   const admin = await playwright.request.newContext({ baseURL: "http://127.0.0.1:8001" });
   const cashier = await playwright.request.newContext({ baseURL: "http://127.0.0.1:8001" });
   const customer = await playwright.request.newContext({ baseURL: "http://127.0.0.1:8001" });

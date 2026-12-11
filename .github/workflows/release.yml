@@ -50,6 +50,14 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:e2e -- --workers=1
           npm run test:integration
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: release-validation-failure
+          path: |
+            frontend/test-results/
+            frontend/integration-results/
+          retention-days: 7
       - name: Build delta against published host snapshot
         env:
           RELEASE_REVISION: ${{ inputs.revision }}

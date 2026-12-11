@@ -36,6 +36,8 @@
 .workspace-primary { background: #173c2f; color: white; }
 .workspace-primary:hover { background: #28563f; }
 .workspace-body { min-height: 60vh; min-width: 0; }
+.workspace-body input[type="file"] { width: 100%; max-width: 100%; min-width: 0; }
+.workspace-body gca-business-video { display: block; min-width: 0; max-width: 100%; }
 .workspace-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 16px; }
 .workspace-stat { background: white; border: 1px solid var(--ws-line); border-radius: 12px; padding: 20px; text-align: left; transition: border-color .15s, box-shadow .15s; }
 .workspace-stat:hover { border-color: #8da18f; box-shadow: 0 4px 14px #17372f09; }
