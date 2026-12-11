@@ -378,14 +378,6 @@ export function AnalyticsDashboard() {
     }
     for (const point of hourlyPoints) point.details ??= "Visitas: 0 · Visitantes únicos: 0";
   }
-  const selectedSeries = period === "today"
-    ? hourlyPoints.map(point => ({ label: `${String(point.hour).padStart(2, "0")}h`, value: point.value }))
-    : chartPoints.map(point => ({ label: date(point.day), value: point.value }));
-  const selectedTotal = selectedSeries.reduce((sum, point) => sum + point.value, 0);
-  const selectedAverage = selectedSeries.length ? selectedTotal / selectedSeries.length : 0;
-  const selectedPeak = selectedSeries.reduce((peak, point) => point.value > peak.value ? point : peak, { label: "—", value: 0 });
-  const selectedAverageLabel = period === "today" ? "MÉDIA POR HORA" : "MÉDIA DIÁRIA";
-  const selectedPeakLabel = period === "today" ? "PICO DO DIA" : "PICO DO PERÍODO";
   const choosePeriod = (value: string) => {
     if (value === "custom") {
       updateUrlState({ period: value, ...(period === "custom" ? {} : periodDates(period)) });
@@ -452,18 +444,12 @@ export function AnalyticsDashboard() {
       </div>
       </div>
       {analyticsTab === "overview" && <>
-      <div className="analytics-kpi-grid analytics-kpi-dynamic">
-        <div className="analytics-kpi analytics-kpi-primary"><span className="analytics-kpi-icon"><BarChart3 size={18} /></span><span className="analytics-kpi-label">{chartTitle.toLocaleUpperCase("pt-BR")}</span><strong>{integer(selectedTotal)}</strong><small>Total da métrica no período selecionado</small></div>
-        <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-blue"><CalendarDays size={18} /></span><span className="analytics-kpi-label">{selectedAverageLabel}</span><strong>{selectedAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</strong><small>Calculada conforme as datas configuradas</small></div>
-        <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><ArrowUp size={18} /></span><span className="analytics-kpi-label">{selectedPeakLabel}</span><strong>{integer(selectedPeak.value)}</strong><small>{selectedPeak.value ? selectedPeak.label : "Sem eventos no intervalo"}</small></div>
-      </div>
-      <div hidden className="analytics-kpi-grid analytics-kpi-legacy">
+      <div className="analytics-kpi-grid">
         <div className="analytics-kpi analytics-kpi-primary"><span className="analytics-kpi-icon"><Eye size={18} /></span><span className="analytics-kpi-label">VISUALIZAÇÕES</span><strong>{integer(views)}</strong><small>Únicas aproximadas por dia</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-blue"><MousePointerClick size={18} /></span><span className="analytics-kpi-label">INTERAÇÕES</span><strong>{integer(contacts)}</strong><small>Cliques em contato e rotas</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><MessageCircle size={18} /></span><span className="analytics-kpi-label">WHATSAPP</span><strong>{integer(eventTotals.whatsapp ?? 0)}</strong><small>Cliques para conversar</small></div>
       </div>
 
-      <div className="analytics-overview-lower">
       <section className="mg-panel analytics-card analytics-trend-card mt-5">
         <div className="analytics-card-heading">
           <div><p className="analytics-card-eyebrow">EVOLUÇÃO {period === "today" ? "POR HORA" : "DIÁRIA"}</p><h2>{chartTitle}</h2><p>{chartEvent === "visits" || chartEvent === "visitors" ? "Dados do site público, sem filtro por estabelecimento." : "Acompanhe o ritmo das interações no intervalo selecionado."}</p></div>
@@ -486,9 +472,8 @@ export function AnalyticsDashboard() {
             return <article key={key} className="analytics-channel"><span className={"analytics-channel-number tone-" + index}>{String(index + 1).padStart(2, "0")}</span><div className="analytics-channel-content"><div><strong>{eventNames[key]}</strong><b>{integer(value)}</b></div><div className="analytics-channel-track"><span style={{ width: `${Math.min(100, (value / max) * 100)}%` }} /></div></div></article>;
           })}
         </div>
-       </section>
-       </div>
-       </>}
+      </section>
+      </>}
 
       {analyticsTab === "performance" && <section className="mg-panel analytics-card analytics-results-card mt-5">
         <div className="analytics-card-heading analytics-results-heading"><div><p className="analytics-card-eyebrow">RANKING DO PERÍODO</p><h2>Desempenho por estabelecimento</h2><p>{businesses.length} estabelecimentos · comparação com {previousData ? `${date(previousData.start)} – ${date(previousData.end)}` : "o período anterior indisponível"}.</p></div>
