@@ -392,7 +392,7 @@ test("todos os módulos carregam, categoria pode ser criada e editada", async ({
   await page.goto("/backoffice");
   const navigation = page.getByRole("navigation", { name: "Gestão da aplicação" });
   for (const { title: name } of resources) {
-    await navigation.getByRole("button", { name, exact: true }).click();
+    await navigation.getByRole("button", { name }).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
