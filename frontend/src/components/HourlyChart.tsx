@@ -43,7 +43,7 @@ export function HourlyChart({ points, color, title, currentHour, scaleMode, onSc
   }, []);
 
   const plotWidth = width - 60;
-  const plotHeight = 140;
+  const plotHeight = 240;
   const plotLeft = 50;
   const plotTop = 20;
   const plotRight = 10;

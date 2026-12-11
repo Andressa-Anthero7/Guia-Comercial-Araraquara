@@ -378,6 +378,14 @@ export function AnalyticsDashboard() {
     }
     for (const point of hourlyPoints) point.details ??= "Visitas: 0 · Visitantes únicos: 0";
   }
+  const selectedSeries = period === "today"
+    ? hourlyPoints.map(point => ({ label: `${String(point.hour).padStart(2, "0")}h`, value: point.value }))
+    : chartPoints.map(point => ({ label: date(point.day), value: point.value }));
+  const selectedTotal = selectedSeries.reduce((sum, point) => sum + point.value, 0);
+  const selectedAverage = selectedSeries.length ? selectedTotal / selectedSeries.length : 0;
+  const selectedPeak = selectedSeries.reduce((peak, point) => point.value > peak.value ? point : peak, { label: "—", value: 0 });
+  const selectedAverageLabel = period === "today" ? "MÉDIA POR HORA" : "MÉDIA DIÁRIA";
+  const selectedPeakLabel = period === "today" ? "PICO DO DIA" : "PICO DO PERÍODO";
   const choosePeriod = (value: string) => {
     if (value === "custom") {
       updateUrlState({ period: value, ...(period === "custom" ? {} : periodDates(period)) });
@@ -444,7 +452,12 @@ export function AnalyticsDashboard() {
       </div>
       </div>
       {analyticsTab === "overview" && <>
-      <div className="analytics-kpi-grid">
+      <div className="analytics-kpi-grid analytics-kpi-dynamic">
+        <div className="analytics-kpi analytics-kpi-primary"><span className="analytics-kpi-icon"><BarChart3 size={18} /></span><span className="analytics-kpi-label">{chartTitle.toLocaleUpperCase("pt-BR")}</span><strong>{integer(selectedTotal)}</strong><small>Total da métrica no período selecionado</small></div>
+        <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-blue"><CalendarDays size={18} /></span><span className="analytics-kpi-label">{selectedAverageLabel}</span><strong>{selectedAverage.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</strong><small>Calculada conforme as datas configuradas</small></div>
+        <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><ArrowUp size={18} /></span><span className="analytics-kpi-label">{selectedPeakLabel}</span><strong>{integer(selectedPeak.value)}</strong><small>{selectedPeak.value ? selectedPeak.label : "Sem eventos no intervalo"}</small></div>
+      </div>
+      <div className="analytics-kpi-grid analytics-kpi-legacy">
         <div className="analytics-kpi analytics-kpi-primary"><span className="analytics-kpi-icon"><Eye size={18} /></span><span className="analytics-kpi-label">VISUALIZAÇÕES</span><strong>{integer(views)}</strong><small>Únicas aproximadas por dia</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-blue"><MousePointerClick size={18} /></span><span className="analytics-kpi-label">INTERAÇÕES</span><strong>{integer(contacts)}</strong><small>Cliques em contato e rotas</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><MessageCircle size={18} /></span><span className="analytics-kpi-label">WHATSAPP</span><strong>{integer(eventTotals.whatsapp ?? 0)}</strong><small>Cliques para conversar</small></div>
