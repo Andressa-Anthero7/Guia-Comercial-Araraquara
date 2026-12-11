@@ -71,7 +71,8 @@ def build(baseline, output, revision):
         for prefix in ('api/backoffice_frontend/', 'public/'):
             name = prefix+rel
             data = p.read_bytes()
-            if digest(data) == baseline.get(name): continue
+            # Keep an entrypoint in both targets even for an API-only release.
+            if digest(data) == baseline.get(name) and rel != 'index.html': continue
             if 'map' in rel.lower():
                 raise ValueError('Map asset changed: '+name)
             files[name] = data

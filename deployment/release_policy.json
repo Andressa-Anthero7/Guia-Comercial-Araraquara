@@ -3,6 +3,8 @@
     "core/models.py",
     "core/serializers.py",
     "core/views.py",
+    "core/guide_analytics.py",
+    "core/templates/core/guide_report.html",
     "core/migrations/0035_advertisement_draft_before_business.py",
     "core/migrations/0036_advertisement_route_uuids.py"
   ],

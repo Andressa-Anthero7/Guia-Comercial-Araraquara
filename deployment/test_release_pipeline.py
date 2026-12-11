@@ -49,6 +49,22 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     release.build(root/'baseline.json', root/'release', 'r1; echo injected')
 
+    def test_unchanged_frontend_keeps_both_entrypoints_for_api_only_release(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            baseline = {}
+            for p in release.active_files(root/'frontend/dist'):
+                rel = p.relative_to(root/'frontend/dist').as_posix()
+                for prefix in ('public/', 'api/backoffice_frontend/'):
+                    baseline[prefix+rel] = release.digest(p.read_bytes())
+            (root/'baseline.json').write_text(json.dumps({'files':baseline}))
+            with patch.object(release, 'ROOT', root), patch.object(release.subprocess, 'check_output', return_value='abc123\n'):
+                release.build(root/'baseline.json', root/'release', 'r1')
+            with zipfile.ZipFile(root/'release/gca-1.0.0-r1.zip') as z:
+                manifest = json.loads(z.read('manifest.json'))
+                self.assertEqual(set(manifest['files']), {'public/index.html','api/backoffice_frontend/index.html'})
+
     def rollback_fixture(self, root, changed=False):
         app = root/'app'
         app.mkdir()
