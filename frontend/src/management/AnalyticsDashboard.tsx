@@ -378,6 +378,13 @@ export function AnalyticsDashboard() {
     }
     for (const point of hourlyPoints) point.details ??= "Visitas: 0 · Visitantes únicos: 0";
   }
+  const metricCards: Array<{ value: AnalyticsUrlState["chartEvent"]; label: string; total: number }> = [
+    { value: "view", label: "VISUALIZAÃ‡Ã•ES", total: views },
+    { value: "contacts", label: "INTERAÃ‡Ã•ES", total: contacts },
+    { value: "whatsapp", label: "WHATSAPP", total: eventTotals.whatsapp ?? 0 },
+    { value: "visits", label: "VISITAS", total: chartPoints.reduce((sum, point) => sum + point.visits, 0) },
+    { value: "visitors", label: "VISITANTES ÃšNICOS", total: chartPoints.reduce((sum, point) => sum + point.uniqueVisitors, 0) },
+  ];
   const choosePeriod = (value: string) => {
     if (value === "custom") {
       updateUrlState({ period: value, ...(period === "custom" ? {} : periodDates(period)) });
@@ -444,7 +451,10 @@ export function AnalyticsDashboard() {
       </div>
       </div>
       {analyticsTab === "overview" && <>
-      <div className="analytics-kpi-grid">
+       <div className="analytics-kpi-grid analytics-kpi-metric-row">
+         {metricCards.map(metric => <button key={metric.value} type="button" className={`analytics-kpi ${chartEvent === metric.value ? "analytics-kpi-active" : ""}`} aria-pressed={chartEvent === metric.value} onClick={() => updateUrlState({ chartEvent: metric.value })}><span className="analytics-kpi-label">{metric.label}</span><strong>{integer(metric.total)}</strong></button>)}
+       </div>
+       <div hidden className="analytics-kpi-grid analytics-kpi-legacy">
         <div className="analytics-kpi analytics-kpi-primary"><span className="analytics-kpi-icon"><Eye size={18} /></span><span className="analytics-kpi-label">VISUALIZAÇÕES</span><strong>{integer(views)}</strong><small>Únicas aproximadas por dia</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-blue"><MousePointerClick size={18} /></span><span className="analytics-kpi-label">INTERAÇÕES</span><strong>{integer(contacts)}</strong><small>Cliques em contato e rotas</small></div>
         <div className="analytics-kpi"><span className="analytics-kpi-icon analytics-icon-green"><MessageCircle size={18} /></span><span className="analytics-kpi-label">WHATSAPP</span><strong>{integer(eventTotals.whatsapp ?? 0)}</strong><small>Cliques para conversar</small></div>

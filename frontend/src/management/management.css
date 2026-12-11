@@ -3980,3 +3980,33 @@
   }
 }
 
+/* Keep every chart metric visible in the KPI row. */
+.analytics-kpi-metric-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.analytics-kpi-metric-row .analytics-kpi {
+  min-width: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.analytics-kpi-metric-row .analytics-kpi-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.analytics-kpi-metric-row .analytics-kpi > strong {
+  white-space: nowrap;
+}
+.analytics-kpi-metric-row .analytics-kpi-active {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px #1a73e824;
+}
+@media (max-width: 760px) {
+  .analytics-kpi-metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .analytics-kpi-metric-row .analytics-kpi:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
