@@ -13,13 +13,18 @@ async function fields(page: Page, values: Record<string, any>) {
     await expect(control).toBeVisible();
     const tag = await control.evaluate(el => el.tagName);
     if (typeof value === 'boolean') await control.setChecked(value);
-    else if (tag === 'SELECT') await control.selectOption(Array.isArray(value) ? value.map(String) : String(value));
+    else if (tag === 'SELECT') {
+      const selected = Array.isArray(value) ? value.map(String) : [String(value)];
+      const available = await control.locator('option').evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
+      for (const option of selected) expect(available, `Opção inválida em ${key}: ${option}`).toContain(option);
+      await control.selectOption(selected);
+    }
     else await control.fill(String(value));
   }
 }
 
 async function save(page: Page, resource: string, method: string) {
-  const pending = page.waitForResponse(r => r.url().includes(`/api/backoffice/${resource}/`) && r.request().method() === method);
+  const pending = page.waitForResponse(r => r.url().includes(`/api/backoffice/${resource}/`) && r.request().method() === method, { timeout: 30000 });
   await page.getByRole('button', { name: resource === 'advertisements' ? 'Salvar anúncio' : 'Salvar cadastro', exact: true }).click();
   const response = await pending;
   expect(response.status(), await response.text()).toBe(method === 'POST' ? 201 : 200);
