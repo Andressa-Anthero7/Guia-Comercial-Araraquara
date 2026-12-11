@@ -166,9 +166,11 @@ if ACTION=='preflight':
 assert not journal.exists(), 'Release already attempted; use a new revision'
 db=None
 if TARGET=='api':
-    result=subprocess.run([PYTHON,str(stage/'backup_postgresql.py')],cwd=root,text=True,capture_output=True,check=True)
+    backup_code = 'import runpy,json; from pathlib import Path; m=runpy.run_path('+repr(str(stage/'backup_postgresql.py'))+'); print(json.dumps(m["backup"](Path('+repr(str(root))+'),Path('+repr(str(home/'deploy-backups'/RELEASE))+'))))'
+    result=subprocess.run([PYTHON,'-c',backup_code],cwd=root,text=True,capture_output=True,check=True)
     db=json.loads(result.stdout.splitlines()[-1])
     assert db['archive_readable']
+    db['sha256']=sha(Path(db['backup']))
 backup=Path(tempfile.mkdtemp(prefix='gca-'+RELEASE+'-',dir=root.parent))
 before={rel:sha(root/rel) for rel in selected}
 for rel,previous in before.items():
@@ -221,6 +223,8 @@ def deploy(package, output):
     expected=package.with_suffix('.sha256').read_text().split()[0]
     assert digest(package.read_bytes())==expected
     with zipfile.ZipFile(package) as z: manifest=json.loads(z.read('manifest.json'))
+    if os.environ.get('GITHUB_SHA'):
+        assert manifest['source_commit']==os.environ['GITHUB_SHA'], 'Artifact belongs to a different source commit'
     release=manifest['version']+'-'+expected[:12]
     output=Path(output)
     output.mkdir(parents=True,exist_ok=True)
