@@ -4376,16 +4376,18 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 3px;
     margin: 5px 0 8px;
-    padding: 4px;
+    padding: 0;
     border: 1px solid #dadce0;
     border-radius: 8px;
     background: #f1f3f4;
   }
   .analytics-dashboard .analytics-kpi-dynamic .analytics-kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
     min-height: 33px !important;
     height: 33px;
-    gap: 7px;
-    padding: 0 10px !important;
+    gap: 4px;
+    padding: 0 !important;
     border: 0;
     border-radius: 7px;
     background: #fff;
@@ -4403,6 +4405,7 @@
     margin: 0 !important;
     color: #1967d2;
     font-size: 18px;
+    text-align: right;
   }
 }
 
