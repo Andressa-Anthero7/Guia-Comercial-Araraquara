@@ -48,7 +48,7 @@ jobs:
           npm run lint
           npm run build
           npx playwright install --with-deps chromium
-          npm run test:e2e -- --workers=1
+          GCA_E2E_PREVIEW=1 npm run test:e2e -- --workers=1
           npm run test:integration
       - uses: actions/upload-artifact@v4
         if: failure()

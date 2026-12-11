@@ -49,6 +49,20 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     release.build(root/'baseline.json', root/'release', 'r1; echo injected')
 
+    def test_vite_root_relative_preload_css_and_lazy_chunk_are_packaged(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            (root/'frontend/dist/assets/main.js').write_text('const deps=["assets/lazy.css"]; import("./lazy.js");')
+            (root/'frontend/dist/assets/lazy.css').write_text('.panel { color: green; }')
+            (root/'frontend/dist/assets/lazy.js').write_text('export const ready=true;')
+            with patch.object(release, 'ROOT', root), patch.object(release.subprocess, 'check_output', return_value='abc123\n'):
+                release.build(root/'baseline.json', root/'release', 'r1')
+            with zipfile.ZipFile(root/'release/gca-1.0.0-r1.zip') as z:
+                for target in ('public', 'api/backoffice_frontend'):
+                    self.assertIn(target+'/assets/lazy.css', z.namelist())
+                    self.assertIn(target+'/assets/lazy.js', z.namelist())
+
     def test_unchanged_frontend_keeps_both_entrypoints_for_api_only_release(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

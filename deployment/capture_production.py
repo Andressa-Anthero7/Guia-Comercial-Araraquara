@@ -45,7 +45,7 @@ while queue:
         parsed = urlsplit(ref)
         if parsed.scheme or parsed.netloc: continue
         path = unquote(parsed.path)
-        asset = (web/path.lstrip('/') if path.startswith('/') else p.parent/path).resolve()
+        asset = (web/path.lstrip('/') if path.startswith(('/', 'assets/')) else p.parent/path).resolve()
         if web.resolve() in asset.parents and asset.is_file() and asset not in seen:
             queue.append(asset)
 with tarfile.open(fileobj=sys.stdout.buffer, mode='w|gz') as archive:

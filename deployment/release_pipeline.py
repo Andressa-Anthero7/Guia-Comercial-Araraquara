@@ -44,7 +44,7 @@ def active_files(web):
             parsed = urlsplit(ref)
             if parsed.scheme or parsed.netloc: continue
             rel = unquote(parsed.path)
-            asset = (web/rel.lstrip('/') if rel.startswith('/') else p.parent/rel).resolve()
+            asset = (web/rel.lstrip('/') if rel.startswith(('/', 'assets/')) else p.parent/rel).resolve()
             if web in asset.parents and asset.is_file() and asset not in seen: queue.append(asset)
     return sorted(seen)
 
