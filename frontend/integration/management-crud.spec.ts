@@ -81,7 +81,7 @@ test(`cadastro e edição persistem nos ${production ? 11 : 12} módulos com API
     ['plans', () => ({name: `${prefix}-plano`, description: 'Plano de teste', price: '99.90', max_ads: 5, max_images: 5, is_active: false}),
       () => ({description: 'Plano revisado', price: '129.90', billing_cycle: 'quarterly', max_ads: 4})],
     ['advertisements', () => ({business: records.businesses.id, title: `${prefix}-anuncio`, description: 'Anúncio de teste', short_description: 'Chamada de teste', status: 'draft', call_to_action: 'Saiba mais', starts_at: '2030-01-01', ends_at: '2030-02-01'}),
-      () => ({description: 'Anúncio revisado', short_description: 'Chamada revisada', status: production ? 'paused' : 'review', call_to_action: 'Confira'})],
+      () => ({description: 'Anúncio revisado', short_description: 'Chamada revisada', status: production ? 'paused' : 'review', call_to_action: 'Ver oferta'})],
     ['coupons', () => ({business: records.businesses.slug, title: `${prefix}-cupom`, discount_code: `QA${Date.now()}`, description: 'Cupom de teste', starts_at: '2030-01-01', expires_at: '2030-02-01', is_active: false}),
       () => ({description: 'Cupom revisado', expires_at: '2030-03-01'})],
     ['events', () => ({title: `${prefix}-evento`, location: 'Local de teste', description: 'Evento de teste', schedule_text: 'Janeiro de 2030', starts_at: '2030-01-10T10:00', ends_at: '2030-01-10T12:00', is_published: false}),
