@@ -402,6 +402,70 @@
     min-height: 500px;
   }
 }
+
+/* Keep the analytics controls compact so the chart remains the primary surface. */
+.analytics-dashboard .analytics-hero {
+  min-height: 0;
+  padding-block: 10px 14px;
+}
+.analytics-dashboard .analytics-hero h1 {
+  font-size: 30px;
+  letter-spacing: -.8px;
+}
+.analytics-dashboard .analytics-hero p:not(.mg-eyebrow) {
+  font-size: 13px;
+}
+.analytics-dashboard .analytics-refresh,
+.analytics-dashboard .analytics-header-actions .mg-secondary {
+  min-height: 38px;
+  padding-inline: 15px;
+  font-size: 13px;
+}
+.analytics-dashboard .analytics-toolbar-row {
+  gap: 18px;
+  padding-block: 14px;
+}
+.analytics-dashboard .analytics-period-bar {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.analytics-dashboard .analytics-period-bar .analytics-context {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.analytics-dashboard .analytics-period-bar .analytics-context small {
+  font-size: 11px;
+}
+.analytics-dashboard .analytics-period-bar .analytics-view-tabs {
+  padding: 2px;
+}
+.analytics-dashboard .analytics-period-bar .analytics-view-tabs button {
+  min-height: 32px;
+  padding-inline: 11px;
+  font-size: 12px;
+}
+.analytics-dashboard .analytics-trend-card {
+  margin-top: 8px;
+}
+.analytics-dashboard .analytics-trend-card .analytics-card-heading {
+  padding: 18px 24px 14px;
+}
+.analytics-dashboard .analytics-trend-card .analytics-card-heading h2 {
+  font-size: 23px;
+}
+.analytics-dashboard .analytics-trend-card .analytics-card-heading > div > p:last-child {
+  font-size: 13px;
+}
+.analytics-dashboard .analytics-trend-card .analytics-chart-tabs button {
+  min-height: 38px;
+  padding-inline: 13px;
+  font-size: 13px;
+}
+.analytics-dashboard .analytics-trend-card .analytics-chart-summary {
+  padding-top: 12px;
+}
 .mg-dashboard-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
