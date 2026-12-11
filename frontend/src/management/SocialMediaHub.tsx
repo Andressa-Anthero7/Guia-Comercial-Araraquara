@@ -41,6 +41,7 @@ export function SocialMediaHub() {
   const [sharingPostId, setSharingPostId] = useState<number | null>(null);
   const [postError, setPostError] = useState("");
   const [postNotice, setPostNotice] = useState("");
+  const [activeSection, setActiveSection] = useState<"posts" | "channels" | "share">("posts");
 
   useEffect(() => {
     void loadSocialMediaSettings().then(value => { setSettings(value); setLoading(false); });
@@ -223,7 +224,19 @@ export function SocialMediaHub() {
       <div className="social-media-stat"><span>Imagem do Compartilhar</span><strong>{settings.coverImageDataUrl || settings.coverImageUrl ? "Configurada" : "Pendente"}</strong><small>Prévia de links compartilhados</small></div>
     </section>
 
-    <section className="mg-panel social-media-posts-panel">
+    <nav className="social-media-workflow" aria-label="Fluxo de midias sociais">
+      <button type="button" className={activeSection === "posts" ? "active" : ""} onClick={() => setActiveSection("posts")}>
+        <span>1</span><strong>Publicacoes</strong><small>Criar, editar e compartilhar</small>
+      </button>
+      <button type="button" className={activeSection === "channels" ? "active" : ""} onClick={() => setActiveSection("channels")}>
+        <span>2</span><strong>Canais</strong><small>Facebook e Instagram</small>
+      </button>
+      <button type="button" className={activeSection === "share" ? "active" : ""} onClick={() => setActiveSection("share")}>
+        <span>3</span><strong>Compartilhamento</strong><small>Imagem e texto do link</small>
+      </button>
+    </nav>
+
+    {activeSection === "posts" && <section className="mg-panel social-media-posts-panel">
       <div className="mg-panel-heading">
         <div><h2>Publicações</h2><span>{posts.length} no histórico · {posts.reduce((total, post) => total + post.share_count, 0)} compartilhamentos iniciados</span></div>
         <button type="button" className="mg-primary" onClick={() => startPost()}><Plus size={16} />Nova publicação</button>
@@ -262,9 +275,9 @@ export function SocialMediaHub() {
         </div>
       </article>)}</div>}
       <p className="social-media-note"><Share2 size={15} />Compartilhar abre o seletor do aparelho com imagem e texto. O histórico registra quando o seletor confirma o envio; métricas de alcance e engajamento dependem de integração oficial com as redes.</p>
-    </section>
+     </section>}
 
-    <section className="mg-panel">
+    {activeSection === "channels" && <section className="mg-panel">
       <div className="mg-panel-heading"><h2>Canais públicos</h2><span>Visibilidade no site</span></div>
       <div className="social-media-channel-list">
         <article className="social-media-channel">
@@ -284,9 +297,9 @@ export function SocialMediaHub() {
       {saved && <p className="social-media-message success" role="status"><Check size={16} />Alterações salvas e aplicadas ao site.</p>}
       {saveError && <p className="social-media-message error" role="alert">{saveError}</p>}
       <p className="social-media-note"><Link2 size={15} />As configurações dos canais são compartilhadas pela equipe. Credenciais e integrações oficiais podem ser adicionadas quando forem implementadas.</p>
-    </section>
+     </section>}
 
-    <section className="mg-panel">
+    {activeSection === "share" && <section className="mg-panel">
       <div className="mg-panel-heading"><h2>Imagem do Compartilhar</h2><span>Open Graph · 1200 × 630</span></div>
       <div className="social-media-cover">
         <div className="social-media-cover-controls">
@@ -306,11 +319,11 @@ export function SocialMediaHub() {
           </div>
         </div>
       </div>
-    </section>
+     </section>}
 
-    <section className="mg-panel social-media-future">
+    {activeSection === "share" && <section className="mg-panel social-media-future">
       <div className="mg-panel-heading"><h2>Integrações</h2><span>Planejamento</span></div>
       <div className="social-media-integration-list"><span>Publicações</span><span>Métricas</span><span>Conexões oficiais</span></div>
-    </section>
+     </section>}
   </div>;
 }

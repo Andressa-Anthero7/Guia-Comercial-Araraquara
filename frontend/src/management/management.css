@@ -304,6 +304,13 @@
 .social-media-stat > span { color: var(--mg-muted); font-size: 11px; }
 .social-media-stat > strong { display: flex; align-items: center; gap: 7px; color: var(--mg-ink); font-size: 16px; }
 .social-media-stat > small { color: var(--mg-muted); font-size: 10px; }
+.social-media-workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.social-media-workflow button { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 9px; padding: 10px 12px; border: 1px solid var(--mg-line); border-radius: 8px; background: #fff; color: var(--mg-muted); text-align: left; }
+.social-media-workflow button > span { grid-row: 1 / -1; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #eef2f6; color: var(--mg-muted); font-size: 11px; font-weight: 700; }
+.social-media-workflow button strong { color: var(--mg-ink); font-size: 12px; }
+.social-media-workflow button small { margin-top: 2px; color: var(--mg-muted); font-size: 10px; }
+.social-media-workflow button.active { border-color: #185abc; background: #f5f8fc; box-shadow: 0 0 0 2px #185abc16; }
+.social-media-workflow button.active > span { background: #185abc; color: #fff; }
 .social-media-channel-list { padding: 0 18px; }
 .social-media-channel { display: grid; grid-template-columns: 34px minmax(150px, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #edf0f3; }
 .social-media-share-btn { white-space: nowrap; min-width: 0; }
@@ -372,6 +379,7 @@
 .social-post-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
 .social-post-actions .social-media-remove { min-height: 32px; padding: 5px 7px; }
 @media (max-width: 760px) {
+  .social-media-workflow { grid-template-columns: 1fr; }
   .social-post-editor-grid { grid-template-columns: 1fr; }
   .social-post-image-control > img,.social-post-image-control > div { max-height: 240px; }
   .social-post-card { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding-inline: 12px; }
