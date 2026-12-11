@@ -7,7 +7,9 @@ import urllib.error
 import urllib.request
 
 API = "guiacomararaquara.com.br"
-HOSTS = [API, "barbearia-alcantara.guiacomararaquara.com.br", "m-espetinhos.guiacomararaquara.com.br"]
+# Active paid pages, verified against the current public catalog. The former
+# monitored aliases were removed when those businesses changed plans.
+HOSTS = [API, "accessorium.guiacomararaquara.com.br", "bskinha.guiacomararaquara.com.br"]
 
 
 def check():
