@@ -113,7 +113,7 @@ test('avaliações: cadastro, edição, moderação, exclusão, notificações e
   }
   await page.goto('/backoffice/gestao/reviews');
   await page.getByRole('textbox',{name:'Pesquisar cadastros'}).fill(prefix+'-avaliacao');
-  await page.getByRole('button',{name:'Excluir',exact:true}).click();
+  await page.getByRole('row').filter({hasText: prefix+'-avaliacao'}).getByRole('button',{name:'Excluir',exact:true}).click();
   await page.getByRole('button',{name:'Excluir definitivamente'}).click();
   await expect(page.getByRole('status')).toHaveText('Cadastro excluído.');
   expect((await page.request.get(`/api/backoffice/reviews/${review.id}/`)).status()).toBe(404);

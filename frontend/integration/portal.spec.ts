@@ -70,7 +70,13 @@ test("cadastro com foto e contatos distintos, aprovação, galeria e página pú
     expect(submittedReview).toMatchObject({ author_name: "Cliente de integração", rating: 4, is_approved: false });
     const publicReviews = await (await page.request.get("/api/reviews/")).json();
     expect(publicReviews.some((review: { id: number }) => review.id === submittedReview.id)).toBe(false);
+    // Observe the canonical redirect without contacting a production domain.
+    await page.route('https://empresa-integracao.guiacomararaquara.com.br/**', route => route.fulfill({
+      status: 200, contentType: 'text/html', body: '<!doctype html><title>Destino canônico de teste</title>',
+    }));
     await page.goto(`/?empresa=${created.slug}`);
+    await expect(page).toHaveURL('https://empresa-integracao.guiacomararaquara.com.br/');
+    await page.goto('/?subdomain=empresa-integracao');
     await expect(page.getByRole("region", { name: "Galeria da empresa" }).getByRole("img")).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516999991234\?/);
   } finally {
@@ -82,7 +88,7 @@ test("contato anterior à separação dos campos continua disponível", async ({
   await page.goto("/?empresa=contato-legado-de-teste");
   const profile = page.getByRole("dialog", { name: "Contato legado de teste" });
   await expect(profile).toBeVisible();
-  await expect(profile.getByRole('link', { name: 'Falar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
+  await expect(profile.getByRole('link', { name: 'Conversar no WhatsApp', exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/5516988887777\?/);
   await expect(profile.getByText("16988887777", { exact: true })).toBeVisible();
 });
 
