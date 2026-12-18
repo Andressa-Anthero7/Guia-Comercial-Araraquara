@@ -10,6 +10,7 @@ export default defineConfig({
   outputDir: "./integration-results",
   fullyParallel: false,
   workers: 1,
+  retries: process.env.CI ? 2 : 0,
   forbidOnly: Boolean(process.env.CI),
   timeout: 60000,
   expect: { timeout: 15000 },

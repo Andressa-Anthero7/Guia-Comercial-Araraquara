@@ -93,7 +93,6 @@ test("contato anterior à separação dos campos continua disponível", async ({
 });
 
 test("anunciante mantém sessão real e consegue entrar novamente após perder os cookies", async ({ page }) => {
-  test.setTimeout(180000);
   const rejectOptional = page.getByRole("button", { name: "Rejeitar opcionais" });
   await page.addLocatorHandler(rejectOptional, () => rejectOptional.click());
   await page.goto("/anunciante/", { waitUntil: "domcontentloaded" });
