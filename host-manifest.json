@@ -63,7 +63,7 @@
     "api/core/email_queue.py": "da6402510e92bf330d9caa8231727e6cb0466a72b3e7716e9cea8824fec1b58d",
     "api/core/email_reminders.py": "338d2e3c13348cad4437b77a280105b52c1ecb48beaba4d69bd3b7eeb89dfe72",
     "api/core/email_service.py": "a5ba1656c156250ccb3633327d9b32a1156d5e52f9358b53e23a98c4980631d3",
-    "api/core/guide_analytics.py": "5c5c4173e3ac1ad568361d735b55f67c3269f809047c9a326a05136d9922029e",
+    "api/core/guide_analytics.py": "ae558a89bfb4a496b689739ff319a85a5b16e89a76e9f1452edc54401812cb95",
     "api/core/images.py": "61ec010f10423b44fec486c5e2130d3692e95d8766879350bfd79000ab41fecb",
     "api/core/management.py": "548d1d83e097b05c837d033253c7005eae9cee8e081db603ebb8a65aec71070f",
     "api/core/management_rules.py": "3b9e6a8737cdf767f532fcea1274ea0ac304965e7c2d2d3365d7cc254faa3e0b",
