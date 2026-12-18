@@ -115,6 +115,9 @@ jobs:
           printf '%s\n' "$API_KEY" > ~/.ssh/cloudez_gca_backend
           printf '%s\n' "$PUBLIC_KEY" > ~/.ssh/codex_cloudez_app33
           printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          # Keep the current public ED25519 host key explicit so a rotated or
+          # stale repository secret cannot block a production release.
+          printf '%s\n' '[ip-45-79-2-160.cloudezapp.io]:22122 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICWO2brqCm+i/P28YtqvDliN335zbt2cxeCXYqaYOBGo' >> ~/.ssh/known_hosts
           test -s ~/.ssh/cloudez_gca_backend
           test -s ~/.ssh/codex_cloudez_app33
           test -s ~/.ssh/known_hosts
