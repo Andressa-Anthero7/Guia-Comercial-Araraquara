@@ -369,12 +369,6 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    if (businessSlug && publicBusiness && !hasBusinessPage(publicBusiness)) {
-      window.location.replace(businessViewUrl(publicBusiness));
-    }
-  }, [businessSlug, publicBusiness]);
-
   const navigateTo = (path: string) => {
     window.history.pushState({}, "", path);
     setCurrentPath(path);
@@ -686,7 +680,6 @@ export default function App() {
   if (businessSlug) {
     if (!isPortalLoaded) return viewLoading;
     if (portalUnavailable.includes("businesses")) return <main className="min-h-screen bg-stone-50 p-6"><PortalStatus loading={false} unavailable={portalUnavailable} onRetry={retryPortal} /></main>;
-    if (publicBusiness && !hasBusinessPage(publicBusiness)) return viewLoading;
     if (publicBusiness) return <><PortalStatus loading={false} unavailable={portalUnavailable} onRetry={retryPortal} /><BusinessLandingPage business={publicBusiness} reviews={reviews} coupons={coupons} reviewsUnavailable={portalUnavailable.includes("reviews")} onSubmitReview={handleSubmitReview} /></>;
     return <main className="min-h-screen bg-stone-50 p-8 text-center"><h1 className="text-2xl font-bold">Empresa não encontrada</h1><p className="mt-4">Esta empresa não está publicada neste endereço.</p><a href="/" className="mt-6 inline-block underline">Voltar ao guia</a></main>;
   }

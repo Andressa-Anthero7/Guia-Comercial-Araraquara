@@ -13,7 +13,6 @@ export function hasBusinessPage(business: Business) {
 }
 
 export function businessViewUrl(business: Business) {
-  if (!hasBusinessPage(business)) return `/?visualizar=${encodeURIComponent(business.slug || business.id)}`;
   return business.publicSubdomain && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(business.publicSubdomain)
     ? `https://${business.publicSubdomain}.guiacomararaquara.com.br/`
     : businessPath(business);
@@ -21,8 +20,7 @@ export function businessViewUrl(business: Business) {
 
 export function businessShareUrl(business: Business) {
   // Share the canonical page that returns server-rendered Open Graph metadata.
-  if (hasBusinessPage(business)) return businessPath(business);
-  return `/?visualizar=${encodeURIComponent(business.slug || business.id)}`;
+  return businessViewUrl(business);
 }
 
 export function setSearchMetadata(title: string, description: string, canonical?: string, noindex = false, image?: string) {

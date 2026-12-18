@@ -1,4 +1,5 @@
 <main data-gca-server-content>
+  {% for structured_event in structured_events %}<script type="application/ld+json">{{ structured_event|safe }}</script>{% endfor %}
   <a href="/">Voltar ao guia</a>
   <h1>Próximos Eventos &amp; Feiras</h1>
   <p>Confira a programação cultural de Araraquara.</p>

@@ -51,6 +51,7 @@ class OrganicSearchTests(TestCase):
         self.assertContains(response, 'https://wa.me/5516999999999')
         self.assertNotContains(response, '<script>alert')
         self.assertNotIn('X-Robots-Tag', response)
+        self.assertContains(response, 'BreadcrumbList')
 
     def test_invalid_and_inactive_businesses_return_404(self):
         for url in ['/empresa/cadastro-privado/', '/empresa/inexistente/', '/?empresa=cadastro-privado', '/?empresa=' + '9' * 30]:
@@ -86,7 +87,7 @@ class OrganicSearchTests(TestCase):
         self.active.save()
         self.assertNotIn('https://guiacomararaquara.com.br/empresa/cafe-companhia/', urls())
 
-    def test_free_business_has_public_seo_page_and_keeps_modal_share_url(self):
+    def test_free_business_has_public_seo_page_and_legacy_view_redirects_to_it(self):
         self.assertContains(self.client.get('/'), '/empresa/empresa-gratuita/')
         self.assertContains(self.client.get('/sitemap.xml'), '/empresa/empresa-gratuita/')
         response = self.client.get('/empresa/empresa-gratuita/')
@@ -97,13 +98,11 @@ class OrganicSearchTests(TestCase):
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', response.content.decode()).group(1)
         self.assertEqual(canonical, 'https://guiacomararaquara.com.br/empresa/empresa-gratuita/')
         legacy = self.client.get('/?empresa=empresa-gratuita&utm_source=old')
-        self.assertEqual(legacy.status_code, 302)
-        self.assertEqual(legacy['Location'], 'https://guiacomararaquara.com.br/?utm_source=old&visualizar=empresa-gratuita')
+        self.assertEqual(legacy.status_code, 301)
+        self.assertEqual(legacy['Location'], 'https://guiacomararaquara.com.br/empresa/empresa-gratuita/?utm_source=old')
         response = self.client.get('/?visualizar=empresa-gratuita')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'type="module"')
-        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', response.content.decode()).group(1)
-        self.assertEqual(canonical, 'https://guiacomararaquara.com.br/')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://guiacomararaquara.com.br/empresa/empresa-gratuita/')
 
     def test_map_is_local_only(self):
         local = self.client.get('/mapa/')
@@ -168,7 +167,7 @@ class OrganicSearchTests(TestCase):
 
     def test_events_page_only_exposes_published_events(self):
         from .models import Event
-        Event.objects.create(title='Public fair', location='Centro', description='<script>unsafe</script>', is_published=True)
+        Event.objects.create(title='Public fair', location='Centro', description='<script>unsafe</script>', starts_at=timezone.now(), is_published=True)
         Event.objects.create(title='Private fair', location='Centro', description='Draft', is_published=False)
         for path in ['/eventos/', '/eventos']:
             response = self.client.get(path)
@@ -176,4 +175,5 @@ class OrganicSearchTests(TestCase):
             self.assertNotContains(response, 'Private fair')
             self.assertNotContains(response, '<script>unsafe</script>')
             self.assertContains(response, 'href="https://guiacomararaquara.com.br/eventos/"')
+            self.assertContains(response, '"@type": "Event"')
         self.assertContains(self.client.get('/sitemap.xml'), 'https://guiacomararaquara.com.br/eventos/')

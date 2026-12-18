@@ -74,26 +74,62 @@ def business_structured_data(business, canonical, image):
         address["streetAddress"] = street_address
     if business["postal_code"]:
         address["postalCode"] = business["postal_code"]
-    data = {
-        "@context": "https://schema.org",
+    business_data = {
         "@type": "LocalBusiness",
         "name": business["name"],
         "url": canonical,
         "address": address,
     }
     if business["description"]:
-        data["description"] = " ".join(business["description"].split())
+        business_data["description"] = " ".join(business["description"].split())
     if business["phone"] or business["phone_whatsapp"]:
-        data["telephone"] = business["phone"] or business["phone_whatsapp"]
+        business_data["telephone"] = business["phone"] or business["phone_whatsapp"]
     if image:
-        data["image"] = image
+        business_data["image"] = image
     topics = list(business["tags"])
     if business["services_products"]:
         topics.append(business["services_products"])
     if topics:
-        data["knowsAbout"] = topics
+        business_data["knowsAbout"] = topics
     if business["email"]:
-        data["email"] = business["email"]
+        business_data["email"] = business["email"]
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            business_data,
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Início", "item": ORIGIN + "/"},
+                    {"@type": "ListItem", "position": 2, "name": business["name"], "item": canonical},
+                ],
+            },
+        ],
+    }
+    encoded = json.dumps(data, ensure_ascii=False)
+    return encoded.replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+
+
+def event_structured_data(event):
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": event.title,
+        "url": ORIGIN + "/eventos/",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "location": {
+            "@type": "Place",
+            "name": event.location or "Araraquara",
+            "address": {"@type": "PostalAddress", "addressLocality": "Araraquara", "addressCountry": "BR"},
+        },
+    }
+    if event.description:
+        data["description"] = " ".join(event.description.split())
+    if event.starts_at:
+        data["startDate"] = event.starts_at.isoformat()
+    if event.ends_at:
+        data["endDate"] = event.ends_at.isoformat()
     encoded = json.dumps(data, ensure_ascii=False)
     return encoded.replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
 
@@ -136,7 +172,11 @@ def not_found():
 
 def public_events(request):
     from .models import Event
-    body = render_to_string("core/seo/events.html", {"events": Event.objects.filter(is_published=True)})
+    events = Event.objects.filter(is_published=True)
+    body = render_to_string("core/seo/events.html", {
+        "events": events,
+        "structured_events": [event_structured_data(event) for event in events],
+    })
     return public_html("Eventos em Araraquara | Guia Comercial Araraquara", "Confira eventos, feiras, shows e a programação cultural de Araraquara.", ORIGIN + "/eventos/", body)
 
 
@@ -221,9 +261,6 @@ def public_home(request):
             return not_found()
         query = request.GET.copy()
         query.pop("empresa", None)
-        if not business["page_allowed"]:
-            query["visualizar"] = business["slug"]
-            return HttpResponseRedirect(ORIGIN + "/?" + query.urlencode(), headers={"Cache-Control": "no-store"})
         suffix = "?" + query.urlencode() if query else ""
         return HttpResponsePermanentRedirect(ORIGIN + business_path(business["slug"]) + suffix)
     if "visualizar" in request.GET:
@@ -236,12 +273,7 @@ def public_home(request):
         query = request.GET.copy()
         query.pop("visualizar", None)
         suffix = "?" + query.urlencode() if query else ""
-        if business["page_allowed"]:
-            return HttpResponsePermanentRedirect(ORIGIN + business_path(business["slug"]) + suffix)
-        # The free profile opens as a modal on the homepage; keep its canonical
-        # consistent with the React app, which canonicalizes this view to "/".
-        canonical = ORIGIN + "/"
-        return business_public_page(request, business, canonical)
+        return HttpResponsePermanentRedirect(ORIGIN + business_path(business["slug"]) + suffix)
     if request.path == "/index.html":
         suffix = "?" + request.GET.urlencode() if request.GET else ""
         return HttpResponsePermanentRedirect(ORIGIN + "/" + suffix)
