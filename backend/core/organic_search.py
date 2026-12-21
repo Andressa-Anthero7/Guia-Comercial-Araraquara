@@ -6,21 +6,24 @@ from urllib.parse import urlencode
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from django.conf import settings
-from django.db.models import Exists, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.utils import timezone
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.template.loader import render_to_string
 
 from .benefits import business_benefits
 from .images import public_image_url
-from .models import AdvertisingSubscription, Business, BusinessImage, GuideSocialMediaSettings
+from .models import AdvertisingSubscription, Business, BusinessImage, Category, GuideSocialMediaSettings
 
 ORIGIN = "https://guiacomararaquara.com.br"
+PUBLIC_HOST = "guiacomararaquara.com.br"
 TITLE = "Guia Comercial Araraquara | Comércios e serviços locais"
 DESCRIPTION = "Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços, ofertas e avaliações no Guia Comercial Araraquara."
+MIN_INDEXABLE_CATEGORY_BUSINESSES = 1
 PUBLIC_FIELDS = ("id", "slug", "name", "description", "services_products", "street", "number",
                  "complement", "neighborhood", "city", "state", "postal_code", "phone",
-                 "phone_whatsapp", "email", "opening_hours", "category__name")
+                 "phone_whatsapp", "email", "website", "instagram", "opening_hours",
+                 "category__name", "category__slug", "public_subdomain")
 
 
 def businesses():
@@ -41,6 +44,34 @@ def business_path(slug):
     return f"/empresa/{slug}/"
 
 
+def host_subdomain(request):
+    """Return the advertiser subdomain for a known public host, if present."""
+    host = request.get_host().split(":")[0].lower().rstrip(".")
+    suffix = "." + PUBLIC_HOST
+    if host.endswith(suffix):
+        subdomain = host[: -len(suffix)]
+        if subdomain and subdomain != "www":
+            return subdomain
+    return ""
+
+
+def uses_custom_subdomain(business):
+    return bool(business.get("public_subdomain") and business.get("page_allowed"))
+
+
+def business_canonical(business):
+    if uses_custom_subdomain(business):
+        return f"https://{business['public_subdomain']}.{PUBLIC_HOST}/"
+    return ORIGIN + business_path(business["slug"])
+
+
+def business_for_subdomain(request):
+    subdomain = host_subdomain(request)
+    if not subdomain:
+        return None
+    return businesses().filter(public_subdomain=subdomain).first()
+
+
 def add_business_tags(records):
     """Attach tag names to SEO records with one query for any number of businesses."""
     records = list(records)
@@ -55,6 +86,50 @@ def add_business_tags(records):
     for record in records:
         record["tags"] = tag_map[record["id"]]
     return records
+
+
+SEO_BUSINESS_TYPES = {
+    "advocacia": "Attorney",
+    "advocacia-contabildade": "AccountingService",
+    "contabildade": "AccountingService",
+    "gastronomia": "Restaurant",
+    "automotivo": "AutoDealer",
+    "beleza": "BeautySalon",
+    "odontologia": "Dentist",
+    "veterinario": "VeterinaryCare",
+    "imobiliaria": "RealEstateAgent",
+    "pet-shop-banho-e-tosa": "PetStore",
+}
+
+
+def seo_text(*values):
+    return " ".join(" ".join(str(value or "").split()) for value in values if value).strip()
+
+
+def truncated_seo_text(text, limit=160):
+    text = seo_text(text)
+    if len(text) <= limit:
+        return text
+    return text[: limit - 3].rsplit(" ", 1)[0] + "…"
+
+
+def business_seo_description(business):
+    details = seo_text(business.get("description"), business.get("services_products"))
+    if details:
+        return truncated_seo_text(details)
+    return truncated_seo_text(
+        f'Conheça {business["name"]} em {business.get("city") or "Araraquara"}. '
+        'Consulte endereço, contatos e serviços no Guia Comercial Araraquara.'
+    )
+
+
+def instagram_url(value):
+    value = str(value or "").strip()
+    if not value:
+        return ""
+    if value.startswith(("http://", "https://")):
+        return value
+    return "https://www.instagram.com/" + value.lstrip("@").strip("/") + "/"
 
 
 def business_structured_data(business, canonical, image):
@@ -75,13 +150,14 @@ def business_structured_data(business, canonical, image):
     if business["postal_code"]:
         address["postalCode"] = business["postal_code"]
     business_data = {
-        "@type": "LocalBusiness",
+        "@type": SEO_BUSINESS_TYPES.get(business.get("category__slug"), "LocalBusiness"),
         "name": business["name"],
         "url": canonical,
         "address": address,
     }
-    if business["description"]:
-        business_data["description"] = " ".join(business["description"].split())
+    description = business_seo_description(business)
+    if description:
+        business_data["description"] = description
     if business["phone"] or business["phone_whatsapp"]:
         business_data["telephone"] = business["phone"] or business["phone_whatsapp"]
     if image:
@@ -93,6 +169,11 @@ def business_structured_data(business, canonical, image):
         business_data["knowsAbout"] = topics
     if business["email"]:
         business_data["email"] = business["email"]
+    same_as = [value for value in (business.get("website"), instagram_url(business.get("instagram"))) if value]
+    if same_as:
+        business_data["sameAs"] = same_as
+    if business.get("city"):
+        business_data["areaServed"] = {"@type": "City", "name": business["city"]}
     data = {
         "@context": "https://schema.org",
         "@graph": [
@@ -102,6 +183,53 @@ def business_structured_data(business, canonical, image):
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Início", "item": ORIGIN + "/"},
                     {"@type": "ListItem", "position": 2, "name": business["name"], "item": canonical},
+                ],
+            },
+        ],
+    }
+    encoded = json.dumps(data, ensure_ascii=False)
+    return encoded.replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+
+
+SEO_CATEGORY_LABELS = {
+    # Keep the existing catalog slug while correcting the public SEO wording.
+    "advocacia-contabildade": "Advocacia e Contabilidade",
+    "contabildade": "Contabilidade",
+}
+
+
+def category_label(category):
+    return SEO_CATEGORY_LABELS.get(category.slug, category.name)
+
+
+def category_path(slug):
+    return f"/categoria/{slug}/"
+
+
+def category_structured_data(category, canonical, records):
+    item_list = []
+    for position, business in enumerate(records, 1):
+        item_list.append({
+            "@type": "ListItem",
+            "position": position,
+            "name": business["name"],
+            "url": ORIGIN + business_path(business["slug"]),
+        })
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": f"{category_label(category)} em Araraquara",
+                "url": canonical,
+                "isPartOf": {"@type": "WebSite", "name": "Guia Comercial Araraquara", "url": ORIGIN + "/"},
+            },
+            {"@type": "ItemList", "itemListElement": item_list},
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Início", "item": ORIGIN + "/"},
+                    {"@type": "ListItem", "position": 2, "name": category_label(category), "item": canonical},
                 ],
             },
         ],
@@ -141,13 +269,13 @@ def _index():
         raise Http404("Página ainda não publicada.")
 
 
-def public_html(title, description, canonical, body, status=200, image="", hydrate=True):
+def public_html(title, description, canonical, body, status=200, image="", hydrate=True, noindex=False):
     html = _index()
     html = re.sub(r"<!-- gca-organic-search:start -->.*?<!-- gca-organic-search:end -->", "", html, flags=re.S)
     html = re.sub(r"<title>.*?</title>", "", html, flags=re.S)
     html = re.sub(r'<meta\s+name=["\'](?:description|robots)["\'][^>]*>', "", html, flags=re.I)
     html = re.sub(r'<link\s+rel=["\']canonical["\'][^>]*>', "", html, flags=re.I)
-    head = render_to_string("core/seo/head.html", dict(title=title, description=description, canonical=canonical, noindex=status != 200, image=image, image_secure=image if image.startswith("https://") else ""))
+    head = render_to_string("core/seo/head.html", dict(title=title, description=description, canonical=canonical, noindex=status != 200 or noindex, image=image, image_secure=image if image.startswith("https://") else ""))
     html = html.replace("</head>", head + "\n</head>", 1)
     html, count = re.subn(r'<div id="root"></div>', lambda _: '<div id="root">' + body + '</div>', html, count=1)
     if count != 1:
@@ -160,7 +288,7 @@ def public_html(title, description, canonical, body, status=200, image="", hydra
     html = re.sub(r'<noscript data-gca-fallback>.*?</noscript>', "", html, flags=re.S)
     response = HttpResponse(html, status=status, content_type="text/html; charset=utf-8")
     response["Cache-Control"] = "no-cache"
-    if status != 200:
+    if status != 200 or noindex:
         response["X-Robots-Tag"] = "noindex, follow"
     return response
 
@@ -178,6 +306,27 @@ def public_events(request):
         "structured_events": [event_structured_data(event) for event in events],
     })
     return public_html("Eventos em Araraquara | Guia Comercial Araraquara", "Confira eventos, feiras, shows e a programação cultural de Araraquara.", ORIGIN + "/eventos/", body)
+
+
+def public_category(request, slug):
+    category = Category.objects.filter(slug=slug, is_active=True).first()
+    records = list(add_business_tags(businesses().filter(category__slug=slug).order_by("name"))) if category else []
+    label = category_label(category) if category else slug.replace("-", " ").title()
+    title = f"{label} em Araraquara | Guia Comercial Araraquara"
+    description = (category.description.strip() if category else "") or (
+        f"Encontre empresas de {label.lower()} em Araraquara. Consulte contatos, endereços, serviços e informações dos estabelecimentos locais."
+    )
+    if len(description) > 160:
+        description = description[:157].rsplit(" ", 1)[0] + "…"
+    canonical = ORIGIN + category_path(slug)
+    body = render_to_string("core/seo/home.html", {
+        "businesses": records,
+        "categories": Category.objects.filter(is_active=True).order_by("order", "name"),
+        "directory_title": f"{label} em Araraquara",
+        "directory_description": description,
+        "structured_data": category_structured_data(category, canonical, records) if category else "",
+    })
+    return public_html(title, description, canonical, body, noindex=not category or len(records) < MIN_INDEXABLE_CATEGORY_BUSINESSES)
 
 
 def public_map(request):
@@ -227,19 +376,17 @@ def business_share_image(request, slug):
 
 def business_public_page(request, business, canonical):
     business = add_business_tags([business])[0]
-    category = business["category__name"]
+    category = SEO_CATEGORY_LABELS.get(business.get("category__slug"), business["category__name"])
+    business["category_seo_name"] = category
     title = f'{business["name"]} | {category} em {business["city"]} | Guia Comercial Araraquara' if category else f'{business["name"]} em {business["city"]} | Guia Comercial Araraquara'
-    text = " ".join(business["description"].split())
-    description = text[:157].rsplit(" ", 1)[0] + "…" if len(text) > 160 else text
-    description = description or f'Conheça {business["name"]} em {business["city"]}. Consulte endereço, contatos e serviços no Guia Comercial Araraquara.'
+    description = business_seo_description(business)
     digits = re.sub(r"\D", "", business["phone_whatsapp"])
     if len(digits) in (10, 11):
         digits = "55" + digits
     business["whatsapp_url"] = "https://wa.me/" + digits if digits else ""
     business["map_url"] = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": ", ".join(filter(None, [business["name"], business["street"], business["number"], business["city"], business["state"]]))})
     image = business_share_image(request, business["slug"])
-    if canonical == ORIGIN + business_path(business["slug"]):
-        business["structured_data"] = business_structured_data(business, canonical, image)
+    business["structured_data"] = business_structured_data(business, canonical, image)
     body = render_to_string("core/seo/business.html", {"business": business})
     static_directory_profile = (
         canonical == ORIGIN + business_path(business["slug"])
@@ -249,8 +396,16 @@ def business_public_page(request, business, canonical):
 
 
 def public_home(request):
-    # Customer subdomains keep their dedicated React pages and existing behavior.
-    if request.get_host().split(":")[0].lower() not in ("guiacomararaquara.com.br", "www.guiacomararaquara.com.br", "localhost", "127.0.0.1", "testserver"):
+    subdomain_business = business_for_subdomain(request)
+    if subdomain_business:
+        canonical = business_canonical(subdomain_business)
+        if not uses_custom_subdomain(subdomain_business):
+            return HttpResponsePermanentRedirect(canonical)
+        if request.path != "/":
+            return HttpResponsePermanentRedirect(canonical)
+        return business_public_page(request, subdomain_business, canonical)
+    # Unknown customer subdomains keep their dedicated React pages and existing behavior.
+    if request.get_host().split(":")[0].lower() not in (PUBLIC_HOST, "www." + PUBLIC_HOST, "localhost", "127.0.0.1", "testserver"):
         return HttpResponse(_index(), content_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
     if "empresa" in request.GET:
         reference = request.GET.get("empresa", "")
@@ -281,7 +436,14 @@ def public_home(request):
         # Preserve the existing preview without suggesting it as a public page.
         html = _index().replace("</head>", '<meta name="robots" content="noindex, follow" /></head>', 1)
         return HttpResponse(html, headers={"X-Robots-Tag": "noindex, follow", "Cache-Control": "no-store"})
-    body = render_to_string("core/seo/home.html", {"businesses": add_business_tags(businesses())})
+    public_businesses = add_business_tags(businesses())
+    category_counts = {}
+    for business in public_businesses:
+        if business.get("category__name"):
+            category_counts[business["category__name"]] = category_counts.get(business["category__name"], 0) + 1
+    public_categories = [category for category in Category.objects.filter(is_active=True).order_by("order", "name")
+                        if category_counts.get(category.name, 0) >= 2]
+    body = render_to_string("core/seo/home.html", {"businesses": public_businesses, "categories": public_categories})
     guide_settings = GuideSocialMediaSettings.objects.get(pk=1)
     image = public_image_url(guide_settings.cover_image, "/api/social-media/cover/", request) if guide_settings.cover_image else ""
     return public_html(TITLE, guide_settings.share_text or DESCRIPTION, ORIGIN + "/", body, image=image)
@@ -291,28 +453,41 @@ def public_business(request, slug):
     business = businesses().filter(slug=slug).first()
     if not business:
         return not_found()
-    canonical = ORIGIN + business_path(slug)
-    if not request.path.endswith("/"):
+    canonical = business_canonical(business)
+    if uses_custom_subdomain(business):
         suffix = "?" + request.GET.urlencode() if request.GET else ""
         return HttpResponsePermanentRedirect(canonical + suffix)
+    if not request.path.endswith("/"):
+        suffix = "?" + request.GET.urlencode() if request.GET else ""
+        target = canonical if uses_custom_subdomain(business) else ORIGIN + business_path(slug)
+        return HttpResponsePermanentRedirect(target + suffix)
     return business_public_page(request, business, canonical)
 
 
 def public_sitemap(request):
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     root = Element("urlset", xmlns=namespace)
+    subdomain_business = business_for_subdomain(request)
+    if subdomain_business:
+        SubElement(SubElement(root, "url"), "loc").text = business_canonical(subdomain_business)
+        return HttpResponse(tostring(root, encoding="utf-8", xml_declaration=True), content_type="application/xml; charset=utf-8", headers={"Cache-Control": "no-cache"})
     SubElement(SubElement(root, "url"), "loc").text = ORIGIN + "/"
     SubElement(SubElement(root, "url"), "loc").text = ORIGIN + "/eventos/"
+    category_business_count = Count("businesses", filter=Q(businesses__status=Business.Status.ACTIVE))
+    for category in Category.objects.filter(is_active=True).annotate(public_business_count=category_business_count).filter(public_business_count__gte=MIN_INDEXABLE_CATEGORY_BUSINESSES).order_by("slug"):
+        SubElement(SubElement(root, "url"), "loc").text = ORIGIN + category_path(category.slug)
     for business in businesses().order_by("slug"):
-        slug = business["slug"]
-        SubElement(SubElement(root, "url"), "loc").text = ORIGIN + business_path(slug)
+        if not uses_custom_subdomain(business):
+            SubElement(SubElement(root, "url"), "loc").text = ORIGIN + business_path(business["slug"])
     # No fabricated lastmod: related contacts/images may change independently.
     return HttpResponse(tostring(root, encoding="utf-8", xml_declaration=True), content_type="application/xml; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 
 def public_robots(request):
     # Management HTML is crawlable so engines can read its noindex directives.
-    text = f"User-agent: *\nAllow: /\nDisallow: /api/backoffice/\nDisallow: /api/advertiser/\nDisallow: /api/auth/\n\nSitemap: {ORIGIN}/sitemap.xml\n"
+    host = request.get_host().split(":")[0].lower()
+    sitemap_origin = f"https://{host}" if host.endswith("." + PUBLIC_HOST) else ORIGIN
+    text = f"User-agent: *\nAllow: /\nDisallow: /api/backoffice/\nDisallow: /api/advertiser/\nDisallow: /api/auth/\n\nSitemap: {sitemap_origin}/sitemap.xml\n"
     return HttpResponse(text, content_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 

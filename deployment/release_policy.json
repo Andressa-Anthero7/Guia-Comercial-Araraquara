@@ -1,15 +1,10 @@
 {
   "api_files": [
-    "core/db_defaults.py",
-    "core/models.py",
-    "core/serializers.py",
-    "core/views.py",
-    "core/guide_analytics.py",
-    "core/templates/core/guide_report.html",
-    "core/migrations/0035_advertisement_draft_before_business.py",
-    "core/migrations/0036_advertisement_route_uuids.py",
-    "core/migrations/0037_route_uuid_database_defaults.py"
+    "core/organic_search.py",
+    "project/urls.py",
+    "core/templates/core/seo/home.html",
+    "core/templates/core/seo/business.html"
   ],
-  "migrate_core": true,
-  "description": "Advertisement drafts before business selection, stable UUID routes and shared card preview. Advertiser map remains local."
+  "migrate_core": false,
+  "description": "Category pages, sitemap and business SEO. Advertiser map remains local."
 }

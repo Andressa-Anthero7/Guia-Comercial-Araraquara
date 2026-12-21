@@ -7,7 +7,7 @@ from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 
-from .models import Business, Advertiser, AdvertisingPlan, AdvertisingSubscription, Tag
+from .models import Business, Advertiser, AdvertisingPlan, AdvertisingSubscription, Category, Tag
 from django.utils import timezone
 from datetime import timedelta
 
@@ -15,11 +15,13 @@ from datetime import timedelta
 class OrganicSearchTests(TestCase):
     @classmethod
     def setUpTestData(cls):
+        cls.category = Category.objects.create(name='Contabildade', slug='contabildade', is_active=True)
         cls.active = Business.objects.create(name='Café & Companhia', slug='cafe-companhia', status='active', plan_type='paid',
             description='Café em Araraquara <script>alert("x")</script>', street='Rua Um', number='10',
-            city='Araraquara', phone_whatsapp='16999999999', services_products='Café e pão')
+            city='Araraquara', phone_whatsapp='16999999999', services_products='Café e pão', category=cls.category,
+            website='https://cafe.example.test', instagram='cafecompanhia')
         cls.private = Business.objects.create(name='Cadastro privado', slug='cadastro-privado', status='draft')
-        cls.free = Business.objects.create(name='Empresa gratuita', slug='empresa-gratuita', status='active')
+        cls.free = Business.objects.create(name='Empresa gratuita', slug='empresa-gratuita', status='active', category=cls.category)
         cls.free.tags.add(Tag.objects.create(name='Hamburgueria Araraquara'))
 
     def setUp(self):
@@ -44,7 +46,7 @@ class OrganicSearchTests(TestCase):
 
     def test_detail_metadata_and_content_are_available_without_javascript(self):
         response = self.client.get('/empresa/cafe-companhia/')
-        self.assertContains(response, '<title>Café &amp; Companhia em Araraquara | Guia Comercial Araraquara</title>')
+        self.assertContains(response, '<title>Café &amp; Companhia | Contabilidade em Araraquara | Guia Comercial Araraquara</title>')
         self.assertContains(response, 'href="https://guiacomararaquara.com.br/empresa/cafe-companhia/"')
         self.assertContains(response, 'Rua Um, 10')
         self.assertContains(response, 'Café e pão')
@@ -52,6 +54,8 @@ class OrganicSearchTests(TestCase):
         self.assertNotContains(response, '<script>alert')
         self.assertNotIn('X-Robots-Tag', response)
         self.assertContains(response, 'BreadcrumbList')
+        self.assertContains(response, 'AccountingService')
+        self.assertContains(response, 'https://www.instagram.com/cafecompanhia/')
 
     def test_invalid_and_inactive_businesses_return_404(self):
         for url in ['/empresa/cadastro-privado/', '/empresa/inexistente/', '/?empresa=cadastro-privado', '/?empresa=' + '9' * 30]:
@@ -156,6 +160,23 @@ class OrganicSearchTests(TestCase):
         self.assertContains(response, '<div id="root"></div>')
         self.assertNotContains(response, 'data-gca-server-content')
 
+    def test_paid_subdomain_is_the_seo_canonical_and_has_own_discovery_documents(self):
+        self.active.public_subdomain = 'cafe-companhia'
+        self.active.save()
+        host = 'cafe-companhia.guiacomararaquara.com.br'
+        with override_settings(ALLOWED_HOSTS=[host, 'guiacomararaquara.com.br']):
+            response = self.client.get('/', HTTP_HOST=host)
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'data-gca-server-content')
+            self.assertContains(response, f'rel="canonical" href="https://{host}/"')
+            self.assertContains(response, f'"url": "https://{host}/"')
+            self.assertContains(self.client.get('/sitemap.xml', HTTP_HOST=host), f'<loc>https://{host}/</loc>')
+            self.assertContains(self.client.get('/robots.txt', HTTP_HOST=host), f'Sitemap: https://{host}/sitemap.xml')
+            self.assertEqual(self.client.get('/empresa/cafe-companhia/', HTTP_HOST='guiacomararaquara.com.br').status_code, 301)
+            self.assertEqual(self.client.get('/empresa/cafe-companhia/', HTTP_HOST='guiacomararaquara.com.br')['Location'], f'https://{host}/')
+            self.assertEqual(self.client.get('/empresa/cafe-companhia/', HTTP_HOST=host)['Location'], f'https://{host}/')
+            self.assertNotContains(self.client.get('/sitemap.xml', HTTP_HOST='guiacomararaquara.com.br'), '/empresa/cafe-companhia/')
+
     def test_directory_query_count_does_not_grow_with_catalog(self):
         with CaptureQueriesContext(connection) as small:
             self.client.get('/')
@@ -177,3 +198,32 @@ class OrganicSearchTests(TestCase):
             self.assertContains(response, 'href="https://guiacomararaquara.com.br/eventos/"')
             self.assertContains(response, '"@type": "Event"')
         self.assertContains(self.client.get('/sitemap.xml'), 'https://guiacomararaquara.com.br/eventos/')
+
+    def test_category_page_has_crawlable_content_and_structured_data(self):
+        response = self.client.get('/categoria/contabildade/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1>Contabilidade em Araraquara</h1>')
+        self.assertContains(response, '/empresa/cafe-companhia/')
+        self.assertContains(response, 'CollectionPage')
+        self.assertContains(response, 'ItemList')
+        self.assertContains(response, 'rel="canonical" href="https://guiacomararaquara.com.br/categoria/contabildade/"')
+
+    def test_category_page_unknown_or_empty_is_not_indexable(self):
+        response = self.client.get('/categoria/inexistente/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['X-Robots-Tag'], 'noindex, follow')
+        empty = Category.objects.create(name='Vazia', slug='vazia', is_active=True)
+        response = self.client.get('/categoria/vazia/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['X-Robots-Tag'], 'noindex, follow')
+        self.assertNotContains(self.client.get('/sitemap.xml'), '/categoria/vazia/')
+        empty.is_active = False
+        empty.save()
+
+    def test_one_active_business_allows_category_indexing_and_sitemap(self):
+        self.free.status = 'draft'
+        self.free.save()
+        response = self.client.get('/categoria/contabildade/')
+        self.assertContains(response, 'content="index, follow"')
+        self.assertNotIn('X-Robots-Tag', response)
+        self.assertContains(self.client.get('/sitemap.xml'), 'https://guiacomararaquara.com.br/categoria/contabildade/')

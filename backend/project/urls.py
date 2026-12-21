@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.http import FileResponse, Http404, HttpResponse
 from django.urls import include, path, re_path
-from core.organic_search import public_events, public_home, public_business, public_map, public_sitemap, public_robots
+from core.organic_search import public_category, public_events, public_home, public_business, public_map, public_sitemap, public_robots
 
 
 def backoffice_index(request):
@@ -39,6 +39,7 @@ def service_worker(request):
 
 urlpatterns = [
     re_path(r"^eventos/?$", public_events),
+    re_path(r"^categoria/(?P<slug>[-a-zA-Z0-9_]+)/?$", public_category),
     re_path(r"^mapa(?:/perto-de-mim)?/?$", public_map),
     path("", public_home),
     path("index.html", public_home),

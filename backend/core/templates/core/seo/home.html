@@ -1,7 +1,9 @@
 <main data-gca-server-content style="max-width:1100px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif">
-  <h1>Guia Comercial Araraquara</h1>
-  <p>Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços e serviços de estabelecimentos locais.</p>
+  {% if structured_data %}<script type="application/ld+json">{{ structured_data|safe }}</script>{% endif %}
+  <h1>{{ directory_title|default:"Guia Comercial Araraquara" }}</h1>
+  <p>{{ directory_description|default:"Encontre comércios, empresas e serviços em Araraquara. Consulte contatos, endereços e serviços de estabelecimentos locais." }}</p>
   <p><a href="/eventos/">Eventos em Araraquara</a></p>
+  {% if categories %}<h2>Encontre por categoria</h2><p>{% for category in categories %}<a href="/categoria/{{ category.slug }}/">{{ category.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   <h2>Anunciantes</h2>
   {% for business in businesses %}
   <article>

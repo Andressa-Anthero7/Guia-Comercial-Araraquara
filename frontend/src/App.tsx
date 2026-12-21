@@ -78,13 +78,15 @@ export default function App() {
   const subdomainPreview = new URLSearchParams(window.location.search).get("subdomain")?.toLowerCase() ?? "";
   const currentTenantSubdomain = tenantSubdomain(window.location.hostname) || subdomainPreview;
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
+  const searchCategories = useCategories();
   const isAdvertiserArea = /^\/(anunciante|area-do-anunciante)(?:\/|$)/.test(currentPath);
   const isBackofficeArea = /^\/backoffice(?:\/|$)/.test(currentPath);
   const businessSlug = /^\/empresa\/([-a-zA-Z0-9_]+)\/?$/.exec(currentPath)?.[1] ?? "";
+  const categorySlug = /^\/categoria\/([-a-zA-Z0-9_]+)\/?$/.exec(currentPath)?.[1] ?? "";
   const isEventsPage = /^\/eventos\/?$/.test(currentPath);
   const isMapPage = mapFeatureEnabled && /^\/mapa(?:\/perto-de-mim)?\/?$/.test(currentPath);
   const isNearbyMapPage = mapFeatureEnabled && /^\/mapa\/perto-de-mim\/?$/.test(currentPath);
-  const isKnownPage = currentPath === "/" || currentPath === "/index.html" || isEventsPage || isMapPage || Boolean(businessSlug) || isAdvertiserArea || isBackofficeArea;
+  const isKnownPage = currentPath === "/" || currentPath === "/index.html" || isEventsPage || isMapPage || Boolean(businessSlug) || Boolean(categorySlug) || isAdvertiserArea || isBackofficeArea;
   const sessionArea = isAdvertiserArea ? "advertiser" : isBackofficeArea ? "backoffice" : "";
   const authenticationUrl = authenticationRedirectUrl(currentPath);
   const [advertiserLoginNotice, setAdvertiserLoginNotice] = useState("");
@@ -148,11 +150,21 @@ export default function App() {
       setSearchMetadata(title, description, GUIDE_ORIGIN + (isNearbyMapPage ? "/mapa/perto-de-mim/" : "/mapa/"));
       return;
     }
+    if (categorySlug) {
+      const category = searchCategories.find((item) => item.slug === categorySlug);
+      const label = category?.name || categorySlug.replace(/-/g, " ");
+      if (!isPortalLoaded || portalUnavailable.includes("businesses")) return;
+      const hasPublishedBusiness = businesses.some(business =>
+        business.category === categorySlug && (business.status ?? "active") === "active"
+      );
+      setSearchMetadata(`${label} em Araraquara | Guia Comercial Araraquara`, `Encontre empresas de ${label.toLowerCase()} em Araraquara. Consulte contatos, endereços e serviços locais.`, GUIDE_ORIGIN + `/categoria/${categorySlug}/`, !hasPublishedBusiness);
+      return;
+    }
     if (!isKnownPage) { setSearchMetadata("Página não encontrada | Guia Comercial Araraquara", "Página não encontrada.", undefined, true); return; }
     if (currentTenantSubdomain) return;
     if (isEventsPage) { setSearchMetadata("Eventos em Araraquara | Guia Comercial Araraquara", "Confira eventos, feiras, shows e a programação cultural de Araraquara.", GUIDE_ORIGIN + "/eventos/"); return; }
     setSearchMetadata(GUIDE_TITLE, GUIDE_DESCRIPTION, GUIDE_ORIGIN + "/");
-  }, [sessionArea, isAdvertiserArea, businessSlug, publicBusiness, isPortalLoaded, portalUnavailable, isKnownPage, currentTenantSubdomain, isEventsPage, isMapPage, isNearbyMapPage]);
+  }, [sessionArea, isAdvertiserArea, businessSlug, categorySlug, businesses, publicBusiness, searchCategories, isPortalLoaded, portalUnavailable, isKnownPage, currentTenantSubdomain, isEventsPage, isMapPage, isNearbyMapPage]);
 
   useLayoutEffect(() => {
     if (!isEventsPage) return;
@@ -175,7 +187,7 @@ export default function App() {
   }, [isEventsPage, isPortalLoaded]);
 
   // --- Filtering & UI States ---
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(categorySlug || null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const isStickySearchVisible = !isEventsPage;
@@ -220,6 +232,10 @@ export default function App() {
     window.addEventListener(advertiserRouteEvent, handleRouteChange);
     return () => { window.removeEventListener("popstate", handleRouteChange); window.removeEventListener(advertiserRouteEvent, handleRouteChange); };
   }, []);
+
+  useEffect(() => {
+    setSelectedCategory(categorySlug || null);
+  }, [categorySlug]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("gca:route-change"));
@@ -406,7 +422,6 @@ export default function App() {
   }, [businesses, directorySeed]);
   const visibleBusinesses = (searchQuery.trim() ? businesses : shuffledBusinesses).filter((biz) => (biz.status ?? "active") === "active");
 
-  const searchCategories = useCategories();
   const clientFilteredBusinesses = visibleBusinesses.filter((biz) => {
     // 1. Category Filter
     if (selectedCategory && biz.category !== selectedCategory) {
@@ -552,6 +567,18 @@ export default function App() {
     setSearchQuery("");
     setSelectedCategory(null);
     setSelectedNeighborhood("");
+    if (categorySlug) {
+      window.history.pushState({}, "", "/");
+      setCurrentPath("/");
+    }
+  };
+
+  const navigateToCategory = (slug: string | null) => {
+    const path = slug ? `/categoria/${slug}/` : "/";
+    window.history.pushState({}, "", path);
+    setSelectedCategory(slug);
+    setCurrentPath(path);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSaveBackofficeBusiness = async (business: Business) => {
@@ -724,7 +751,7 @@ export default function App() {
       <PortalStatus loading={!isPortalLoaded || !directoryLoaded} unavailable={portalUnavailable} onRetry={retryPortal} />
       <CategoryList
         selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
+        setSelectedCategory={navigateToCategory}
       />
 
       {/* 4. Main Directory Listings Container */}
@@ -815,8 +842,9 @@ export default function App() {
               Nenhum comércio encontrado
             </h3>
             <p className="mt-2.5 text-xs text-stone-500 leading-relaxed max-w-sm mx-auto">
-              Não encontramos resultados para a busca selecionada em Araraquara. 
-              Tente redefinir os termos ou buscar em bairros vizinhos.
+              {categorySlug
+                ? "Ainda não temos empresas publicadas nesta categoria em Araraquara. Consulte outra categoria ou volte ao catálogo completo."
+                : "Não encontramos resultados para a busca selecionada em Araraquara. Tente redefinir os termos ou buscar em bairros vizinhos."}
             </p>
 
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
