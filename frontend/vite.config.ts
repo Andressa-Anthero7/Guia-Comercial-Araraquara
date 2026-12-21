@@ -22,10 +22,7 @@ export default defineConfig(() => {
       allowedHosts: true as const,
       proxy: {
         '/api': proxyOptions,
-        // SEO pages are server-rendered by Django; keep them reachable from the
-        // same local origin developers use for the Vite application.
-        '/empresa': proxyOptions,
-        '/eventos': proxyOptions,
+        // Keep React routes on Vite, including the standalone CI preview.
         '/sitemap.xml': proxyOptions,
         '/robots.txt': proxyOptions,
       },

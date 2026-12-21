@@ -86,6 +86,7 @@ const advertiserPortal = {
 };
 
 async function mockApi(page: Page) {
+  let advertiserSignedIn = false;
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -99,15 +100,20 @@ async function mockApi(page: Page) {
     if (path.endsWith("/auth/csrf/")) return json({ csrf: "test" });
     if (path.endsWith("/categories/")) return json([{ slug: "gastronomia", name: "Gastronomia", icon: "Utensils", color: "orange", description: "" }]);
     if (path.endsWith("/auth/session/")) {
+      if (advertiserSignedIn) return json({ is_authenticated: true, is_backoffice: false, is_advertiser: true, username: "anunciante", name: "Responsavel", email: "contato@cafecentral.test" });
       return json({ is_authenticated: false, is_backoffice: false, is_advertiser: false, username: "", name: "", email: "" });
     }
     if (path.endsWith("/auth/advertiser/login/")) {
+      advertiserSignedIn = true;
       return json({ is_authenticated: true, is_backoffice: false, is_advertiser: true, username: "anunciante", name: "Responsavel", email: "contato@cafecentral.test" });
     }
     if (path.endsWith("/auth/login/")) {
       return json({ is_authenticated: true, is_backoffice: true, username: "admin", name: "Admin", email: "admin@test.local" });
     }
-    if (path.endsWith("/auth/logout/")) return json({ is_authenticated: false, is_backoffice: false });
+    if (path.endsWith("/auth/logout/")) {
+      advertiserSignedIn = false;
+      return json({ is_authenticated: false, is_backoffice: false });
+    }
     if (path.endsWith("/privacy/cookie-consent/")) {
       return json({ consent: { version: 3, analytics: false, marketing: false, external: false } });
     }
