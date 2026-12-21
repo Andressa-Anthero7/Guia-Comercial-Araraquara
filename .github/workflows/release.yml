@@ -123,10 +123,16 @@ jobs:
           test -s ~/.ssh/cloudez_gca_backend
           test -s ~/.ssh/codex_cloudez_app33
           test -s ~/.ssh/known_hosts
+      - name: Enable category routing with host configuration backup
+        run: python deployment/category_routes.py install
       - name: Publish approved artifact with backup and automatic code rollback
+        id: publish
         run: |
           package=$(find release -maxdepth 1 -name '*.zip' -print)
           python deployment/release_pipeline.py deploy --package "$package" --output deployment-result
+      - name: Restore routing if application deployment fails
+        if: failure() && steps.publish.outcome == 'failure'
+        run: python deployment/category_routes.py rollback
       - name: Capture and record verified host on prod
         run: |
           python deployment/capture_production.py live-host

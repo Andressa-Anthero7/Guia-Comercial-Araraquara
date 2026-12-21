@@ -169,10 +169,12 @@ def remote(account, code):
     return json.loads(result.stdout)
 
 
-def install(account, payload, record_name):
+def install(account, payload, record_name, expected=None):
     names = list(payload) + (['www/project/settings.py'] if account == 'gca-backend' else [])
     preflight = 'ACCOUNT = ' + repr(account) + '\n' + REMOTE_COMMON + '\nprint(json.dumps({n: digest(root/n) for n in ' + repr(names) + '}))'
     baseline = remote(account, preflight)
+    if expected is not None and baseline != expected:
+        raise RuntimeError('Routing configuration changed during preflight')
     (OUTPUT/(record_name + '-baseline.json')).write_text(json.dumps(baseline, indent=2))
     data = {name: base64.b64encode(content).decode() for name, content in payload.items()}
     code = 'ACCOUNT = ' + repr(account) + '\nBASELINE = ' + repr(baseline) + '\nPAYLOAD = ' + repr(data) + '\n' + REMOTE_COMMON + REMOTE_INSTALL
