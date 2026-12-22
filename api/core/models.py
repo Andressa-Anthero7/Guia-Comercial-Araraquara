@@ -1,3 +1,6 @@
+import uuid
+from .db_defaults import RandomUUIDDefault
+
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -47,10 +50,11 @@ class SocialMediaPost(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['-updated_at', '-pk']
+        ordering = ["-updated_at", "-pk"]
 
     def __str__(self):
         return self.cta_text
+
 
 class TransactionalEmail(models.Model):
     class Status(models.TextChoices):
@@ -126,6 +130,8 @@ class Tag(models.Model):
 
 
 class Business(models.Model):
+    route_uuid = models.UUIDField(default=uuid.uuid4, db_default=RandomUUIDDefault(), unique=True, editable=False)
+
     class PlanType(models.TextChoices):
         FREE = "free", "Gratuito"
         PAID = "paid", "Pago"
@@ -418,6 +424,8 @@ class AdvertisingPlan(models.Model):
 
 
 class Advertisement(models.Model):
+    route_uuid = models.UUIDField(default=uuid.uuid4, db_default=RandomUUIDDefault(), unique=True, editable=False)
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Rascunho"
         REVIEW = "review", "Em revisao"
@@ -429,6 +437,7 @@ class Advertisement(models.Model):
         Business,
         verbose_name="estabelecimento",
         related_name="advertisements",
+        null=True,
         on_delete=models.CASCADE,
     )
     title = models.CharField("titulo", max_length=180)

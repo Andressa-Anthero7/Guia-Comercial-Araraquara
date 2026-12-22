@@ -3,7 +3,7 @@
   <nav><a href="/">Guia Comercial Araraquara</a></nav>
   <article>
     <h1>{{ business.name }}</h1>
-    {% if business.category__name %}<p>{{ business.category__name }}</p>{% endif %}
+    {% if business.category_seo_name %}<p>{{ business.category_seo_name }}</p>{% endif %}
     {{ business.description|linebreaks }}
     {% if business.tags %}<h2>Especialidades</h2><ul>{% for tag in business.tags %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
     {% if business.services_products %}<h2>Serviços e produtos</h2>{{ business.services_products|linebreaks }}{% endif %}

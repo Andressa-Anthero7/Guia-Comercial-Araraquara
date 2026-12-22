@@ -8,6 +8,8 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 
+from .advertiser_access import local_portal_enabled
+
 
 def email_connection():
     backend = settings.EMAIL_BACKEND
@@ -31,6 +33,8 @@ def email_connection():
 
 
 def portal_url(path='/area-do-anunciante'):
+    if not local_portal_enabled():
+        return ""
     origin = os.environ.get('GCA_AUTH_ORIGIN', 'https://guiacomararaquara.com.br').rstrip('/')
     parsed = urlsplit(origin)
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:

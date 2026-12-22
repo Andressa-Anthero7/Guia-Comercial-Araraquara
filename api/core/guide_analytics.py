@@ -76,17 +76,22 @@ def report(request):
     totals = visits.aggregate(total=Count("pk"), passive=Count("pk", filter=Q(acted=False)),
                               active=Count("pk", filter=Q(acted=True)), seconds=Avg("seconds"))
     total = totals["total"]
+    unique_visitors = visits.exclude(visitor_hash="").values("visitor_hash").distinct().count()
     groups = []
     for field, (title, labels) in GROUPS.items():
         counts = {row[field]: row["n"] for row in visits.values(field).annotate(n=Count("pk"))}
         groups.append((title, [(label, counts.get(key, 0)) for key, label in labels.items()]))
-    daily = {row["day"]: row for row in visits.values("day").annotate(n=Count("pk"), active=Count("pk", filter=Q(acted=True)))}
+    daily = {row["day"]: row for row in visits.values("day").annotate(
+        n=Count("pk"),
+        visitors=Count("visitor_hash", filter=~Q(visitor_hash=""), distinct=True),
+        active=Count("pk", filter=Q(acted=True)),
+    )}
     series = []
     for offset in range(days):
         day = today - timedelta(days=offset)
-        row = daily.get(day, {"n": 0, "active": 0})
-        series.append((day, row["n"], row["n"] - row["active"], row["active"]))
-    response = render(request, "core/guide_report.html", {**totals, "days": days, "groups": groups, "series": series,
+        row = daily.get(day, {"n": 0, "visitors": 0, "active": 0})
+        series.append((day, row["n"], row["visitors"], row["n"] - row["active"], row["active"]))
+    response = render(request, "core/guide_report.html", {**totals, "unique_visitors": unique_visitors, "days": days, "groups": groups, "series": series,
         "mean": round(totals["seconds"] or 0), "percent": round(100 * totals["passive"] / total) if total else None})
     response["Cache-Control"] = "private, no-store"
     return response

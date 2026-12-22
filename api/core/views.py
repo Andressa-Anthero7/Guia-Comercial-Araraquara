@@ -31,13 +31,13 @@ from .models import (
     Business,
     BusinessDailyMetric,
     BusinessHourlyMetric,
-    GuideVisit,
     BusinessFeaturedExposure,
     BackofficeNotification,
     Category,
     Coupon,
     Event,
     FeaturedDirectoryRotation,
+    GuideVisit,
     Invoice,
     PushSubscription,
     Review,
@@ -306,22 +306,29 @@ def backoffice_analytics(request):
 
 @api_view(["GET"])
 def backoffice_analytics_hourly(request):
+    """Return hourly business metrics for today (staff only)."""
     if not request.user.is_authenticated or not request.user.is_staff:
         return Response({"detail": "Acesso nao autorizado."}, status=status.HTTP_403_FORBIDDEN)
     today = timezone.localdate()
     business_id = request.query_params.get("business_id")
+
     metrics = BusinessHourlyMetric.objects.filter(day=today)
     if business_id:
         try:
             metrics = metrics.filter(business_id=int(business_id))
         except ValueError:
-            return Response({"detail": "business_id invalido."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "business_id inválido."}, status=status.HTTP_400_BAD_REQUEST)
+
     hourly = list(metrics.values("hour", "event").annotate(count=Sum("count")).order_by("hour", "event"))
     guide_hourly = list(GuideVisit.objects.filter(day=today, hour__isnull=False).values("hour").annotate(
         visits=Count("pk"),
         unique_visitors=Count("visitor_hash", filter=~Q(visitor_hash=""), distinct=True),
     ).order_by("hour"))
-    response = Response({"date": today.isoformat(), "hourly": hourly, "guide_hourly": guide_hourly})
+    response = Response({
+        "date": today.isoformat(),
+        "hourly": hourly,
+        "guide_hourly": guide_hourly,
+    })
     response["Cache-Control"] = "private, no-store"
     return response
 
@@ -776,12 +783,14 @@ class BusinessViewSet(
         if not isinstance(event, str) or event not in EVENTS:
             return Response({"event": "Evento inválido."}, status=status.HTTP_400_BAD_REQUEST)
         now = timezone.localtime()
-        today, hour = now.date(), now.hour
+        today = now.date()
+        hour = now.hour
         if event == "view":
             record_unique_business_views([business.pk], daily_visitor_hash(request), day=today)
         else:
             metric, _ = BusinessDailyMetric.objects.get_or_create(business=business, day=today, event=event)
             BusinessDailyMetric.objects.filter(pk=metric.pk).update(count=F("count") + 1)
+        # Hourly metric (all events including view)
         hourly, _ = BusinessHourlyMetric.objects.get_or_create(business=business, day=today, hour=hour, event=event)
         BusinessHourlyMetric.objects.filter(pk=hourly.pk).update(count=F("count") + 1)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -795,13 +804,21 @@ class BusinessViewSet(
         if not isinstance(slugs, list) or len(slugs) > 30 or any(not isinstance(slug, str) for slug in slugs):
             return Response({"slugs": "Envie uma lista de ate 30 anunciantes."}, status=status.HTTP_400_BAD_REQUEST)
         business_ids = list(public_businesses().filter(slug__in=set(slugs)).values_list("pk", flat=True))
+        # Hourly views for impressions
         now = timezone.localtime()
-        today, hour = now.date(), now.hour
+        today = now.date()
+        hour = now.hour
         record_unique_business_views(business_ids, daily_visitor_hash(request), day=today)
         if business_ids:
+            hourly_metrics = [
+                BusinessHourlyMetric(business_id=bid, day=today, hour=hour, event="view", count=1)
+                for bid in business_ids
+            ]
             BusinessHourlyMetric.objects.bulk_create(
-                [BusinessHourlyMetric(business_id=business_id, day=today, hour=hour, event="view", count=1) for business_id in business_ids],
-                update_conflicts=True, update_fields=["count"], unique_fields=["business", "day", "hour", "event"],
+                hourly_metrics,
+                update_conflicts=True,
+                update_fields=["count"],
+                unique_fields=["business", "day", "hour", "event"],
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -1081,6 +1098,13 @@ class InvoiceViewSet(ManagedWritesMixin, viewsets.ModelViewSet):
 class AdvertisementViewSet(ManagedWritesMixin, viewsets.ModelViewSet):
     serializer_class = AdvertisementSerializer
     permission_classes = [IsAdminUser]
+
+    @action(detail=False, methods=["post"], url_path="iniciar")
+    def start_draft(self, request):
+        draft = Advertisement.objects.create(
+            title="", is_primary=False, starts_at=timezone.localdate(), call_to_action="Ver mais",
+        )
+        return Response(self.get_serializer(draft).data, status=201)
 
     def get_queryset(self):
         queryset = Advertisement.objects.select_related("business").prefetch_related(
