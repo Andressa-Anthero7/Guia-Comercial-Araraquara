@@ -157,8 +157,16 @@ for rel,h in selected.items():
 for name,expected in manifest['baseline'].items():
     if name.startswith(TARGET+'/'):
         assert sha(root/name[len(TARGET)+1:])==expected, 'Host drift: '+name
-for rel in selected:
+for rel in list(selected):
     if TARGET+'/'+rel not in manifest['baseline']:
+        destination = root/rel
+        asset_prefix = 'backoffice_frontend/assets/' if TARGET == 'api' else 'assets/'
+        if (rel.startswith(asset_prefix) and not destination.is_symlink()
+                and sha(destination) == selected[rel]):
+            # A previous release may have retained this exact immutable asset.
+            # Leave it untouched, including during rollback.
+            del selected[rel]
+            continue
         assert not (root/rel).exists(), 'Unexpected destination: '+rel
 configuration=protected()
 if ACTION=='preflight':
