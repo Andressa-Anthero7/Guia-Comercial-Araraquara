@@ -17,7 +17,10 @@ interface Props {
   existingAdvertisement?: Advertisement | null;
 }
 
-const now = () => new Date().toISOString().slice(0, 10);
+// Match Django's timezone.localdate() when evaluating active subscriptions.
+const now = () => new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
 const inputClass = "h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100";
 
 export function AdvertiserOnboarding({ onCancel, onComplete, initialAdvertiserId = 0, existingBusiness = null, existingAdvertisement = null }: Props) {
