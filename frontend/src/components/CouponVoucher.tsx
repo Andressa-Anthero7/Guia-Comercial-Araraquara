@@ -12,9 +12,7 @@ export interface Voucher {
   redeemed_at: string | null; status: "ready" | "redeemed" | "expired" | "unavailable";
 }
 export const voucherStatus = { ready: "Pronto para usar", redeemed: "Resgatado", expired: "Expirado", unavailable: "Indisponível" };
-export const voucherUrl = (code: string) => import.meta.env.DEV || import.meta.env.MODE === "test"
-  ? `${window.location.origin}/area-do-anunciante/cupons#cupom=${code}`
-  : code;
+export const voucherUrl = (code: string) => `https://guiacomararaquara.com.br/area-do-anunciante/cupons#cupom=${code}`;
 export const prettyCode = (code: string) => code.match(/.{1,4}/g)?.join("-") || code;
 export function VoucherCard({ voucher, preview = false }: { voucher: Voucher; preview?: boolean }) {
   return <article className="voucher-ticket" aria-label={preview ? "Prévia do cupom individual" : "Cupom individual"}>
