@@ -771,7 +771,10 @@ test("cada seção tem URL própria, título, link direto e recarregamento está
 test("link direto sem sessão retorna à seção pedida depois de autenticar", async ({ page }) => {
   await page.goto("/area-do-anunciante/financeiro");
   await expect(page).toHaveURL(/\/anunciante\/login\?next=%2Farea-do-anunciante%2Ffinanceiro$/);
-  await page.getByLabel("Usuario", { exact: true }).fill("anunciante");
+  const username = page.getByLabel("Usuario", { exact: true });
+  await username.click();
+  await username.fill("anunciante");
+  await expect(username).toHaveValue("anunciante");
   await page.getByLabel("Senha", { exact: true }).fill("senha-de-teste");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page).toHaveURL(/\/area-do-anunciante\/financeiro$/);

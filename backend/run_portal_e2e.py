@@ -21,6 +21,7 @@ def main():
         settings.ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
         settings.CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:3001"]
         settings.DEBUG = False
+        settings.LOCAL_ADVERTISER_TESTS = True
         # CRUD assertions inspect fresh writes; cache behavior has separate tests.
         settings.CACHES['default'] = {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'}
         django.setup()

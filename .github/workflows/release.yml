@@ -62,6 +62,7 @@ jobs:
           npm run lint
           npm run build
           npx playwright install --with-deps chromium
+          npm run build -- --mode test --outDir dist-test
           GCA_E2E_PREVIEW=1 npm run test:e2e -- --workers=1
           npm run test:integration
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,8 @@
 {
   "api_files": [
     "core/organic_search.py",
+    "core/advertiser_access.py",
+    "core/email_service.py",
     "project/urls.py",
     "core/templates/core/seo/home.html",
     "core/templates/core/seo/business.html"

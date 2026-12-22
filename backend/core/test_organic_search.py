@@ -144,6 +144,16 @@ class OrganicSearchTests(TestCase):
         self.assertEqual(self.client.get('/empresa/empresa-gratuita/').status_code, 200)
         self.assertContains(self.client.get('/sitemap.xml'), '/empresa/empresa-gratuita/')
 
+    def test_hosted_advertiser_routes_are_disabled(self):
+        from unittest.mock import patch
+        with patch('sys.argv', ['uwsgi']):
+            for path in ['/anunciante/login', '/area-do-anunciante/financeiro',
+                         '/api/advertiser/portal/', '/api/auth/advertiser/login/',
+                         '/api/auth/password-reset/']:
+                self.assertEqual(self.client.get(path).status_code, 404)
+                self.assertEqual(self.client.post(path).status_code, 404)
+            self.assertEqual(self.client.get('/backoffice/').status_code, 200)
+
     def test_admin_noindex_on_html_and_redirects_with_crawl_allowed(self):
         for url in ['/backoffice', '/anunciante/login', '/area-do-anunciante', '/admin/']:
             response = self.client.get(url)

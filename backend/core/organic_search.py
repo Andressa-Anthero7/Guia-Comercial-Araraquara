@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.template.loader import render_to_string
 
+from .advertiser_access import local_portal_enabled
 from .benefits import business_benefits
 from .images import public_image_url
 from .models import AdvertisingSubscription, Business, BusinessImage, Category, GuideSocialMediaSettings
@@ -496,6 +497,10 @@ class AdministrativeNoIndexMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if re.match(r"^/(?:anunciante|area-do-anunciante|api/(?:advertiser|auth/(?:advertiser|password-reset)))(?:/|$)", request.path_info):
+            if not local_portal_enabled() or request.get_host().split(":")[0] not in {"localhost", "127.0.0.1", "testserver"}:
+                return HttpResponse("Not found.", status=404, content_type="text/plain",
+                                    headers={"X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store"})
         response = self.get_response(request)
         if re.match(r"^/(?:backoffice|anunciante|area-do-anunciante|admin)(?:/|$)", request.path):
             response["X-Robots-Tag"] = "noindex, nofollow"

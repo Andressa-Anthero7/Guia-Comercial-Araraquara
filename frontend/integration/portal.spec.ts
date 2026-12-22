@@ -98,7 +98,10 @@ test("anunciante mantém sessão real e consegue entrar novamente após perder o
   await page.goto("/anunciante/", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/anunciante\/login$/);
   const signIn = async (path = "/area-do-anunciante") => {
-    await page.getByLabel("Usuario", { exact: true }).fill("portal-e2e-advertiser");
+    const username = page.getByLabel("Usuario", { exact: true });
+    await username.click();
+    await username.fill("portal-e2e-advertiser");
+    await expect(username).toHaveValue("portal-e2e-advertiser");
     await page.getByLabel("Senha", { exact: true }).fill("local-e2e-password");
     const loginResponse = page.waitForResponse((response) => response.url().endsWith("/api/auth/advertiser/login/") && response.request().method() === "POST");
     const portalResponse = page.waitForResponse((response) => response.url().endsWith("/api/advertiser/portal/"));

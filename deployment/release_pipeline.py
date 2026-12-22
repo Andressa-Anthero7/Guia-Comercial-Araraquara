@@ -77,7 +77,8 @@ def build(baseline, output, revision):
                 raise ValueError('Map asset changed: '+name)
             files[name] = data
     if not files: raise ValueError('No changes to publish')
-    if any('AdvertiserMap-' in n for n in files): raise ValueError('Local-only map chunk')
+    if any(re.search(r'Advertiser(?:Map|Portal|Login)-', n) for n in files):
+        raise ValueError('Local-only advertiser chunk')
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     manifest = {'version': version, 'source_commit': source, 'migrate_core': policy['migrate_core'],
                 'files': {n:digest(d) for n,d in files.items()}, 'baseline': baseline}
@@ -209,7 +210,7 @@ print(json.dumps(state))
 
 def verify(expected_assets=None, entrypoint=None):
     result={}
-    for path in ('/api/health/','/','/eventos/','/backoffice/','/backoffice/gestao/advertisements/novo','/backoffice/gestao/analytics','/anunciante/','/robots.txt','/sitemap.xml'):
+    for path in ('/api/health/','/','/eventos/','/backoffice/','/backoffice/gestao/advertisements/novo','/backoffice/gestao/analytics','/robots.txt','/sitemap.xml'):
         request = urllib.request.Request('https://guiacomararaquara.com.br'+path, headers={'Cache-Control':'no-cache'})
         with urllib.request.urlopen(request,timeout=30) as response:
             assert response.status==200
@@ -218,13 +219,13 @@ def verify(expected_assets=None, entrypoint=None):
             if entrypoint and path in ('/', '/backoffice/'):
                 assert entrypoint in body.decode(), 'Old frontend still served: '+path
             result[path]=200
-    for path in ('/mapa/','/mapa/perto-de-mim/'):
+    for path in ('/mapa/','/mapa/perto-de-mim/','/anunciante/','/anunciante/login','/area-do-anunciante/','/api/advertiser/portal/','/api/auth/advertiser/login/'):
         try:
             urllib.request.urlopen('https://guiacomararaquara.com.br'+path,timeout=30)
         except urllib.error.HTTPError as error:
             assert error.code==404
             result[path]=404
-        else: raise ValueError('Local map became public')
+        else: raise ValueError('Local-only route became public: '+path)
     for name, expected in (expected_assets or {}).items():
         if not name.startswith('public/assets/'): continue
         request = urllib.request.Request('https://guiacomararaquara.com.br/'+name.removeprefix('public/'), headers={'Cache-Control':'no-cache'})

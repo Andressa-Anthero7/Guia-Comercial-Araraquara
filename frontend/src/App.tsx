@@ -23,8 +23,13 @@ import { businessViewUrl, hasBusinessPage, GUIDE_ORIGIN, GUIDE_TITLE, GUIDE_DESC
 import { startGuideVisitTracking } from "./utils/guideVisitTracking";
 const Backoffice = lazy(() => import("./management/Management").then(module => ({ default: module.Backoffice })));
 const BackofficeLogin = lazy(() => import("./components/BackofficeLogin").then(module => ({ default: module.BackofficeLogin })));
-const AdvertiserLogin = lazy(() => import("./components/AdvertiserLogin").then(module => ({ default: module.AdvertiserLogin })));
-const AdvertiserPortal = lazy(() => import("./components/AdvertiserPortal").then(module => ({ default: module.AdvertiserPortal })));
+const localAdvertiser = import.meta.env.DEV || import.meta.env.MODE === "test";
+const AdvertiserLogin = lazy(() => localAdvertiser
+  ? import("./components/AdvertiserLogin").then(module => ({ default: module.AdvertiserLogin }))
+  : Promise.resolve({ default: () => null }));
+const AdvertiserPortal = lazy(() => localAdvertiser
+  ? import("./components/AdvertiserPortal").then(module => ({ default: module.AdvertiserPortal }))
+  : Promise.resolve({ default: () => null }));
 const AdvertiserMap = lazy(() => import.meta.env.DEV
   ? import("./components/AdvertiserMap").then(module => ({ default: module.AdvertiserMap }))
   : Promise.resolve({ default: () => null }));
@@ -79,7 +84,7 @@ export default function App() {
   const currentTenantSubdomain = tenantSubdomain(window.location.hostname) || subdomainPreview;
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
   const searchCategories = useCategories();
-  const isAdvertiserArea = /^\/(anunciante|area-do-anunciante)(?:\/|$)/.test(currentPath);
+  const isAdvertiserArea = localAdvertiser && /^\/(anunciante|area-do-anunciante)(?:\/|$)/.test(currentPath);
   const isBackofficeArea = /^\/backoffice(?:\/|$)/.test(currentPath);
   const businessSlug = /^\/empresa\/([-a-zA-Z0-9_]+)\/?$/.exec(currentPath)?.[1] ?? "";
   const categorySlug = /^\/categoria\/([-a-zA-Z0-9_]+)\/?$/.exec(currentPath)?.[1] ?? "";

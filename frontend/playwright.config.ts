@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.GCA_E2E_PREVIEW === "1"
-      ? `"${process.execPath}" node_modules/vite/bin/vite.js preview --port=3000 --host=0.0.0.0 --strictPort`
+      ? `"${process.execPath}" node_modules/vite/bin/vite.js preview --outDir dist-test --port=3000 --host=127.0.0.1 --strictPort`
       : "npm run dev -- --strictPort",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
