@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-31T03:01:56.819895+00:00",
+  "captured_at": "2026-12-31T03:11:05.382599+00:00",
   "files": {
     "api/backoffice_frontend/404.html": "f79e8952877946a6bb9b972fff4e498ddd548eb8c93b6908bf59098d38261657",
     "api/backoffice_frontend/assets/BackofficeLogin-Dh4OeICk.js": "9817dab9e9cfa9e943ed02895cc0a63b525abcb2ed1c257bda9f85331e6b06ae",
@@ -113,7 +113,7 @@
     "api/core/templates/core/emails/transactional.html": "c02c722742dee7b7aa4ad6e1b340e5d3fd6439053998c739f5f2a18a10e614b4",
     "api/core/templates/core/emails/transactional.txt": "d32c7c91883722e96ff0311f9f658c1acf797af8433359b1ea58fc5e852b6c3f",
     "api/core/templates/core/guide_report.html": "f782a5999adff6f2ca92a6ff8c5b07618532b4ff6f858b4c653f65d64e83b43d",
-    "api/core/templates/core/seo/business.html": "ee39b8ed7f51e9f874f05755b036c87d71a32bfe75538ad140b484b651942d9e",
+    "api/core/templates/core/seo/business.html": "176840ba9217553c523b27b34314f08ffd8fe5ebc358c974df432bef59652c4f",
     "api/core/templates/core/seo/events.html": "05a52b80c19087d32ee8f4e5d581d8484724d858e2f5d8051e28ce9344d7dd32",
     "api/core/templates/core/seo/head.html": "867748858dd416f4ce6898f0c7e98fd48eab61d2ef0adcdc89c69751b6834a69",
     "api/core/templates/core/seo/home.html": "1589d315fa343bf84755b5539656bf2918ea4b48e6a3666fa72611f96b3be96e",

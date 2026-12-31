@@ -16,3 +16,7 @@
     {% if business.opening_hours %}<h2>Horário de funcionamento</h2><p>{{ business.opening_hours }}</p>{% endif %}
   </article>
 </main>
+<!-- Keep the interactive app available when a legacy server response strips the
+     module tag from the shared shell. The asset is immutable and deployed with
+     the current frontend release. -->
+<script type="module" crossorigin src="/assets/index-Ci2_l8zH.js"></script>
