@@ -1,0 +1,59 @@
+{
+  "version": "2.3.21-r26",
+  "source_commit": "a8b5ffe3e77ab00f9318155a952db40ba4332dd8",
+  "sha256": "3be31c27a981d3708310cdb05941b0880bd401dd08127ce489d427e3ac68ee68",
+  "release_id": "2.3.21-r26-3be31c27a981-fc421636ba47",
+  "installations": {
+    "api": {
+      "backup": "/srv/gca-backend.2d4f02a0.configr.cloud/gca-2.3.21-r26-3be31c27a981-fc421636ba47-axtzed9v",
+      "before": {
+        "core/organic_search.py": "d1cbe104438156f242edb55f6f511a04ddcd8c25643f8863cfafa06db7c8d0d1",
+        "backoffice_frontend/index.html": "51f1d79cfc279c956c57d88ef9a9ff356ee2c5e0118a51dc314fa7c913d5549c"
+      },
+      "expected": {
+        "core/organic_search.py": "c493c115e618fd92f361e5fb2396cd38e245243934b60a1f335f2f435f57af5a",
+        "backoffice_frontend/index.html": "51f1d79cfc279c956c57d88ef9a9ff356ee2c5e0118a51dc314fa7c913d5549c"
+      },
+      "database_backup": {
+        "backup": "/home/gca-backend/deploy-backups/2.3.21-r26-3be31c27a981-fc421636ba47/postgres-20261231T025105353166Z.dump",
+        "bytes": 68094590,
+        "archive_readable": true,
+        "sha256": "71d60ad46e9e693b8b465af8024673caa23721ba7adb3831911d0d695dcf7900"
+      },
+      "protected": {
+        "/srv/gca-backend.2d4f02a0.configr.cloud/www/project/settings.py": "defe9600e0bdd30257059b726b28a0f66f90222480b4af3cb684b8eea5831471",
+        "/srv/gca-backend.2d4f02a0.configr.cloud/.env": "17fbc284a93655c0239b4fd7ca9ff2e320ce466379080a529b1308c060cb8b61",
+        "/srv/gca-backend.2d4f02a0.configr.cloud/etc/uwsgi/uwsgi.ini": "8e75bc052d30c0ef2246c95cdc8fd7fe477b831b2ed67ce693143e700e966f61"
+      }
+    },
+    "public": {
+      "backup": "/srv/app33.2d4f02a0.configr.cloud/gca-2.3.21-r26-3be31c27a981-fc421636ba47-l5vi5t8b",
+      "before": {
+        "index.html": "51f1d79cfc279c956c57d88ef9a9ff356ee2c5e0118a51dc314fa7c913d5549c"
+      },
+      "expected": {
+        "index.html": "51f1d79cfc279c956c57d88ef9a9ff356ee2c5e0118a51dc314fa7c913d5549c"
+      },
+      "database_backup": null,
+      "protected": {}
+    }
+  },
+  "checks": {
+    "/api/health/": 200,
+    "/": 200,
+    "/eventos/": 200,
+    "/backoffice/": 200,
+    "/backoffice/gestao/advertisements/novo": 200,
+    "/backoffice/gestao/analytics": 200,
+    "/robots.txt": 200,
+    "/sitemap.xml": 200,
+    "/mapa/": 404,
+    "/mapa/perto-de-mim/": 404,
+    "/anunciante/": 404,
+    "/anunciante/login": 404,
+    "/area-do-anunciante/": 404,
+    "/api/advertiser/portal/": 404,
+    "/api/auth/advertiser/login/": 404,
+    "public_asset_hashes": "verified"
+  }
+}

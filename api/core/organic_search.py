@@ -389,11 +389,11 @@ def business_public_page(request, business, canonical):
     image = business_share_image(request, business["slug"])
     business["structured_data"] = business_structured_data(business, canonical, image)
     body = render_to_string("core/seo/business.html", {"business": business})
-    static_directory_profile = (
-        canonical == ORIGIN + business_path(business["slug"])
-        and not business["page_allowed"]
-    )
-    return public_html(title, description, canonical, body, image=image, hydrate=not static_directory_profile)
+    # Keep the SEO body in the initial HTML for crawlers and no-JavaScript
+    # clients, but always leave the React entry point in place.  Removing it
+    # for businesses without the paid custom-page entitlement made the public
+    # directory URL render as unstyled raw text in regular browsers.
+    return public_html(title, description, canonical, body, image=image)
 
 
 def public_home(request):
