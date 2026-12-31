@@ -91,14 +91,14 @@ class OrganicSearchTests(TestCase):
         self.active.save()
         self.assertNotIn('https://guiacomararaquara.com.br/empresa/cafe-companhia/', urls())
 
-    def test_free_business_has_public_seo_page_and_legacy_view_redirects_to_it(self):
+    def test_free_business_has_public_page_and_legacy_view_redirects_to_it(self):
         self.assertContains(self.client.get('/'), '/empresa/empresa-gratuita/')
         self.assertContains(self.client.get('/sitemap.xml'), '/empresa/empresa-gratuita/')
         response = self.client.get('/empresa/empresa-gratuita/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Especialidades')
         self.assertContains(response, 'application/ld+json')
-        self.assertNotContains(response, 'type="module"')
+        self.assertContains(response, 'type="module"')
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', response.content.decode()).group(1)
         self.assertEqual(canonical, 'https://guiacomararaquara.com.br/empresa/empresa-gratuita/')
         legacy = self.client.get('/?empresa=empresa-gratuita&utm_source=old')
