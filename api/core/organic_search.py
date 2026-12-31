@@ -281,11 +281,9 @@ def public_html(title, description, canonical, body, status=200, image="", hydra
     html, count = re.subn(r'<div id="root"></div>', lambda _: '<div id="root">' + body + '</div>', html, count=1)
     if count != 1:
         raise RuntimeError("Public frontend must have exactly one empty root.")
-    if not hydrate:
-        html = re.sub(
-            r'<script\b(?=[^>]*\btype=["\']module["\'])(?=[^>]*\bsrc=["\'][^"\']+["\'])[^>]*>\s*</script>',
-            "", html, flags=re.I,
-        )
+    # The server-rendered body is the no-JavaScript fallback. Keep the React
+    # entry point in the document for every public route so normal browsers
+    # always replace that fallback with the interactive page.
     html = re.sub(r'<noscript data-gca-fallback>.*?</noscript>', "", html, flags=re.S)
     response = HttpResponse(html, status=status, content_type="text/html; charset=utf-8")
     response["Cache-Control"] = "no-cache"
